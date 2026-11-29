@@ -1,0 +1,27 @@
+import { describe, expect, it } from "vitest";
+import { buildPetition, type PetitionInput } from "./petition";
+
+const demo: PetitionInput = {
+  plz: "8004", place: "Zürich", rooms: 3.5, netRent: 2150, previousRent: 1890,
+  handover: "2026-11-01", today: "2026-11-09",
+};
+
+describe("buildPetition", () => {
+  it("demo", () => {
+    const p = buildPetition(demo);
+    expect(p.authority).toContain("Bezirks Zürich");
+    expect(p.subject).toBe("Anfechtung des Anfangsmietzinses (Art. 270 OR)");
+    expect(p.dateLine).toBe("Zürich, 9. November 2026");
+    for (const s of ["CHF 2'150.–", "CHF 1'890.–", "CHF 260.–", "13.8 %", "1. November 2026", "[Dein Name]", "[Adresse]"])
+      expect(p.body).toContain(s);
+  });
+  it("other authority", () =>
+    expect(buildPetition({ ...demo, plz: "3011" }).authority).toContain("am Ort der Wohnung"));
+  it("no previous rent", () =>
+    expect(buildPetition({ ...demo, previousRent: null }).body).not.toContain("Vormieter"));
+  it("name and address", () => {
+    const b = buildPetition({ ...demo, name: "Max Muster", address: "Seestrasse 1" }).body;
+    expect(b).toContain("Max Muster");
+    expect(b).not.toContain("[Dein Name]");
+  });
+});
