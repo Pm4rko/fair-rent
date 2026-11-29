@@ -24,4 +24,11 @@ describe("buildPetition", () => {
     expect(b).toContain("Max Muster");
     expect(b).not.toContain("[Dein Name]");
   });
+  it("previous rent 0", () =>
+    expect(buildPetition({ ...demo, previousRent: 0 }).body).not.toContain("Vormieter"));
+  it("previous rent higher: no increase claim", () => {
+    const b = buildPetition({ ...demo, previousRent: 2200 }).body;
+    expect(b).not.toContain("erh\u00f6ht");
+    expect(b).not.toContain("CHF -");
+  });
 });

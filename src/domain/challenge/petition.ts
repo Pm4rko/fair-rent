@@ -27,9 +27,10 @@ export function buildPetition(p: PetitionInput) {
   const a = assessChallenge({ netRent: p.netRent, previousRent: p.previousRent });
   const rent = `Der Nettomietzins beträgt ${chf(p.netRent)}.`;
   const prevText =
-    p.previousRent === null
+    a.increaseChf === null
       ? ""
-      : ` Gemäss amtlichem Formular betrug der Mietzins des Vormieters ${chf(p.previousRent)}. Die Vermieterschaft hat den Mietzins damit um ${chf(a.increaseChf!)} (${a.increasePct} %) erhöht.`;
+      : ` Gemäss amtlichem Formular betrug der Mietzins des Vormieters ${chf(p.previousRent!)}.` +
+        (a.increaseChf > 0 ? ` Die Vermieterschaft hat den Mietzins damit um ${chf(a.increaseChf)} (${a.increasePct} %) erhöht.` : "");
   const body = [
     "Sehr geehrte Damen und Herren",
     `Ich fechte den Anfangsmietzins für meine ${p.rooms}-Zimmer-Wohnung an der ${address}, ${p.plz} ${p.place}, an. Das Mietverhältnis hat am ${longDate(p.handover)} begonnen; die Frist von 30 Tagen ist eingehalten.`,

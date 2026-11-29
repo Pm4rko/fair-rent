@@ -15,4 +15,9 @@ describe("assessChallenge", () => {
     expect(r.verdict).toBe("moeglich");
     expect(r.reasons).toEqual(["zwangslage"]);
   });
+  it("previous rent 0", () => {
+    const r = assessChallenge({ netRent: 2150, previousRent: 0 });
+    expect(r.verdict).toBe("unklar");
+    expect(r.increasePct).toBeNull();
+  });
 });

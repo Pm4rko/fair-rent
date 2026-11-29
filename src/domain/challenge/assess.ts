@@ -10,7 +10,7 @@ export function assessChallenge(input: {
   previousRent?: number | null;
   hardship?: boolean | null;
 }): Assessment {
-  const prev = input.previousRent ?? null;
+  const prev = input.previousRent != null && input.previousRent > 0 ? input.previousRent : null;
   const increaseChf = prev === null ? null : Math.round((input.netRent - prev) * 100) / 100;
   const increasePct = prev === null ? null : Math.round(((input.netRent - prev) / prev) * 1000) / 10;
   const reasons: Assessment["reasons"] = [];
