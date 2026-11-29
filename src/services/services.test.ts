@@ -1,0 +1,43 @@
+import { describe, expect, it } from "vitest";
+import { services } from "./index";
+import { prices } from "./types";
+
+describe("services (demo)", () => {
+  it("clock defaults to demo today", () => {
+    expect(services.clock.today()).toBe("2026-11-09");
+  });
+
+  it("rentData returns comparables and is simulated", async () => {
+    const c = await services.rentData.comparables({ plz: "8004", rooms: 3.5 });
+    expect(c.length).toBe(146);
+    expect(services.rentData.describe()).toBe("Beispieldaten");
+  });
+
+  it("precheck counts sample contract", async () => {
+    const p = await services.contractAnalyzer.precheck({ kind: "sample" });
+    expect(p).toMatchObject({ source: "sample", totalClauses: 14, counts: { auffaellig: 2, pruefen: 1, ok: 11 } });
+    expect(p.fileName).toBe("Mietvertrag_Beispiel.pdf");
+  });
+
+  it("analyze uses file name, sample clauses, deletes in 30 days", async () => {
+    const a = await services.contractAnalyzer.analyze({ kind: "file", name: "mein.pdf", size: 1 });
+    expect(a.fileName).toBe("mein.pdf");
+    expect(a.source).toBe("sample");
+    expect(a.clauses).toHaveLength(14);
+    expect(a.deletesOn).toBe("2026-12-09");
+    const c = a.clauses.find((x) => x.paragraph === "§ 6");
+    expect(c?.law?.article).toBe("Art. 257e Abs. 2 OR");
+  });
+
+  it("reminders, expert review, payment", async () => {
+    expect((await services.reminders.schedule({ deadline: "2026-12-01" })).remindOn).toEqual(["2026-11-22", "2026-11-28"]);
+    expect((await services.expertReview.request({ topic: "vertrag" })).answerBy).toBe("2026-11-11");
+    expect(await services.payment.pay({ plan: "details", method: "twint", amountChf: prices.details })).toEqual({ status: "paid" });
+  });
+
+  it("every service is simulated", () => {
+    const { clock, ...rest } = services;
+    void clock;
+    for (const s of Object.values(rest)) expect(s.isSimulated).toBe(true);
+  });
+});
