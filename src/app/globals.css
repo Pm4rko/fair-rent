@@ -1,0 +1,100 @@
+@import "tailwindcss";
+
+:root {
+  --ink: #121614;
+  --ink-2: #2b312e;
+  --muted: #525c57;
+  --line: #dde2de;
+  --line-strong: #b9c2bd;
+  --bg: #f6f7f5;
+  --surface: #eef1ee;
+  --paper: #ffffff;
+  --mark: #d8f55a;
+  --mark-soft: #f2fbcb;
+  --petrol: #0d5c63;
+  --petrol-soft: #e3efef;
+  --ok: #1b7a3a;
+  --ok-soft: #e4f2e8;
+  --warn: #8f4e00;
+  --warn-soft: #fcefd9;
+  --bad: #b0261c;
+  --bad-soft: #fae5e2;
+  --shadow-card: 0 1px 2px rgb(18 22 20 / 0.04), 0 8px 24px rgb(18 22 20 / 0.06);
+  --shadow-float: 0 16px 48px rgb(18 22 20 / 0.14);
+}
+
+@theme inline {
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-paper: var(--paper);
+  --color-mark: var(--mark);
+  --color-mark-soft: var(--mark-soft);
+  --color-petrol: var(--petrol);
+  --color-petrol-soft: var(--petrol-soft);
+  --color-ok: var(--ok);
+  --color-ok-soft: var(--ok-soft);
+  --color-warn: var(--warn);
+  --color-warn-soft: var(--warn-soft);
+  --color-bad: var(--bad);
+  --color-bad-soft: var(--bad-soft);
+  --font-sans: var(--font-schibsted), system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --radius-input: 12px;
+  --radius-button: 14px;
+  --radius-card: 20px;
+  --radius-sheet: 28px;
+  --shadow-card: var(--shadow-card);
+  --shadow-float: var(--shadow-float);
+}
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+}
+
+:focus-visible {
+  outline: 2px solid var(--petrol);
+  outline-offset: 2px;
+}
+
+/* Type scale: mobile values, desktop at >= 1024px */
+.t-display { font-size: 38px; line-height: 42px; font-weight: 800; letter-spacing: -0.025em; }
+.t-h1 { font-size: 30px; line-height: 36px; font-weight: 700; letter-spacing: -0.02em; }
+.t-h2 { font-size: 22px; line-height: 28px; font-weight: 700; letter-spacing: -0.01em; }
+.t-h3 { font-size: 18px; line-height: 24px; font-weight: 600; letter-spacing: -0.005em; }
+.t-body-l { font-size: 18px; line-height: 28px; font-weight: 400; }
+.t-body { font-size: 16px; line-height: 24px; font-weight: 400; }
+.t-body-s { font-size: 14px; line-height: 20px; font-weight: 400; }
+.t-caption { font-size: 13px; line-height: 18px; font-weight: 500; }
+.t-button { font-size: 16px; line-height: 20px; font-weight: 600; }
+.t-label-mono {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.t-number-mono { font-family: var(--font-mono); font-size: 15px; line-height: 20px; font-weight: 500; }
+.t-number-l { font-size: 36px; line-height: 40px; font-weight: 700; letter-spacing: -0.02em; }
+
+@media (min-width: 1024px) {
+  .t-display { font-size: 64px; line-height: 68px; letter-spacing: -0.03em; }
+  .t-h1 { font-size: 44px; line-height: 50px; }
+  .t-h2 { font-size: 30px; line-height: 36px; letter-spacing: -0.015em; }
+  .t-h3 { font-size: 21px; line-height: 28px; letter-spacing: -0.01em; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
