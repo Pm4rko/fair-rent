@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
+import { selectClock } from "./clock";
 import { services } from "./index";
+import { isIsoDate } from "@/domain/date";
 import { prices } from "./types";
 
 describe("services (demo)", () => {
@@ -39,5 +41,11 @@ describe("services (demo)", () => {
     const { clock, ...rest } = services;
     void clock;
     for (const s of Object.values(rest)) expect(s.isSimulated).toBe(true);
+  });
+
+  it("selectClock validates the demo date config", () => {
+    for (const bad of [undefined, "", "today", "2026-13-45"]) expect(selectClock(bad).today()).toBe("2026-11-09");
+    expect(selectClock("2026-12-24").today()).toBe("2026-12-24");
+    expect(isIsoDate(selectClock("system").today())).toBe(true);
   });
 });
