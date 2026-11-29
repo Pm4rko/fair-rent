@@ -38,6 +38,18 @@ describe("persistence", () => {
     expect(loadFlow({ getItem: () => JSON.stringify({ ...initialFlowState, contract: { ...initialFlowState.contract, plan: "x" } }) })).toEqual(initialFlowState);
     expect(loadFlow({ getItem: () => { throw new Error("denied"); } })).toEqual(initialFlowState);
   });
+  it.each([
+    ["netRent 0", { rent: { ...rent, netRent: 0 } }],
+    ["netRent negative", { rent: { ...rent, netRent: -5 } }],
+    ["rooms 0.5", { rent: { ...rent, rooms: 0.5 } }],
+    ["rooms 9999", { rent: { ...rent, rooms: 9999 } }],
+    ["previousRent negative", { previousRent: -1 }],
+    ["previousRent 0", { previousRent: 0 }],
+    ["file size negative", { contract: { ...initialFlowState.contract, input: { kind: "file", name: "a.pdf", size: -1 } } }],
+  ])("rejects out-of-range value: %s", (_n, patch) => {
+    const blob = JSON.stringify({ ...initialFlowState, ...patch });
+    expect(loadFlow({ getItem: () => blob })).toEqual(initialFlowState);
+  });
   it("round-trips and saveFlow swallows errors", () => {
     const st = mem();
     const s = flowReducer(initialFlowState, { type: "setRent", rent });

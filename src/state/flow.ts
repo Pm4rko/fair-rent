@@ -49,7 +49,9 @@ export const hasRentInput = (s: FlowState): s is FlowState & { rent: RentInput }
 
 type Obj = Record<string, unknown>;
 const isObj = (v: unknown): v is Obj => typeof v === "object" && v !== null && !Array.isArray(v);
-const numOrNull = (v: unknown) => v === null || (typeof v === "number" && Number.isFinite(v));
+const num = (v: unknown, min: number, max = Infinity, minExclusive = false): v is number =>
+  typeof v === "number" && Number.isFinite(v) && (minExclusive ? v > min : v >= min) && v <= max;
+const numOrNull = (v: unknown) => v === null || num(v, 0, Infinity, true);
 const boolOrNull = (v: unknown) => v === null || typeof v === "boolean";
 const PLANS = ["details", "details-expert"];
 const METHODS = ["twint", "card", "postfinance", "invoice"];
@@ -57,13 +59,13 @@ const METHODS = ["twint", "card", "postfinance", "invoice"];
 function validRent(r: unknown): boolean {
   return (
     isObj(r) && typeof r.plz === "string" && typeof r.place === "string" &&
-    typeof r.rooms === "number" && Number.isFinite(r.rooms) &&
-    typeof r.netRent === "number" && Number.isFinite(r.netRent) &&
+    num(r.rooms, 1, 5.5) &&
+    num(r.netRent, 0, Infinity, true) &&
     (r.handover === null || (typeof r.handover === "string" && isIsoDate(r.handover)))
   );
 }
 function validInput(i: unknown): boolean {
-  return i === null || (isObj(i) && (i.kind === "sample" || (i.kind === "file" && typeof i.name === "string" && typeof i.size === "number")));
+  return i === null || (isObj(i) && (i.kind === "sample" || (i.kind === "file" && typeof i.name === "string" && num(i.size, 0))));
 }
 
 // Trust boundary: all-or-nothing, any unexpected shape yields initialFlowState.
