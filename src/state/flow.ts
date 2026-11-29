@@ -1,0 +1,97 @@
+import { isIsoDate, type IsoDate } from "@/domain/date";
+import type { ContractInput, PaymentMethod, Plan } from "@/services/types";
+
+export type RentInput = { plz: string; place: string; rooms: number; netRent: number; handover: IsoDate | null };
+export type FlowState = {
+  rent: RentInput | null;
+  previousRent: number | null;
+  hardship: boolean | null;
+  contract: { input: ContractInput | null; plan: Plan; method: PaymentMethod; paid: boolean };
+  challenge: { filing: "self" | "begleitung"; reminderSet: boolean };
+};
+
+export const initialFlowState: FlowState = {
+  rent: null,
+  previousRent: null,
+  hardship: null,
+  contract: { input: null, plan: "details", method: "twint", paid: false },
+  challenge: { filing: "self", reminderSet: false },
+};
+
+export type FlowAction =
+  | { type: "setRent"; rent: RentInput }
+  | { type: "setChallengeFacts"; previousRent: number | null; hardship: boolean | null }
+  | { type: "setContractInput"; input: ContractInput }
+  | { type: "setPlan"; plan: Plan }
+  | { type: "setMethod"; method: PaymentMethod }
+  | { type: "paid" }
+  | { type: "setFiling"; filing: "self" | "begleitung" }
+  | { type: "reminderSet" }
+  | { type: "reset" };
+
+export function flowReducer(s: FlowState, a: FlowAction): FlowState {
+  switch (a.type) {
+    case "setRent": return { ...s, rent: a.rent };
+    case "setChallengeFacts": return { ...s, previousRent: a.previousRent, hardship: a.hardship };
+    case "setContractInput": return { ...s, contract: { ...s.contract, input: a.input } };
+    case "setPlan": return { ...s, contract: { ...s.contract, plan: a.plan } };
+    case "setMethod": return { ...s, contract: { ...s.contract, method: a.method } };
+    case "paid": return { ...s, contract: { ...s.contract, paid: true } };
+    case "setFiling": return { ...s, challenge: { ...s.challenge, filing: a.filing } };
+    case "reminderSet": return { ...s, challenge: { ...s.challenge, reminderSet: true } };
+    case "reset": return initialFlowState;
+  }
+}
+
+export const STORAGE_KEY = "fairrent.flow.v1";
+
+export const hasRentInput = (s: FlowState): s is FlowState & { rent: RentInput } => s.rent !== null;
+
+type Obj = Record<string, unknown>;
+const isObj = (v: unknown): v is Obj => typeof v === "object" && v !== null && !Array.isArray(v);
+const numOrNull = (v: unknown) => v === null || (typeof v === "number" && Number.isFinite(v));
+const boolOrNull = (v: unknown) => v === null || typeof v === "boolean";
+const PLANS = ["details", "details-expert"];
+const METHODS = ["twint", "card", "postfinance", "invoice"];
+
+function validRent(r: unknown): boolean {
+  return (
+    isObj(r) && typeof r.plz === "string" && typeof r.place === "string" &&
+    typeof r.rooms === "number" && Number.isFinite(r.rooms) &&
+    typeof r.netRent === "number" && Number.isFinite(r.netRent) &&
+    (r.handover === null || (typeof r.handover === "string" && isIsoDate(r.handover)))
+  );
+}
+function validInput(i: unknown): boolean {
+  return i === null || (isObj(i) && (i.kind === "sample" || (i.kind === "file" && typeof i.name === "string" && typeof i.size === "number")));
+}
+
+// Trust boundary: all-or-nothing, any unexpected shape yields initialFlowState.
+function isFlowState(v: unknown): v is FlowState {
+  if (!isObj(v) || !isObj(v.contract) || !isObj(v.challenge)) return false;
+  const c = v.contract, ch = v.challenge;
+  return (
+    (v.rent === null || validRent(v.rent)) && numOrNull(v.previousRent) && boolOrNull(v.hardship) &&
+    validInput(c.input) && PLANS.includes(c.plan as string) && METHODS.includes(c.method as string) && typeof c.paid === "boolean" &&
+    (ch.filing === "self" || ch.filing === "begleitung") && typeof ch.reminderSet === "boolean"
+  );
+}
+
+export function loadFlow(storage: Pick<Storage, "getItem"> | null): FlowState {
+  try {
+    const raw = storage?.getItem(STORAGE_KEY);
+    if (!raw) return initialFlowState;
+    const parsed: unknown = JSON.parse(raw);
+    return isFlowState(parsed) ? parsed : initialFlowState;
+  } catch {
+    return initialFlowState;
+  }
+}
+
+export function saveFlow(storage: Pick<Storage, "setItem"> | null, s: FlowState): void {
+  try {
+    storage?.setItem(STORAGE_KEY, JSON.stringify(s));
+  } catch {
+    /* storage full or blocked: state stays in memory */
+  }
+}

@@ -1,0 +1,56 @@
+import { describe, expect, it } from "vitest";
+import { flowReducer, hasRentInput, initialFlowState, loadFlow, saveFlow, type RentInput } from "./flow";
+
+const rent: RentInput = { plz: "8004", place: "Zürich", rooms: 3.5, netRent: 2150, handover: "2026-11-01" };
+const mem = () => {
+  const m = new Map<string, string>();
+  return { getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => void m.set(k, v) };
+};
+
+describe("flowReducer", () => {
+  it("has the documented defaults", () => {
+    expect(initialFlowState.contract).toMatchObject({ plan: "details", method: "twint", paid: false, input: null });
+    expect(initialFlowState.challenge).toEqual({ filing: "self", reminderSet: false });
+  });
+  it("handles every action", () => {
+    let s = flowReducer(initialFlowState, { type: "setRent", rent });
+    expect(s.rent).toEqual(rent);
+    s = flowReducer(s, { type: "setChallengeFacts", previousRent: 1890, hardship: false });
+    expect([s.previousRent, s.hardship]).toEqual([1890, false]);
+    s = flowReducer(s, { type: "setContractInput", input: { kind: "sample" } });
+    expect(s.contract.input).toEqual({ kind: "sample" });
+    s = flowReducer(s, { type: "setPlan", plan: "details-expert" });
+    s = flowReducer(s, { type: "setMethod", method: "card" });
+    s = flowReducer(s, { type: "paid" });
+    expect(s.contract).toMatchObject({ plan: "details-expert", method: "card", paid: true });
+    s = flowReducer(s, { type: "setFiling", filing: "begleitung" });
+    s = flowReducer(s, { type: "reminderSet" });
+    expect(s.challenge).toEqual({ filing: "begleitung", reminderSet: true });
+    expect(flowReducer(s, { type: "reset" })).toEqual(initialFlowState);
+  });
+});
+
+describe("persistence", () => {
+  it("falls back to initial on bad JSON, null storage, wrong shape, throwing storage", () => {
+    expect(loadFlow({ getItem: () => "{bad" })).toEqual(initialFlowState);
+    expect(loadFlow(null)).toEqual(initialFlowState);
+    expect(loadFlow({ getItem: () => JSON.stringify({ rent: { plz: 1 } }) })).toEqual(initialFlowState);
+    expect(loadFlow({ getItem: () => JSON.stringify({ ...initialFlowState, contract: { ...initialFlowState.contract, plan: "x" } }) })).toEqual(initialFlowState);
+    expect(loadFlow({ getItem: () => { throw new Error("denied"); } })).toEqual(initialFlowState);
+  });
+  it("round-trips and saveFlow swallows errors", () => {
+    const st = mem();
+    const s = flowReducer(initialFlowState, { type: "setRent", rent });
+    saveFlow(st, s);
+    expect(loadFlow(st)).toEqual(s);
+    expect(() => saveFlow({ setItem: () => { throw new Error("quota"); } }, s)).not.toThrow();
+    expect(() => saveFlow(null, s)).not.toThrow();
+  });
+});
+
+describe("hasRentInput", () => {
+  it("is false initially, true with rent", () => {
+    expect(hasRentInput(initialFlowState)).toBe(false);
+    expect(hasRentInput(flowReducer(initialFlowState, { type: "setRent", rent }))).toBe(true);
+  });
+});
