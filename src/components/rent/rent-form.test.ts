@@ -1,0 +1,52 @@
+import { describe, it, expect } from "vitest";
+import { validateRentForm } from "./rent-form";
+
+const demo = { location: "8004 Zürich", rooms: "3.5", netRent: "2'150", handover: "2026-11-01" };
+
+describe("validateRentForm", () => {
+  it("accepts the demo input", () => {
+    expect(validateRentForm(demo)).toEqual({
+      ok: true,
+      rent: { plz: "8004", place: "Zürich", rooms: 3.5, netRent: 2150, handover: "2026-11-01" },
+    });
+  });
+
+  it("requires a PLZ", () => {
+    const r = validateRentForm({ ...demo, location: "Zürich" });
+    expect(r.ok).toBe(false);
+    if (!r.ok) expect(r.errors.location).toBe("Bitte gib eine PLZ an, z. B. 8004.");
+  });
+
+  it("rejects a net rent with letters", () => {
+    const r = validateRentForm({ ...demo, netRent: "abc" });
+    expect(r.ok).toBe(false);
+    if (!r.ok) expect(r.errors.netRent).toBe("Bitte gib die Nettomiete in Franken an, z. B. 2'150.");
+  });
+
+  it("treats an empty handover as null", () => {
+    const r = validateRentForm({ ...demo, handover: "" });
+    expect(r.ok && r.rent.handover).toBeNull();
+  });
+
+  it("fills in Zürich for a bare 80xx PLZ and keeps other places", () => {
+    const a = validateRentForm({ ...demo, location: "8004" });
+    const b = validateRentForm({ ...demo, location: "3011 Bern" });
+    expect(a.ok && a.rent.place).toBe("Zürich");
+    expect(b.ok && b.rent).toMatchObject({ plz: "3011", place: "Bern" });
+  });
+
+  it("accepts rooms in 0.5 steps, a comma and 5+", () => {
+    expect(validateRentForm({ ...demo, rooms: "4,5" })).toMatchObject({ ok: true, rent: { rooms: 4.5 } });
+    expect(validateRentForm({ ...demo, rooms: "5+" })).toMatchObject({ ok: true, rent: { rooms: 5.5 } });
+    for (const rooms of ["", "0.5", "3.3", "6", "drei"]) {
+      const r = validateRentForm({ ...demo, rooms });
+      expect(r.ok ? null : r.errors.rooms).toBeTruthy();
+    }
+  });
+
+  it("rejects an invalid handover date and reports all errors at once", () => {
+    const r = validateRentForm({ location: "", rooms: "", netRent: "", handover: "2026-13-01" });
+    expect(r.ok).toBe(false);
+    if (!r.ok) expect(Object.keys(r.errors).sort()).toEqual(["handover", "location", "netRent", "rooms"]);
+  });
+});
