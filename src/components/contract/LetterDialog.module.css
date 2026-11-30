@@ -1,0 +1,22 @@
+/* Print only the letter while it is on screen; app-wide print rules live in Task 10's print.css. */
+@media print {
+  /* The modal sits in the top layer and does not inherit body's visibility, so it is hidden separately. */
+  :global(body):has(:global(dialog[open]) .letter),
+  :global(dialog[open]):has(.letter) {
+    visibility: hidden;
+    background: none;
+    box-shadow: none;
+  }
+  :global(dialog[open]):has(.letter)::backdrop {
+    background: none;
+  }
+  .letter {
+    visibility: visible;
+    position: fixed;
+    inset: 0 0 auto 0;
+    background: none;
+    color: #000;
+    font-size: 12pt;
+    line-height: 1.5;
+  }
+}

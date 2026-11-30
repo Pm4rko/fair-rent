@@ -1,6 +1,20 @@
+import { checkDeposit } from "@/domain/contract/rules";
 import type { Clause } from "@/domain/contract/types";
+import { formatChf } from "@/domain/money";
 
 const ok = (n: number, title: string, text: string): Clause => ({ id: `p${n}`, paragraph: `§ ${n}`, title, text, status: "ok" });
+
+// § 4 net rent and § 6 deposit of the sample; the letter derives its amounts from the deposit rule.
+const NET_RENT = 2150;
+const DEPOSIT = 8600;
+const chf = (n: number) => `${formatChf(n)}.–`;
+const maxDeposit = checkDeposit(DEPOSIT, NET_RENT).max;
+const depositLetter = [
+  "Sehr geehrte Damen und Herren",
+  `Gemäss § 6 unseres Mietvertrags habe ich ein Depot von ${chf(DEPOSIT)} geleistet. Nach Art. 257e Abs. 2 OR sind höchstens drei Monatszinse erlaubt, also ${chf(maxDeposit)}.`,
+  `Bitte passen Sie das Depot an und überweisen Sie mir ${chf(DEPOSIT - maxDeposit)}.`,
+  "Freundliche Grüsse\n[Dein Name]",
+].join("\n\n");
 
 export const sampleContract: Clause[] = [
   ok(1, "Mietobjekt", "3.5-Zimmer-Wohnung an der Beispielstrasse 1, 8004 Zürich."),
@@ -18,6 +32,8 @@ export const sampleContract: Clause[] = [
       "Bei Wohnungen darf das Depot höchstens drei Monatsmieten betragen. Du musst also maximal CHF 6'450.- hinterlegen - nicht CHF 8'600.-.",
     law: { article: "Art. 257e Abs. 2 OR", text: "Bei Wohnräumen darf die Sicherheit höchstens drei Monatszinse betragen." },
     action: "Bitte die Verwaltung schriftlich, das Depot auf drei Monatsmieten zu reduzieren. Den Brief haben wir vorbereitet.",
+    headline: "Dein Depot ist zu hoch",
+    letter: depositLetter,
   },
   ok(7, "Nebenkosten", "Die Nebenkosten werden jährlich nach Aufwand abgerechnet."),
   ok(8, "Heizung", "Heizung und Warmwasser sind in den Nebenkosten enthalten."),

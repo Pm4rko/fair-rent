@@ -1,0 +1,154 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { ArrowRight, Lock, Trash2, Users } from "lucide-react";
+import { Badge } from "@/components/ui/Badge";
+import { Card } from "@/components/ui/Card";
+import { ListRow } from "@/components/ui/ListRow";
+import { Notice } from "@/components/ui/Notice";
+import { cn } from "@/components/ui/cn";
+import { useExpertDialog } from "@/components/shell/ExpertDialog";
+import { ClauseDetail } from "@/components/contract/ClauseDetail";
+import { ClauseList } from "@/components/contract/ClauseList";
+import { LetterDialog } from "@/components/contract/LetterDialog";
+import { ContractEmpty, PageSkeleton, StepHeader, columns, frame } from "@/components/contract/StepHeader";
+import { formatDateCh } from "@/domain/date";
+import { services } from "@/services";
+import { prices, type Analysis } from "@/services/types";
+import { useFlow } from "@/state/FlowProvider";
+
+const link = "inline-flex min-h-11 items-center gap-2 font-semibold text-petrol underline underline-offset-2 hover:text-ink";
+
+export default function ErgebnisPage() {
+  const { state, dispatch, ready } = useFlow();
+  const router = useRouter();
+  const expert = useExpertDialog();
+  const { input, paid } = state.contract;
+  const [result, setResult] = useState<{ for: typeof input; analysis: Analysis | null } | null>(null);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [letterOpen, setLetterOpen] = useState(false);
+  const detailRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!input || !paid) return;
+    let live = true;
+    services.contractAnalyzer
+      .analyze(input)
+      .then((analysis) => live && setResult({ for: input, analysis }))
+      .catch(() => live && setResult({ for: input, analysis: null }));
+    return () => {
+      live = false;
+    };
+  }, [input, paid]);
+
+  if (!ready) return <PageSkeleton />;
+  if (!input || !paid)
+    return (
+      <ContractEmpty
+        title="Noch kein Ergebnis"
+        text="Lade zuerst deinen Mietvertrag hoch. Nach dem Gratis-Vorabcheck kannst du die Details freischalten."
+      />
+    );
+  if (result?.for !== input) return <PageSkeleton />;
+  if (!result.analysis)
+    return <ContractEmpty title="Die Analyse hat nicht geklappt" text="Bitte lade deinen Vertrag nochmals hoch." />;
+
+  const a = result.analysis;
+  // The demo analyzer returns the sample for any upload: label it and make no claims about the user's file.
+  const sampleForFile = a.source === "sample" && input.kind === "file";
+  const flagged = a.clauses.filter((c) => c.status !== "ok");
+  const selected =
+    flagged.find((c) => c.id === selectedId) ?? flagged.find((c) => c.status === "auffaellig") ?? flagged[0];
+
+  function select(id: string) {
+    setSelectedId(id);
+    // One column below 1024 px: the detail sits above the list, so bring it into view.
+    if (!window.matchMedia("(min-width: 1024px)").matches) {
+      const smooth = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      detailRef.current?.scrollIntoView({ behavior: smooth ? "smooth" : "auto", block: "start" });
+    }
+  }
+
+  function deleteNow() {
+    dispatch({ type: "clearContract" });
+    router.push("/vertrag");
+  }
+
+  return (
+    <div className={frame}>
+      <StepHeader back="/vertrag" step={3} label="Ergebnis" />
+      <div className="mt-6 flex flex-col gap-3 lg:mt-8 lg:flex-row lg:flex-wrap lg:items-center lg:gap-x-5">
+        <h1 className="t-h1">Wir haben {a.totalClauses} Klauseln geprüft</h1>
+        <div className="flex flex-wrap gap-2">
+          <Badge tone="bad">{a.counts.auffaellig} auffällig</Badge>
+          <Badge tone="warn">{a.counts.pruefen} prüfen</Badge>
+          <Badge tone="ok">{a.counts.ok} unauffällig</Badge>
+        </div>
+      </div>
+
+      {sampleForFile && (
+        <div className="mt-5 max-w-[776px] lg:mt-6">
+          <Notice tone="demo">Beispielergebnis – deine Datei wurde im Testmodus nicht ausgewertet.</Notice>
+        </div>
+      )}
+
+      <div className={cn(columns, "mt-6 lg:mt-9")}>
+        {/* Below 1024 px both columns dissolve (`contents`) so `order` can put the detail first. */}
+        <div className="flex flex-col gap-6 max-lg:contents">
+          <section aria-labelledby="clauses-title" className="flex flex-col gap-4 max-lg:order-3 lg:rounded-card lg:bg-surface lg:p-7">
+            <h2 id="clauses-title" className="t-h2 lg:hidden">
+              Weitere Klauseln
+            </h2>
+            <p className="t-label-mono text-ink-2 max-lg:hidden">{a.fileName}</p>
+            <ClauseList clauses={a.clauses} selectedId={selected?.id ?? null} onSelect={select} />
+          </section>
+
+          <Card className="flex flex-col gap-3 max-lg:order-4 lg:flex-row lg:items-center lg:gap-4 lg:px-6 lg:py-4">
+            <Lock size={20} className="shrink-0 text-ok max-lg:hidden" aria-hidden />
+            <div className="flex-1">
+              <p className="flex items-center gap-2 text-[15px]/5 font-semibold text-ink">
+                <Lock size={18} className="shrink-0 text-ok lg:hidden" aria-hidden />
+                Gespeichert in der Schweiz · wird am {formatDateCh(a.deletesOn)} automatisch gelöscht
+              </p>
+              {!sampleForFile && (
+                <p className="t-body-s mt-0.5 text-ink-2">Namen und Adressen wurden vor der Analyse geschwärzt.</p>
+              )}
+            </div>
+            <button type="button" onClick={deleteNow} className={cn(link, "t-body-s self-start lg:self-center")}>
+              <Trash2 size={18} aria-hidden />
+              Jetzt löschen
+            </button>
+          </Card>
+        </div>
+
+        <div className="flex flex-col gap-5 max-lg:contents lg:sticky lg:top-24">
+          {selected && (
+            <div ref={detailRef} className="scroll-mt-20 max-lg:order-1">
+              <Card className="max-lg:border-[1.5px] max-lg:border-ink">
+                <ClauseDetail clause={selected} onLetter={() => setLetterOpen(true)} />
+              </Card>
+            </div>
+          )}
+          <div className="max-lg:order-2">
+            <ListRow
+              icon={Users}
+              title="Von Fachperson bestätigen lassen"
+              subtitle={`+ CHF ${prices.expertAddon}.– · Antwort innert 2 Werktagen`}
+              onClick={() => expert.open("vertrag")}
+            />
+          </div>
+          <Link href="/naechste-schritte" className={cn(link, "self-start max-lg:order-5")}>
+            <ArrowRight size={18} aria-hidden />
+            Alle nächsten Schritte ansehen
+          </Link>
+        </div>
+      </div>
+
+      {selected?.letter && (
+        <LetterDialog text={selected.letter} open={letterOpen} onClose={() => setLetterOpen(false)} />
+      )}
+    </div>
+  );
+}

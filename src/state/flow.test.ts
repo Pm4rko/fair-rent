@@ -28,6 +28,14 @@ describe("flowReducer", () => {
     expect(s.challenge).toEqual({ filing: "begleitung", reminderSet: true });
     expect(flowReducer(s, { type: "reset" })).toEqual(initialFlowState);
   });
+  it("clearContract resets only the contract part", () => {
+    let s = flowReducer(initialFlowState, { type: "setRent", rent });
+    s = flowReducer(s, { type: "setContractInput", input: { kind: "sample" } });
+    s = flowReducer(s, { type: "paid" });
+    s = flowReducer(s, { type: "clearContract" });
+    expect(s.contract).toEqual(initialFlowState.contract);
+    expect(s.rent).toEqual(rent);
+  });
 });
 
 describe("persistence", () => {

@@ -1,0 +1,107 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import { Button } from "@/components/ui/Button";
+import { Card } from "@/components/ui/Card";
+import { Notice } from "@/components/ui/Notice";
+import { cn } from "@/components/ui/cn";
+import { UploadZone } from "@/components/contract/UploadZone";
+import { PageSkeleton, StepHeader, columns, frame } from "@/components/contract/StepHeader";
+import { prices, type ContractInput } from "@/services/types";
+import { useFlow } from "@/state/FlowProvider";
+
+const costs = [
+  { title: "Gratis-Vorabcheck", text: "Zeigt, wie viele Klauseln auffällig sind", price: prices.vorabcheck, free: true },
+  { title: "Details freischalten", text: "Erklärung, Gesetzesartikel, Musterbrief", price: prices.details },
+  { title: "+ Fachperson bestätigt", text: "Mietrechts-Fachperson prüft nach", price: prices.expertAddon },
+];
+
+const steps = [
+  ["Hochladen", "PDF oder Foto"],
+  ["Gratis-Vorabcheck", "Wie viele Klauseln auffallen"],
+  ["Details freischalten", "Erklärung & Musterbrief"],
+];
+
+export default function VertragPage() {
+  const { dispatch, ready } = useFlow();
+  const router = useRouter();
+
+  if (!ready) return <PageSkeleton />;
+
+  function start(input: ContractInput) {
+    // A new contract starts a new check: drop plan, payment and the previous «paid» flag.
+    dispatch({ type: "clearContract" });
+    dispatch({ type: "setContractInput", input });
+    router.push("/vertrag/vorabcheck");
+  }
+
+  return (
+    <div className={frame}>
+      <StepHeader back="/" step={1} label="Hochladen" />
+      <h1 className="t-h1 mt-6 lg:mt-8">Lass deinen Mietvertrag prüfen</h1>
+      <p className="mt-2 text-base/6 lg:text-lg/7 max-w-[776px] text-ink-2 lg:mt-3">
+        Wir markieren auffällige Klauseln und erklären sie in einfacher Sprache
+        <span className="max-lg:hidden"> – jeweils mit dem passenden Gesetzesartikel</span>.
+      </p>
+
+      <div className={cn(columns, "mt-6 lg:mt-9")}>
+        <div className="flex flex-col gap-6">
+          <UploadZone onFile={({ name, size }) => start({ kind: "file", name, size })} />
+
+          <div className="flex flex-col gap-4 rounded-card bg-mark-soft p-5 lg:flex-row lg:items-center lg:gap-6 lg:py-4 lg:pr-5">
+            <p className="t-body flex-1 text-ink">
+              Kein Vertrag zur Hand? Teste<span className="max-lg:hidden"> FairRent</span> mit einem erfundenen Beispielvertrag.
+            </p>
+            <Button variant="primary" size="m" arrow onClick={() => start({ kind: "sample" })} className="w-full lg:w-auto">
+              Mit Beispielvertrag testen
+            </Button>
+          </div>
+
+          <ol className="hidden gap-3 lg:grid lg:grid-cols-3">
+            {steps.map(([title, text], i) => (
+              <li key={title} className="flex items-center gap-3 rounded-[16px] border border-line bg-paper px-4 py-4">
+                <span className="t-caption grid size-7 shrink-0 place-items-center rounded-full bg-ink text-paper" aria-hidden>
+                  {i + 1}
+                </span>
+                <span className="flex flex-col">
+                  <span className="text-[15px]/5 font-semibold text-ink">{title}</span>
+                  <span className="t-body-s text-muted">{text}</span>
+                </span>
+              </li>
+            ))}
+          </ol>
+        </div>
+
+        <aside className="flex flex-col gap-5">
+          <Card>
+            <h2 className="t-h3">Was kostet das?</h2>
+            <ul className="mt-4 flex flex-col gap-3">
+              {costs.map((c) => (
+                <li
+                  key={c.title}
+                  className={cn("flex items-center gap-4 rounded-[12px] px-3.5 py-3", c.free ? "bg-ok-soft" : "bg-surface")}
+                >
+                  <span className="flex min-w-0 flex-1 flex-col">
+                    <span className="text-[15px]/5 font-semibold text-ink">{c.title}</span>
+                    <span className="t-body-s text-ink-2">{c.text}</span>
+                  </span>
+                  <span className={cn("t-button shrink-0", c.free ? "text-ok" : "text-ink")}>CHF {c.price}.–</span>
+                </li>
+              ))}
+            </ul>
+            <p className="t-body-s mt-4 text-ink-2">
+              Einmalig, kein Abo. Mietpreisvergleich und Mietrecht-Infos sind immer gratis.
+            </p>
+          </Card>
+          <Notice tone="vertrauen" title="Sicher & vertraulich">
+            Verschlüsselte Übertragung, Namen und Adressen werden geschwärzt. Gespeichert in der Schweiz, automatisch gelöscht
+            nach 30 Tagen.
+          </Notice>
+          <Notice tone="info" title="Keine Rechtsberatung">
+            Bei Unsicherheit bestätigt eine Fachperson die Einschätzung oder wir zeigen dir passende Beratungsstellen.
+          </Notice>
+        </aside>
+      </div>
+    </div>
+  );
+}
