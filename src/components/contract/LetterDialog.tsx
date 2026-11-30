@@ -4,29 +4,11 @@ import { useRef, useState } from "react";
 import { Check } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Dialog } from "@/components/ui/Dialog";
-import { checkDeposit } from "@/domain/contract/rules";
-import { formatChf } from "@/domain/money";
 import styles from "./LetterDialog.module.css";
 
-// shortcut: deposit and rent are the sample contract's § 6 / § 4 values; a real analyzer must extract them.
-const DEPOSIT = 8600;
-const NET_RENT = 2150;
-const chf = (n: number) => `${formatChf(n)}.–`;
-
-export function depositLetter(): string {
-  const { max } = checkDeposit(DEPOSIT, NET_RENT);
-  return [
-    "Sehr geehrte Damen und Herren",
-    `Gemäss § 6 unseres Mietvertrags habe ich ein Depot von ${chf(DEPOSIT)} geleistet. Nach Art. 257e Abs. 2 OR sind höchstens drei Monatszinse erlaubt, also ${chf(max)}.`,
-    `Bitte passen Sie das Depot an und überweisen Sie mir ${chf(DEPOSIT - max)}.`,
-    "Freundliche Grüsse\n[Dein Name]",
-  ].join("\n\n");
-}
-
-export function LetterDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
+export function LetterDialog({ text, open, onClose }: { text: string; open: boolean; onClose: () => void }) {
   const letterRef = useRef<HTMLDivElement>(null);
   const [copy, setCopy] = useState<"idle" | "done" | "manual">("idle");
-  const text = depositLetter();
 
   async function copyText() {
     try {

@@ -7,6 +7,7 @@ import { ArrowRight, Lock, Trash2, Users } from "lucide-react";
 import { Badge } from "@/components/ui/Badge";
 import { Card } from "@/components/ui/Card";
 import { ListRow } from "@/components/ui/ListRow";
+import { Notice } from "@/components/ui/Notice";
 import { cn } from "@/components/ui/cn";
 import { useExpertDialog } from "@/components/shell/ExpertDialog";
 import { ClauseDetail } from "@/components/contract/ClauseDetail";
@@ -55,6 +56,8 @@ export default function ErgebnisPage() {
     return <ContractEmpty title="Die Analyse hat nicht geklappt" text="Bitte lade deinen Vertrag nochmals hoch." />;
 
   const a = result.analysis;
+  // The demo analyzer returns the sample for any upload: label it and make no claims about the user's file.
+  const sampleForFile = a.source === "sample" && input.kind === "file";
   const flagged = a.clauses.filter((c) => c.status !== "ok");
   const selected =
     flagged.find((c) => c.id === selectedId) ?? flagged.find((c) => c.status === "auffaellig") ?? flagged[0];
@@ -85,6 +88,12 @@ export default function ErgebnisPage() {
         </div>
       </div>
 
+      {sampleForFile && (
+        <div className="mt-5 max-w-[776px] lg:mt-6">
+          <Notice tone="demo">Beispielergebnis – deine Datei wurde im Testmodus nicht ausgewertet.</Notice>
+        </div>
+      )}
+
       <div className={cn(columns, "mt-6 lg:mt-9")}>
         {/* Below 1024 px both columns dissolve (`contents`) so `order` can put the detail first. */}
         <div className="flex flex-col gap-6 max-lg:contents">
@@ -103,7 +112,9 @@ export default function ErgebnisPage() {
                 <Lock size={18} className="shrink-0 text-ok lg:hidden" aria-hidden />
                 Gespeichert in der Schweiz · wird am {formatDateCh(a.deletesOn)} automatisch gelöscht
               </p>
-              <p className="t-body-s mt-0.5 text-ink-2">Namen und Adressen wurden vor der Analyse geschwärzt.</p>
+              {!sampleForFile && (
+                <p className="t-body-s mt-0.5 text-ink-2">Namen und Adressen wurden vor der Analyse geschwärzt.</p>
+              )}
             </div>
             <button type="button" onClick={deleteNow} className={cn(link, "t-body-s self-start lg:self-center")}>
               <Trash2 size={18} aria-hidden />
@@ -135,7 +146,9 @@ export default function ErgebnisPage() {
         </div>
       </div>
 
-      <LetterDialog open={letterOpen} onClose={() => setLetterOpen(false)} />
+      {selected?.letter && (
+        <LetterDialog text={selected.letter} open={letterOpen} onClose={() => setLetterOpen(false)} />
+      )}
     </div>
   );
 }

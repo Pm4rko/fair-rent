@@ -5,9 +5,6 @@ import { Notice } from "@/components/ui/Notice";
 import type { Clause } from "@/domain/contract/types";
 import { statusBadge } from "./ClauseList";
 
-// shortcut: plain-language headline only for the sample's deposit clause; other clauses show their title.
-const headlines: Record<string, string> = { p6: "Dein Depot ist zu hoch" };
-
 export function ClauseDetail({ clause, onLetter }: { clause: Clause; onLetter: () => void }) {
   const badge = statusBadge[clause.status];
   return (
@@ -19,7 +16,7 @@ export function ClauseDetail({ clause, onLetter }: { clause: Clause; onLetter: (
         <Badge tone={badge.tone}>{badge.label}</Badge>
       </div>
       <h2 id={`clause-${clause.id}`} className="t-h2 mt-3 lg:mt-4">
-        {headlines[clause.id] ?? clause.title}
+        {clause.headline ?? clause.title}
       </h2>
 
       {clause.explanation && (
@@ -43,10 +40,12 @@ export function ClauseDetail({ clause, onLetter }: { clause: Clause; onLetter: (
         <>
           <h3 className="mt-5 text-sm/5 font-semibold text-ink">Was du tun kannst</h3>
           <p className="t-body mt-1 text-ink-2 lg:text-[17px]/6">{clause.action}</p>
-          <Button variant="primary" arrow onClick={onLetter} className="mt-4 w-full">
-            Musterbrief ansehen
-          </Button>
         </>
+      )}
+      {clause.letter && (
+        <Button variant="primary" arrow onClick={onLetter} className="mt-4 w-full">
+          Musterbrief ansehen
+        </Button>
       )}
 
       <div className="mt-4">
