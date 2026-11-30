@@ -1,0 +1,110 @@
+"use client";
+import { useRouter } from "next/navigation";
+import { EmptyState, Page, PageTop, Skeleton, twoCols } from "@/components/challenge/PageTop";
+import { PetitionPreview } from "@/components/challenge/PetitionPreview";
+import { useChallenge } from "@/components/challenge/useChallenge";
+import { Button } from "@/components/ui/Button";
+import { Card } from "@/components/ui/Card";
+import { Notice } from "@/components/ui/Notice";
+import { Option } from "@/components/ui/Option";
+import { services } from "@/services";
+import { prices } from "@/services/types";
+
+const top = { back: "/anfechtung", step: 2, stepLabel: "Gesuch", title: "Dein Gesuch an die Schlichtungsbehörde" };
+const chf2 = (n: number) => `CHF ${n.toFixed(2)}`;
+
+export default function GesuchPage() {
+  const { ready, state, dispatch, rent, today, canPrepare } = useChallenge();
+  const router = useRouter();
+  if (!ready)
+    return (
+      <Page>
+        <Skeleton />
+      </Page>
+    );
+  // The petition states that the 30-day deadline is met, so it is only offered while the deadline runs.
+  if (!rent?.handover || !canPrepare)
+    return (
+      <Page>
+        <PageTop {...top} />
+        <EmptyState
+          title="Zuerst die Voraussetzungen prüfen"
+          text="Für das Gesuch brauchen wir Mietbeginn und Nettomiete, und die Frist muss noch laufen. Prüfe zuerst, ob eine Anfechtung möglich ist."
+          href="/anfechtung"
+          cta="Zur Prüfung"
+        />
+      </Page>
+    );
+
+  const begleitung = state.challenge.filing === "begleitung";
+  const setFiling = (filing: "self" | "begleitung") => dispatch({ type: "setFiling", filing });
+  function download() {
+    window.print();
+    router.push("/anfechtung/bereit");
+  }
+
+  return (
+    <Page>
+      <PageTop
+        {...top}
+        lead="Vorausgefüllt mit deinen Angaben. Du bist Gesuchsteller:in – ergänze Name und Adresse und unterschreibe."
+      />
+      <div className={twoCols}>
+        <div className="flex flex-col gap-6">
+          <PetitionPreview rent={{ ...rent, handover: rent.handover }} previousRent={state.previousRent} today={today} />
+          <Notice tone="info">
+            Viele Schlichtungsbehörden haben ein eigenes Formular. Du kannst die Angaben aus diesem Gesuch dort übernehmen –
+            der Inhalt bleibt gleich.
+            {!rent.plz.startsWith("80") && " Bitte prüfe, welche Schlichtungsbehörde für deinen Ort zuständig ist."}
+          </Notice>
+        </div>
+
+        <aside className="flex flex-col gap-6">
+          <Card as="section" className="flex flex-col gap-4">
+            <fieldset className="flex flex-col gap-3">
+              <legend className="t-h3 mb-4">So möchtest du einreichen</legend>
+              <Option
+                name="filing"
+                value="self"
+                checked={!begleitung}
+                onChange={() => setFiling("self")}
+                title="Selbst einreichen"
+                description="PDF herunterladen, unterschreiben und per Einschreiben senden."
+                price="Gratis"
+              />
+              <Option
+                name="filing"
+                value="begleitung"
+                checked={begleitung}
+                onChange={() => setFiling("begleitung")}
+                title="FairRent reicht ein & begleitet"
+                description="Versand per Einschreiben, Fristen im Blick, Checkliste für die Verhandlung."
+                price={`CHF ${prices.begleitung}.–`}
+              />
+            </fieldset>
+            <dl className="divide-y divide-line rounded-[16px] border border-line">
+              <div className="flex justify-between gap-4 px-4 py-3.5">
+                <dt className="t-body-s text-ink-2">Schlichtungsverfahren</dt>
+                <dd className="t-number-mono">{chf2(0)}</dd>
+              </div>
+              {begleitung && (
+                <div className="flex justify-between gap-4 px-4 py-3.5">
+                  <dt className="t-body-s text-ink-2">Begleitung FairRent</dt>
+                  <dd className="t-number-mono">{chf2(prices.begleitung)}</dd>
+                </div>
+              )}
+              <div className="flex justify-between gap-4 px-4 py-3.5 text-base/6 font-semibold">
+                <dt>Total</dt>
+                <dd>{chf2(begleitung ? prices.begleitung : 0)}</dd>
+              </div>
+            </dl>
+            {begleitung && services.payment.isSimulated && <Notice tone="demo">Testmodus – es wird nichts belastet.</Notice>}
+            <Button variant="primary" arrow onClick={download} className="w-full">
+              {begleitung ? `Mit Begleitung einreichen – CHF ${prices.begleitung}` : "Gesuch als PDF herunterladen"}
+            </Button>
+          </Card>
+        </aside>
+      </div>
+    </Page>
+  );
+}

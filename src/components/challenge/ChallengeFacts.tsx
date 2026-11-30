@@ -1,0 +1,260 @@
+"use client";
+import { useId, useState, type FormEvent } from "react";
+import { Clock } from "lucide-react";
+import { Badge } from "@/components/ui/Badge";
+import { Button } from "@/components/ui/Button";
+import { Card } from "@/components/ui/Card";
+import { Chip } from "@/components/ui/Chip";
+import { Field } from "@/components/ui/Field";
+import { Notice } from "@/components/ui/Notice";
+import type { Assessment } from "@/domain/challenge/assess";
+import type { DeadlineInfo } from "@/domain/deadline/deadline";
+import { formatDateCh, type IsoDate } from "@/domain/date";
+import { formatChf, parseChf } from "@/domain/money";
+import type { RentInput } from "@/state/flow";
+import { parseRentForm, type RentFormErrors } from "./rent-form";
+import { useChallenge } from "./useChallenge";
+
+/** CHF 2'150.– style used in the Figma tables and the petition. */
+export const chfDash = (v: number) => `${formatChf(v)}${Number.isInteger(v) ? ".–" : ""}`;
+
+export const daysLeftText = (n: number) => (n === 0 ? "heute letzter Tag" : `noch ${n} ${n === 1 ? "Tag" : "Tage"}`);
+
+export const WEEKEND_HINT = "Das Fristende fällt auf ein Wochenende. Reiche sicherheitshalber vorher ein.";
+
+/** Deadline card (Art. 270 Abs. 1 OR) with the three states from the spec. */
+export function DeadlineCard({ deadline, handover, onAdvice }: { deadline: DeadlineInfo; handover: IsoDate; onAdvice: () => void }) {
+  const end = formatDateCh(deadline.deadline);
+  if (deadline.status === "running")
+    return (
+      <section aria-label="Frist" className="rounded-card border-[1.5px] border-warn/50 bg-warn-soft p-5 lg:p-6">
+        <p className="t-body-s inline-flex items-center gap-1.5 text-warn">
+          <Clock size={16} strokeWidth={2} aria-hidden />
+          {daysLeftText(deadline.daysLeft)}
+        </p>
+        <p className="t-h3 mt-2">Frist: bis {end}</p>
+        <p className="t-body-s mt-2 text-ink-2">
+          Das Gesuch muss innert 30 Tagen nach dem Einzug bei der Schlichtungsbehörde sein.
+        </p>
+        {deadline.endsOnWeekend && <p className="mt-2 text-sm/5 font-semibold text-warn">{WEEKEND_HINT}</p>}
+      </section>
+    );
+  if (deadline.status === "not-started")
+    return (
+      <Card as="section">
+        <Badge tone="info">Frist noch nicht gestartet</Badge>
+        <p className="t-h3 mt-3">Frist: bis {end}</p>
+        <p className="t-body-s mt-2 text-ink-2">
+          Die Frist beginnt mit der Übergabe am {formatDateCh(handover)}. Danach hast du 30 Tage Zeit, das Gesuch
+          einzureichen.
+        </p>
+      </Card>
+    );
+  return (
+    <Card as="section">
+      <Badge tone="bad">Frist abgelaufen</Badge>
+      <p className="t-h3 mt-3">Frist war bis {end}</p>
+      <p className="t-body-s mt-2 text-ink-2">
+        Die Frist von 30 Tagen nach dem Einzug ist vorbei. Eine Anfechtung der Anfangsmiete ist in der Regel nicht mehr
+        möglich. Lass dich beraten, welche Wege dir noch offenstehen.
+      </p>
+      <Button variant="secondary" size="m" onClick={onAdvice} className="mt-4 w-full">
+        Beratung anfragen
+      </Button>
+    </Card>
+  );
+}
+
+/** Live result of assessChallenge. Never promises success: the Schlichtungsbehörde decides. */
+export function AssessmentNotice({ assessment }: { assessment: Assessment }) {
+  if (assessment.verdict === "moeglich")
+    return (
+      <Notice tone="erfolg" title="Anfechtung möglich">
+        {assessment.reasons.includes("erhoehung") &&
+          "Deine Miete ist deutlich höher als die Vormiete – ein möglicher Grund für eine Anfechtung (Art. 270 OR). "}
+        {assessment.reasons.includes("zwangslage") &&
+          "Du hast eine Zwangslage angegeben – auch das ist ein möglicher Grund (Art. 270 OR). "}
+        Ob die Miete sinkt, entscheidet die Schlichtungsbehörde.
+      </Notice>
+    );
+  if (assessment.verdict === "eher-nicht")
+    return (
+      <Notice tone="demo" title="Eher kein Grund aus der Vormiete">
+        Die Erhöhung gegenüber der Vormiete liegt unter 10 %. Ohne Zwangslage spricht wenig für eine Anfechtung. Im
+        Zweifel lass dich beraten.
+      </Notice>
+    );
+  return (
+    <Notice tone="info" title="Vormiete fehlt noch">
+      Die Vormiete steht auf dem amtlichen Formular, das du mit dem Mietvertrag erhalten hast (Formularpflicht u. a. im
+      Kanton Zürich). Hast du kein Formular erhalten, lass dich beraten.
+    </Notice>
+  );
+}
+
+const rowCls = "flex items-center justify-between gap-4 px-4 py-3.5";
+
+/** «Deine Angaben»: shows the facts or, without Mietbeginn/Nettomiete, the inline mini-form. */
+export function ChallengeFacts() {
+  const { state, dispatch, rent, assessment } = useChallenge();
+  const [editing, setEditing] = useState(!rent?.handover);
+  const [prevText, setPrevText] = useState(state.previousRent ? formatChf(state.previousRent) : "");
+  const prevInvalid = prevText.trim() !== "" && parseChf(prevText) === null;
+  const hardshipId = useId();
+
+  function changePrev(text: string) {
+    setPrevText(text);
+    dispatch({ type: "setChallengeFacts", previousRent: text.trim() ? parseChf(text) : null, hardship: state.hardship });
+  }
+  const setHardship = (hardship: boolean) =>
+    dispatch({ type: "setChallengeFacts", previousRent: state.previousRent, hardship });
+
+  return (
+    <section aria-labelledby="angaben-title">
+      <Card>
+        <div className="flex items-baseline justify-between gap-4">
+          <h2 id="angaben-title" className="t-h3">
+            Deine Angaben
+          </h2>
+          {!editing && (
+            <button
+              type="button"
+              onClick={() => setEditing(true)}
+              className="-my-3 min-h-11 px-1 text-sm/5 font-semibold text-petrol underline underline-offset-4"
+            >
+              Ändern
+            </button>
+          )}
+        </div>
+  
+        {editing || !rent?.handover ? (
+          <RentMiniForm
+            initial={rent}
+            onSave={(r) => {
+              dispatch({ type: "setRent", rent: r });
+              setEditing(false);
+            }}
+            onCancel={rent?.handover ? () => setEditing(false) : undefined}
+          />
+        ) : (
+          <div className="mt-4 flex flex-col gap-5">
+            <dl className="divide-y divide-line rounded-[16px] border border-line">
+              <div className={rowCls}>
+                <dt className="t-body-s text-ink-2">Mietbeginn (Einzug)</dt>
+                <dd className="t-number-mono">{formatDateCh(rent.handover)}</dd>
+              </div>
+              <div className={rowCls}>
+                <dt className="t-body-s text-ink-2">Nettomiete heute</dt>
+                <dd className="t-number-mono">{chfDash(rent.netRent)}</dd>
+              </div>
+            </dl>
+  
+            <Field
+              label="Vormiete laut amtlichem Formular"
+              hint="Steht auf dem amtlichen Formular, das du mit dem Mietvertrag erhalten hast."
+              inputMode="decimal"
+              autoComplete="off"
+              placeholder="z. B. 1'890"
+              value={prevText}
+              onChange={(e) => changePrev(e.target.value)}
+              error={prevInvalid ? "Bitte gib einen Betrag in CHF ein, z. B. 1'890." : undefined}
+            />
+  
+            {assessment?.increaseChf != null && assessment.increasePct != null && (
+              <div className={`${rowCls} rounded-[16px] border border-line`}>
+                <span className="text-base/6 font-semibold">Erhöhung gegenüber Vormiete</span>
+                <span className="text-base/6 font-semibold whitespace-nowrap">
+                  {assessment.increaseChf < 0 ? "−" : "+"} {chfDash(Math.abs(assessment.increaseChf))} (
+                  {assessment.increasePct < 0 ? "−" : "+"}
+                  {Math.abs(assessment.increasePct)} %)
+                </span>
+              </div>
+            )}
+  
+            <fieldset aria-describedby={hardshipId} className="flex flex-col gap-3">
+              <legend className="text-sm/5 font-semibold text-ink">Hast du die Wohnung aus einer Zwangslage gemietet?</legend>
+              <p id={hardshipId} className="t-body-s -mt-1 text-muted">
+                Zum Beispiel wegen einer persönlichen Notlage oder weil es am Ort kaum freie Wohnungen gibt.
+                {rent.plz.startsWith("80") &&
+                  " Im Kanton Zürich herrscht Wohnungsmangel – deshalb gilt dort die Formularpflicht."}
+              </p>
+              <div className="flex gap-2">
+                <Chip selected={state.hardship === true} onClick={() => setHardship(true)}>
+                  Ja
+                </Chip>
+                <Chip selected={state.hardship === false} onClick={() => setHardship(false)}>
+                  Nein
+                </Chip>
+              </div>
+            </fieldset>
+          </div>
+        )}
+      </Card>
+    </section>
+  );
+}
+
+type FormProps = { initial: RentInput | null; onSave: (r: RentInput) => void; onCancel?: () => void };
+function RentMiniForm({ initial, onSave, onCancel }: FormProps) {
+  const [values, setValues] = useState({
+    handover: initial?.handover ?? "",
+    netRent: initial ? String(initial.netRent) : "",
+    plzOrt: initial ? `${initial.plz} ${initial.place}` : "",
+    rooms: initial ? String(initial.rooms) : "",
+  });
+  const [errors, setErrors] = useState<RentFormErrors>({});
+  const set = (k: keyof typeof values) => (e: { target: { value: string } }) => setValues({ ...values, [k]: e.target.value });
+
+  function submit(e: FormEvent) {
+    e.preventDefault();
+    const r = parseRentForm(values);
+    if ("errors" in r) setErrors(r.errors);
+    else onSave(r.rent);
+  }
+
+  return (
+    <form onSubmit={submit} noValidate className="mt-2 flex flex-col gap-5">
+      <p className="t-body-s text-muted">
+        Für Frist und Gesuch brauchen wir diese Angaben. Sie bleiben nur in diesem Browser.
+      </p>
+      <div className="grid gap-5 sm:grid-cols-2">
+        <Field label="Mietbeginn / Übergabe" type="date" value={values.handover} onChange={set("handover")} error={errors.handover} />
+        <Field
+          label="Nettomiete pro Monat"
+          hint="Ohne Nebenkosten."
+          inputMode="decimal"
+          placeholder="z. B. 2'150"
+          value={values.netRent}
+          onChange={set("netRent")}
+          error={errors.netRent}
+        />
+        <Field
+          label="PLZ und Ort"
+          placeholder="z. B. 8004 Zürich"
+          autoComplete="off"
+          value={values.plzOrt}
+          onChange={set("plzOrt")}
+          error={errors.plzOrt}
+        />
+        <Field
+          label="Zimmer"
+          inputMode="decimal"
+          placeholder="z. B. 3.5"
+          value={values.rooms}
+          onChange={set("rooms")}
+          error={errors.rooms}
+        />
+      </div>
+      <div className="flex flex-col gap-2 sm:flex-row">
+        <Button type="submit" variant="primary" size="m">
+          Angaben übernehmen
+        </Button>
+        {onCancel && (
+          <Button variant="ghost" size="m" onClick={onCancel}>
+            Abbrechen
+          </Button>
+        )}
+      </div>
+    </form>
+  );
+}

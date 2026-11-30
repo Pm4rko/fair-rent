@@ -6,6 +6,7 @@ import { Footer } from "@/components/shell/Footer";
 import { TabBar } from "@/components/shell/TabBar";
 import { FlowProvider } from "@/state/FlowProvider";
 import "./globals.css";
+import "./print.css";
 
 const schibsted = Schibsted_Grotesk({
   variable: "--font-schibsted",

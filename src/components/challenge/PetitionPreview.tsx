@@ -1,0 +1,33 @@
+import { buildPetition } from "@/domain/challenge/petition";
+import type { IsoDate } from "@/domain/date";
+import type { RentInput } from "@/state/flow";
+import { cn } from "@/components/ui/cn";
+
+type Props = { rent: RentInput & { handover: IsoDate }; previousRent: number | null; today: IsoDate; className?: string };
+
+/** The petition letter; `data-print` makes it the only thing print.css lets through. */
+export function PetitionPreview({ rent, previousRent, today, className }: Props) {
+  const p = buildPetition({ ...rent, previousRent, today });
+  return (
+    <article data-print aria-label="Gesuch" className={cn("rounded-card bg-paper p-6 shadow-card lg:px-10 lg:py-12", className)}>
+      <div className="t-body-s flex flex-col gap-5 text-ink-2 sm:flex-row sm:justify-between sm:gap-10">
+        <p>
+          [Dein Name]
+          <br />
+          [Deine Adresse], {rent.plz} {rent.place}
+        </p>
+        <p className="sm:max-w-[240px]">
+          <span className="t-label-mono block text-ink-2">Einschreiben</span>
+          {p.authority}
+        </p>
+      </div>
+      <p className="t-body-s mt-8 text-muted">{p.dateLine}</p>
+      <h2 className="mt-5 text-base/6 font-semibold text-ink">{p.subject}</h2>
+      <div className="t-body mt-4 flex flex-col gap-4 whitespace-pre-line text-ink">
+        {p.body.split("\n\n").map((para) => (
+          <p key={para}>{para}</p>
+        ))}
+      </div>
+    </article>
+  );
+}
