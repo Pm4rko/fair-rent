@@ -1,0 +1,79 @@
+"use client";
+
+import { useState } from "react";
+import { ChevronRight } from "lucide-react";
+import { Badge } from "@/components/ui/Badge";
+import { cn, press } from "@/components/ui/cn";
+import type { Clause, ClauseStatus } from "@/domain/contract/types";
+
+export const statusBadge: Record<ClauseStatus, { tone: "ok" | "warn" | "bad"; label: string }> = {
+  ok: { tone: "ok", label: "Unauffällig" },
+  pruefen: { tone: "warn", label: "Prüfen" },
+  auffaellig: { tone: "bad", label: "Auffällig" },
+};
+const bar: Record<ClauseStatus, string> = { ok: "bg-ok", pruefen: "bg-warn", auffaellig: "bg-bad" };
+
+type Props = { clauses: Clause[]; selectedId: string | null; onSelect: (id: string) => void };
+
+/** Flagged clauses always visible; unremarkable ones fold behind a toggle. Only flagged clauses have a detail. */
+export function ClauseList({ clauses, selectedId, onSelect }: Props) {
+  const [all, setAll] = useState(false);
+  const hidden = clauses.filter((c) => c.status === "ok").length;
+  const shown = all ? clauses : clauses.filter((c) => c.status !== "ok");
+
+  return (
+    <div className="flex flex-col gap-3">
+      <ul className="flex flex-col gap-3">
+        {shown.map((c) => {
+          const selected = c.id === selectedId;
+          const selectable = c.status !== "ok";
+          const body = (
+            <>
+              <span className={cn("w-1 shrink-0 self-stretch rounded-full", bar[c.status])} aria-hidden />
+              <span className="flex min-w-0 flex-1 flex-col gap-2">
+                <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                  <span className="t-label-mono text-ink-2">
+                    {c.paragraph}&nbsp;&nbsp;{c.title}
+                  </span>
+                  <Badge tone={statusBadge[c.status].tone}>{statusBadge[c.status].label}</Badge>
+                </span>
+                <span className="t-body text-ink">{c.text}</span>
+              </span>
+              {selectable && !selected && <ChevronRight size={20} className="mt-1 shrink-0 text-ink-2" aria-hidden />}
+            </>
+          );
+          const cls = cn(
+            "flex w-full gap-4 rounded-[16px] border px-4 py-4 text-left lg:px-5",
+            selected ? "border-[1.5px] border-ink bg-mark-soft" : "border-line bg-paper",
+          );
+          return (
+            <li key={c.id}>
+              {selectable ? (
+                <button
+                  type="button"
+                  aria-pressed={selected}
+                  onClick={() => onSelect(c.id)}
+                  className={cn(cls, press, !selected && "hover:border-line-strong")}
+                >
+                  {body}
+                </button>
+              ) : (
+                <div className={cls}>{body}</div>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+      {hidden > 0 && (
+        <button
+          type="button"
+          aria-expanded={all}
+          onClick={() => setAll(!all)}
+          className="t-body-s -my-1 min-h-11 self-start text-ink-2 underline-offset-2 hover:underline"
+        >
+          {all ? "Nur auffällige Klauseln zeigen" : `… ${hidden} weitere unauffällige Klauseln`}
+        </button>
+      )}
+    </div>
+  );
+}

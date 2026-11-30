@@ -25,6 +25,7 @@ export type FlowAction =
   | { type: "setPlan"; plan: Plan }
   | { type: "setMethod"; method: PaymentMethod }
   | { type: "paid" }
+  | { type: "clearContract" }
   | { type: "setFiling"; filing: "self" | "begleitung" }
   | { type: "reminderSet" }
   | { type: "reset" };
@@ -37,6 +38,7 @@ export function flowReducer(s: FlowState, a: FlowAction): FlowState {
     case "setPlan": return { ...s, contract: { ...s.contract, plan: a.plan } };
     case "setMethod": return { ...s, contract: { ...s.contract, method: a.method } };
     case "paid": return { ...s, contract: { ...s.contract, paid: true } };
+    case "clearContract": return { ...s, contract: initialFlowState.contract };
     case "setFiling": return { ...s, challenge: { ...s.challenge, filing: a.filing } };
     case "reminderSet": return { ...s, challenge: { ...s.challenge, reminderSet: true } };
     case "reset": return initialFlowState;
