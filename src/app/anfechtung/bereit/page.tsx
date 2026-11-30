@@ -45,15 +45,21 @@ export default function BereitPage() {
   const end = deadline.deadline;
   // One week of margin for registered mail; with less time left, send as soon as possible.
   const sendBy = addDays(end, -7);
+  const begleitung = state.challenge.filing === "begleitung";
   const steps = [
-    {
-      title: "Unterschreiben und per Einschreiben senden",
-      text:
-        (sendBy >= today
-          ? `Am besten bis ${formatDateCh(sendBy)} abschicken – dann ist das Gesuch sicher vor dem ${formatDateCh(end)} bei der Behörde.`
-          : `Schicke es so bald wie möglich ab – die Frist endet am ${formatDateCh(end)}.`) +
-        (deadline.endsOnWeekend ? ` ${WEEKEND_HINT}` : ""),
-    },
+    begleitung
+      ? {
+          title: "Wir senden dein Gesuch per Einschreiben an die Schlichtungsbehörde",
+          text: `Wir achten darauf, dass es vor dem Fristende am ${formatDateCh(end)} ankommt.`,
+        }
+      : {
+          title: "Unterschreiben und per Einschreiben senden",
+          text:
+            (sendBy >= today
+              ? `Am besten bis ${formatDateCh(sendBy)} abschicken – dann kommt es rechtzeitig vor dem ${formatDateCh(end)} an.`
+              : `Schicke es so bald wie möglich ab – die Frist endet am ${formatDateCh(end)}.`) +
+            (deadline.endsOnWeekend ? ` ${WEEKEND_HINT}` : ""),
+        },
     {
       title: "Einladung zur Schlichtungsverhandlung",
       text: "Die Behörde lädt dich und die Vermieterin zu einem Gespräch ein.",
@@ -79,8 +85,8 @@ export default function BereitPage() {
     <Page>
       <PageTop
         {...top}
-        badge={<Badge tone="ok">PDF erstellt</Badge>}
-        lead="Jetzt fehlt nur noch deine Unterschrift. So geht es weiter:"
+        badge={begleitung ? undefined : <Badge tone="ok">PDF erstellt</Badge>}
+        lead={begleitung ? "Wir übernehmen den Versand. So geht es weiter:" : "Jetzt fehlt nur noch deine Unterschrift. So geht es weiter:"}
       />
       <div className={twoCols}>
         <div className="flex flex-col gap-6">
@@ -104,15 +110,22 @@ export default function BereitPage() {
                 </li>
               ))}
             </ol>
+            {begleitung && services.payment.isSimulated && (
+              <div className="mt-6">
+                <Notice tone="demo">Testmodus – es wird nichts versendet und nichts belastet.</Notice>
+              </div>
+            )}
           </Card>
 
           <div aria-live="polite" className="flex flex-col gap-3">
-            {reminder.status === "done" ? (
+            {reminder.status === "done" || state.challenge.reminderSet ? (
               <>
                 <Notice tone="erfolg" title="Erinnerung ist gesetzt">
-                  {reminder.dates.length
-                    ? `Wir erinnern dich am ${reminder.dates.map(formatDateCh).join(" und am ")}.`
-                    : `Die Frist endet am ${formatDateCh(end)} – reiche so bald wie möglich ein.`}
+                  {reminder.status !== "done"
+                    ? `Wir erinnern dich vor dem Fristende am ${formatDateCh(end)}.`
+                    : reminder.dates.length
+                      ? `Wir erinnern dich am ${reminder.dates.map(formatDateCh).join(" und am ")}.`
+                      : `Die Frist endet am ${formatDateCh(end)} – reiche so bald wie möglich ein.`}
                 </Notice>
                 {services.reminders.isSimulated && <Notice tone="demo">Testmodus – es wird keine Erinnerung verschickt.</Notice>}
               </>
@@ -126,13 +139,14 @@ export default function BereitPage() {
           </div>
 
           <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:gap-3">
-            {reminder.status !== "done" && (
+            {/* reminderSet is persisted, so a reload does not offer a second reminder. */}
+            {reminder.status !== "done" && !state.challenge.reminderSet && (
               <Button variant="primary" arrow={reminder.status !== "busy"} disabled={reminder.status === "busy"} onClick={remind}>
                 {reminder.status === "busy" ? "Wird gesetzt …" : "Erinnerung für die Frist setzen"}
               </Button>
             )}
             <Button variant="secondary" onClick={() => window.print()}>
-              PDF erneut herunterladen
+              {begleitung ? "Gesuch als PDF herunterladen" : "PDF erneut herunterladen"}
             </Button>
             <Link
               href="/"
@@ -145,8 +159,9 @@ export default function BereitPage() {
         </div>
 
         <aside className="flex flex-col gap-4 lg:gap-5">
-          <Notice tone="vertrauen" title="Du bist geschützt">
-            Eine Kündigung wegen der Anfechtung ist während des Verfahrens und 3 Jahre danach anfechtbar (Art. 271a OR).
+          <Notice tone="vertrauen" title="Schutz vor Kündigung">
+            Eine Kündigung wegen der Anfechtung ist während des Verfahrens anfechtbar – und in vielen Fällen auch bis 3 Jahre
+            danach (Art. 271a OR).
           </Notice>
           <ListRow icon={FileText} title="Checkliste für die Verhandlung" subtitle="Was du mitnehmen und sagen kannst – folgt bald" />
           <ListRow icon={Users} title="Fragen? Fachperson fragen" subtitle="Antwort innert 2 Werktagen" onClick={() => open("anfechtung")} />

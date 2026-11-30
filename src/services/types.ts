@@ -32,7 +32,8 @@ export type Plan = "details" | "details-expert";
 export type PaymentMethod = "twint" | "card" | "postfinance" | "invoice";
 
 export interface PaymentProvider extends Simulatable {
-  pay(r: { plan: Plan; method: PaymentMethod; amountChf: number }): Promise<{ status: "paid" } | { status: "failed"; error: string }>;
+  // "begleitung": challenge accompaniment (screen 09); Plan stays the contract checkout plans only.
+  pay(r: { plan: Plan | "begleitung"; method: PaymentMethod; amountChf: number }): Promise<{ status: "paid" } | { status: "failed"; error: string }>;
 }
 
 export interface ExpertReviewService extends Simulatable {

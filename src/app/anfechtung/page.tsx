@@ -16,7 +16,7 @@ const facts = [
     Icon: ShieldCheck,
     cls: "text-petrol",
     title: "Schutz vor Kündigung",
-    text: "Während des Verfahrens und 3 Jahre danach ist eine Kündigung anfechtbar (Art. 271a OR).",
+    text: "Eine Kündigung wegen der Anfechtung ist während des Verfahrens anfechtbar – und in vielen Fällen auch bis 3 Jahre danach (Art. 271a OR).",
   },
   { Icon: Info, cls: "text-petrol", title: "Miete weiter bezahlen", text: "Bis zum Entscheid zahlst du die vereinbarte Miete." },
 ];

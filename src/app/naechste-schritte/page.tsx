@@ -67,10 +67,10 @@ export default function NaechsteSchrittePage() {
     {
       key: "reden",
       title: "Mit der Vermieterin reden",
-      text: "Viele Punkte lassen sich mit einem freundlichen Brief klären. Die Formulierung ist vorbereitet.",
-      meta: "Aufwand gering · Kosten keine",
-      cta: "Musterbrief öffnen",
-      href: "/vertrag/ergebnis",
+      text: "Ein freundliches Gespräch oder ein Brief klärt vieles. Vorlagen zu einzelnen Klauseln bekommst du in der Vertragsprüfung.",
+      meta: "Aufwand gering · Vorabcheck gratis",
+      cta: "Vertrag prüfen",
+      href: "/vertrag",
     },
     {
       key: "beraten",

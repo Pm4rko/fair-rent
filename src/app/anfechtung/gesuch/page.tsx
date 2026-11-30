@@ -1,5 +1,6 @@
 "use client";
 import { useRouter } from "next/navigation";
+import { useState } from "react";
 import { EmptyState, Page, PageTop, Skeleton, twoCols } from "@/components/challenge/PageTop";
 import { PetitionPreview } from "@/components/challenge/PetitionPreview";
 import { useChallenge } from "@/components/challenge/useChallenge";
@@ -16,6 +17,7 @@ const chf2 = (n: number) => `CHF ${n.toFixed(2)}`;
 export default function GesuchPage() {
   const { ready, state, dispatch, rent, today, canPrepare } = useChallenge();
   const router = useRouter();
+  const [pay, setPay] = useState<"idle" | "busy" | "error">("idle");
   if (!ready)
     return (
       <Page>
@@ -41,6 +43,17 @@ export default function GesuchPage() {
   function download() {
     window.print();
     router.push("/anfechtung/bereit");
+  }
+  // Begleitung: FairRent files the petition, so nothing is printed; payment must succeed first.
+  async function payBegleitung() {
+    setPay("busy");
+    try {
+      const r = await services.payment.pay({ plan: "begleitung", method: "twint", amountChf: prices.begleitung });
+      if (r.status !== "paid") return setPay("error");
+      router.push("/anfechtung/bereit");
+    } catch {
+      setPay("error");
+    }
   }
 
   return (
@@ -78,7 +91,7 @@ export default function GesuchPage() {
                 checked={begleitung}
                 onChange={() => setFiling("begleitung")}
                 title="FairRent reicht ein & begleitet"
-                description="Versand per Einschreiben, Fristen im Blick, Checkliste für die Verhandlung."
+                description="Versand per Einschreiben an die Schlichtungsbehörde, Fristen im Blick."
                 price={`CHF ${prices.begleitung}.–`}
               />
             </fieldset>
@@ -99,9 +112,22 @@ export default function GesuchPage() {
               </div>
             </dl>
             {begleitung && services.payment.isSimulated && <Notice tone="demo">Testmodus – es wird nichts belastet.</Notice>}
-            <Button variant="primary" arrow onClick={download} className="w-full">
-              {begleitung ? `Mit Begleitung einreichen – CHF ${prices.begleitung}` : "Gesuch als PDF herunterladen"}
-            </Button>
+            {begleitung ? (
+              <>
+                <Button variant="primary" arrow={pay !== "busy"} disabled={pay === "busy"} onClick={payBegleitung} className="w-full">
+                  {pay === "busy" ? "Wird bezahlt …" : `Mit Begleitung einreichen – CHF ${prices.begleitung}`}
+                </Button>
+                {pay === "error" && (
+                  <p role="alert" className="t-body-s text-bad">
+                    Die Zahlung hat nicht geklappt. Bitte versuche es nochmals.
+                  </p>
+                )}
+              </>
+            ) : (
+              <Button variant="primary" arrow onClick={download} className="w-full">
+                Gesuch als PDF herunterladen
+              </Button>
+            )}
           </Card>
         </aside>
       </div>
