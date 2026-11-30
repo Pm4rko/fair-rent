@@ -1,0 +1,60 @@
+import { describe, it, expect, vi, beforeAll } from "vitest";
+import { render, screen, fireEvent, within } from "@testing-library/react";
+import { activeKey } from "./nav-items";
+import { TabBar } from "./TabBar";
+import { ExpertDialogProvider, useExpertDialog } from "./ExpertDialog";
+
+vi.mock("next/navigation", () => ({ usePathname: () => "/vergleich/ergebnis" }));
+
+// jsdom has no showModal/close; same stand-in as ui.test.tsx.
+beforeAll(() => {
+  HTMLDialogElement.prototype.showModal = function (this: HTMLDialogElement) {
+    this.setAttribute("open", "");
+  };
+  HTMLDialogElement.prototype.close = function (this: HTMLDialogElement) {
+    this.removeAttribute("open");
+    this.dispatchEvent(new Event("close"));
+  };
+});
+
+describe("activeKey", () => {
+  it("maps paths to nav keys", () => {
+    expect(activeKey("/vergleich/ergebnis")).toBe("vergleich");
+    expect(activeKey("/naechste-schritte")).toBe("hilfe");
+    expect(activeKey("/")).toBe("start");
+  });
+});
+
+describe("TabBar", () => {
+  it("renders 5 links with the short labels and marks the active one", () => {
+    render(<TabBar />);
+    const links = within(screen.getByRole("navigation")).getAllByRole("link");
+    expect(links.map((l) => l.textContent)).toEqual(["Start", "Vergleich", "Vertrag", "Anfechten", "Hilfe"]);
+    expect(screen.getByRole("link", { name: "Vergleich" })).toHaveAttribute("aria-current", "page");
+    expect(screen.getByRole("link", { name: "Start" })).not.toHaveAttribute("aria-current");
+  });
+});
+
+function Opener() {
+  const { open } = useExpertDialog();
+  return <button onClick={() => open("vertrag")}>öffnen</button>;
+}
+
+describe("ExpertDialog", () => {
+  it("sends the request, shows the answer date and resets when reopened", async () => {
+    render(
+      <ExpertDialogProvider>
+        <Opener />
+      </ExpertDialogProvider>,
+    );
+    fireEvent.click(screen.getByText("öffnen"));
+    expect(screen.getByText("Testmodus – es wird nichts gesendet.")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /Anfrage senden/ }));
+    expect(await screen.findByText(/Anfrage gesendet – Antwort bis \d{2}\.\d{2}\.\d{4}/)).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Schliessen", hidden: true }));
+    fireEvent.click(screen.getByText("öffnen"));
+    expect(screen.getByRole("button", { name: /Anfrage senden/ })).toBeEnabled();
+    expect(screen.queryByText(/Anfrage gesendet/)).not.toBeInTheDocument();
+  });
+});

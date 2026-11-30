@@ -1,0 +1,65 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { Users } from "lucide-react";
+import { Button } from "@/components/ui/Button";
+import { cn } from "@/components/ui/cn";
+import { useExpertDialog } from "./ExpertDialog";
+import { Logo } from "./Logo";
+import { activeKey, navItems } from "./nav-items";
+
+/** Top bar: full link nav from 1024 px, below that logo + round «Fachperson» button (tabs live in TabBar). */
+export function DesktopNav() {
+  const current = activeKey(usePathname());
+  const { open } = useExpertDialog();
+
+  return (
+    <header className="glass sticky top-0 z-30 border-b border-line">
+      <div className="mx-auto flex h-14 w-full max-w-[1344px] items-center justify-between gap-6 px-4 lg:h-[72px] lg:px-8">
+        <Logo />
+        <nav aria-label="Hauptnavigation" className="hidden lg:block">
+          <ul className="flex items-center gap-1">
+            {navItems
+              .filter((i) => i.key !== "start")
+              .map(({ key, href, label }) => {
+                const active = key === current;
+                return (
+                  <li key={key}>
+                    <Link
+                      href={href}
+                      aria-current={active ? "page" : undefined}
+                      className={cn(
+                        "inline-flex h-11 items-center gap-2 rounded-full px-4 text-[15px]/5 transition-colors duration-100",
+                        active ? "bg-surface font-semibold text-ink" : "text-ink-2 hover:bg-surface hover:text-ink",
+                      )}
+                    >
+                      {key === "anfechten" && (
+                        <span className="size-2 rounded-full bg-mark ring-[1.5px] ring-ink/70" aria-hidden />
+                      )}
+                      {label}
+                    </Link>
+                  </li>
+                );
+              })}
+          </ul>
+        </nav>
+        {/* Wrapper toggles visibility: `hidden` on the Button itself would compete with its own `inline-flex`. */}
+        <div className="hidden lg:block">
+          <Button variant="secondary" size="m" onClick={() => open()}>
+            <Users size={18} strokeWidth={2} aria-hidden />
+            Fachperson fragen
+          </Button>
+        </div>
+        <button
+          type="button"
+          aria-label="Fachperson fragen"
+          onClick={() => open()}
+          className="grid size-11 place-items-center rounded-full bg-surface text-ink transition-transform duration-100 ease-out hover:bg-line motion-safe:active:scale-[0.94] lg:hidden"
+        >
+          <Users size={20} strokeWidth={2} aria-hidden />
+        </button>
+      </div>
+    </header>
+  );
+}
