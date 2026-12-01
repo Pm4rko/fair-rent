@@ -4,7 +4,8 @@ import { Card } from "@/components/ui/Card";
 import { IconTile } from "@/components/ui/IconTile";
 import { ListRow } from "@/components/ui/ListRow";
 import { Notice } from "@/components/ui/Notice";
-import { press } from "@/components/ui/cn";
+import { cn, press } from "@/components/ui/cn";
+import { columns, frame } from "@/components/layout";
 import { articles, type Article } from "@/content/articles";
 import { ExpertRow } from "./ExpertRow";
 
@@ -41,13 +42,13 @@ function TopicCard({ article: a }: { article: Article }) {
 
 export default function HilfePage() {
   return (
-    <div className="mx-auto w-full max-w-[1344px] px-4 pt-6 lg:px-8 lg:pt-10">
+    <div className={frame}>
       <h1 className="t-h1">Mietrecht einfach erklärt</h1>
       <p className="mt-2 text-base/6 text-ink-2 lg:text-lg/7">
         Kurze Antworten in einfacher Sprache – mit Gesetzesartikel.
       </p>
 
-      <div className="mt-6 grid gap-8 lg:mt-10 lg:grid-cols-[minmax(0,776fr)_minmax(0,440fr)] lg:gap-16">
+      <div className={cn(columns, "mt-6 lg:mt-10")}>
         <div className="flex flex-col gap-8 lg:gap-10">
           <section aria-labelledby="themen">
             <h2 id="themen" className="t-h3 mb-4">Themen</h2>

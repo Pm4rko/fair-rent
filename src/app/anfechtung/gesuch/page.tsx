@@ -2,7 +2,9 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { EmptyState } from "@/components/EmptyState";
-import { Page, PageTop, Skeleton, twoCols } from "@/components/challenge/PageTop";
+import { Page, PageTop } from "@/components/challenge/PageTop";
+import { Skeleton } from "@/components/Skeleton";
+import { columns } from "@/components/layout";
 import { PetitionPreview } from "@/components/challenge/PetitionPreview";
 import { useChallenge } from "@/components/challenge/useChallenge";
 import { Button } from "@/components/ui/Button";
@@ -10,11 +12,11 @@ import { Card } from "@/components/ui/Card";
 import { Notice } from "@/components/ui/Notice";
 import { Option } from "@/components/ui/Option";
 import { paymentMethodLabel } from "@/components/contract/checkout";
+import { formatChfDash } from "@/domain/money";
 import { services } from "@/services";
 import { prices, type PaymentMethod } from "@/services/types";
 
 const top = { back: "/anfechtung", step: 2, stepLabel: "Gesuch", title: "Dein Gesuch an die Schlichtungsbehörde" };
-const chf2 = (n: number) => `CHF ${n.toFixed(2)}`;
 const methods: PaymentMethod[] = ["twint", "card", "postfinance", "invoice"];
 
 export default function GesuchPage() {
@@ -24,9 +26,7 @@ export default function GesuchPage() {
   const [method, setMethod] = useState<PaymentMethod>("twint");
   if (!ready)
     return (
-      <Page>
-        <Skeleton />
-      </Page>
+      <Skeleton />
     );
   // The petition states that the 30-day deadline is met, so it is only offered while the deadline runs.
   if (!rent?.handover || !canPrepare)
@@ -70,7 +70,7 @@ export default function GesuchPage() {
         {...top}
         lead="Vorausgefüllt mit deinen Angaben. Du bist Gesuchsteller:in – ergänze Name und Adresse und unterschreibe."
       />
-      <div className={twoCols}>
+      <div className={columns}>
         <div className="flex flex-col gap-6">
           <PetitionPreview rent={{ ...rent, handover: rent.handover }} previousRent={state.previousRent} hardship={state.hardship} today={today} />
           <Notice tone="info">
@@ -100,7 +100,7 @@ export default function GesuchPage() {
                 onChange={() => setFiling("begleitung")}
                 title="FairRent reicht ein & begleitet"
                 description="Versand per Einschreiben an die Schlichtungsbehörde, Fristen im Blick."
-                price={`CHF ${prices.begleitung}.–`}
+                price={formatChfDash(prices.begleitung)}
               />
             </fieldset>
             {begleitung && !paid && (
@@ -114,17 +114,17 @@ export default function GesuchPage() {
             <dl className="divide-y divide-line rounded-[16px] border border-line">
               <div className="flex justify-between gap-4 px-4 py-3.5">
                 <dt className="t-body-s text-ink-2">Schlichtungsverfahren</dt>
-                <dd className="t-number-mono">{chf2(0)}</dd>
+                <dd className="t-number-mono">{formatChfDash(0)}</dd>
               </div>
               {begleitung && (
                 <div className="flex justify-between gap-4 px-4 py-3.5">
                   <dt className="t-body-s text-ink-2">Begleitung FairRent</dt>
-                  <dd className="t-number-mono">{chf2(prices.begleitung)}</dd>
+                  <dd className="t-number-mono">{formatChfDash(prices.begleitung)}</dd>
                 </div>
               )}
               <div className="flex justify-between gap-4 px-4 py-3.5 text-base/6 font-semibold">
                 <dt>Total</dt>
-                <dd>{chf2(begleitung ? prices.begleitung : 0)}</dd>
+                <dd>{formatChfDash(begleitung ? prices.begleitung : 0)}</dd>
               </div>
             </dl>
             {begleitung && !paid && services.payment.isSimulated && <Notice tone="demo">Testmodus – es wird nichts belastet.</Notice>}
@@ -138,7 +138,7 @@ export default function GesuchPage() {
             ) : begleitung ? (
               <>
                 <Button variant="primary" arrow={pay !== "busy"} disabled={pay === "busy"} onClick={payBegleitung} className="w-full">
-                  {pay === "busy" ? "Wird bezahlt …" : `Mit Begleitung einreichen – CHF ${prices.begleitung}`}
+                  {pay === "busy" ? "Wird bezahlt …" : `Mit Begleitung einreichen – ${formatChfDash(prices.begleitung)}`}
                 </Button>
                 {pay === "error" && (
                   <p role="alert" className="t-body-s text-bad">

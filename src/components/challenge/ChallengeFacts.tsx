@@ -11,13 +11,10 @@ import type { Assessment } from "@/domain/challenge/assess";
 import { daysLeftText, WEEKEND_HINT, type DeadlineInfo } from "@/domain/deadline/deadline";
 import { DemoDateHint } from "@/components/DemoDateHint";
 import { formatDateCh, type IsoDate } from "@/domain/date";
-import { formatChf, parseChf } from "@/domain/money";
+import { formatChf, formatChfDash, parseChf } from "@/domain/money";
 import type { RentInput } from "@/state/flow";
 import { validateRentForm, type RentFormErrors, type RentFormValues } from "@/components/rent/rent-form";
 import { useChallenge } from "./useChallenge";
-
-/** CHF 2'150.– style used in the Figma tables and the petition. */
-export const chfDash = (v: number) => `${formatChf(v)}${Number.isInteger(v) ? ".–" : ""}`;
 
 /** Deadline card (Art. 270 Abs. 1 OR) with the three states from the spec. */
 export function DeadlineCard({ deadline, handover, onAdvice }: { deadline: DeadlineInfo; handover: IsoDate; onAdvice: () => void }) {
@@ -159,7 +156,7 @@ export function ChallengeFacts() {
               </div>
               <div className={rowCls}>
                 <dt className="t-body-s text-ink-2">Nettomiete heute</dt>
-                <dd className="t-number-mono">{chfDash(rent.netRent)}</dd>
+                <dd className="t-number-mono">{formatChfDash(rent.netRent)}</dd>
               </div>
             </dl>
   
@@ -178,7 +175,7 @@ export function ChallengeFacts() {
               <div className={`${rowCls} rounded-[16px] border border-line`}>
                 <span className="text-base/6 font-semibold">Erhöhung gegenüber Vormiete</span>
                 <span className="text-base/6 font-semibold whitespace-nowrap">
-                  {assessment.increaseChf < 0 ? "−" : "+"} {chfDash(Math.abs(assessment.increaseChf))} (
+                  {assessment.increaseChf < 0 ? "−" : "+"} {formatChfDash(Math.abs(assessment.increaseChf))} (
                   {assessment.increasePct < 0 ? "−" : "+"}
                   {Math.abs(assessment.increasePct)} %)
                 </span>

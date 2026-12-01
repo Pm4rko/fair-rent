@@ -1,5 +1,5 @@
 import type { IsoDate } from "../date";
-import { formatChf } from "../money";
+import { formatChfDash as chf } from "../money";
 import { assessChallenge } from "./assess";
 
 export type PetitionInput = {
@@ -20,7 +20,6 @@ const longDate = (d: IsoDate) => {
   const [y, m, day] = d.split("-").map(Number);
   return `${day}. ${MONTHS[m - 1]} ${y}`;
 };
-const chf = (v: number) => `${formatChf(v)}${Number.isInteger(v) ? ".–" : ""}`;
 
 export function buildPetition(p: PetitionInput) {
   const name = p.name || "[Dein Name]";

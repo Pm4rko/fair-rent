@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatChf, parseChf } from "./money";
+import { formatChf, formatChfDash, parseChf } from "./money";
 
 describe("parseChf", () => {
   it.each([
@@ -19,5 +19,13 @@ describe("formatChf", () => {
   it("formats integers and decimals", () => {
     expect(formatChf(2150)).toBe("CHF 2'150");
     expect(formatChf(19.5)).toBe("CHF 19.50");
+  });
+});
+
+describe("formatChfDash", () => {
+  it("adds .– to whole francs and keeps cents otherwise", () => {
+    expect(formatChfDash(2150)).toBe("CHF 2'150.–");
+    expect(formatChfDash(0)).toBe("CHF 0.–");
+    expect(formatChfDash(19.5)).toBe("CHF 19.50");
   });
 });

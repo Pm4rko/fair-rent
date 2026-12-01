@@ -2,7 +2,9 @@
 import { useState } from "react";
 import { CircleCheck, Info, ShieldCheck, Users } from "lucide-react";
 import { AssessmentNotice, ChallengeFacts, DeadlineCard } from "@/components/challenge/ChallengeFacts";
-import { Page, PageTop, Skeleton, twoCols } from "@/components/challenge/PageTop";
+import { Page, PageTop } from "@/components/challenge/PageTop";
+import { Skeleton } from "@/components/Skeleton";
+import { columns } from "@/components/layout";
 import { useChallenge } from "@/components/challenge/useChallenge";
 import { useExpertDialog } from "@/components/shell/ExpertDialog";
 import { Button } from "@/components/ui/Button";
@@ -27,9 +29,7 @@ export default function AnfechtungPage() {
   const [kind, setKind] = useState<"anfangsmiete" | "erhoehung">("anfangsmiete");
   if (!ready)
     return (
-      <Page>
-        <Skeleton />
-      </Page>
+      <Skeleton />
     );
 
   const canGo = kind === "anfangsmiete" && canPrepare;
@@ -56,7 +56,7 @@ export default function AnfechtungPage() {
         lead="Wir prüfen mit dir in 2 Minuten, ob sich eine Anfechtung lohnt, und bereiten das Gesuch vor. Ob du einreichst, entscheidest du."
       />
       {/* Mobile order follows the Handy design (deadline first); `contents` lets `order` act on the grandparent. */}
-      <div className={twoCols}>
+      <div className={columns}>
         <div className="contents lg:flex lg:flex-col lg:gap-6">
           <Card as="section" className="order-2">
             <fieldset className="flex flex-col gap-3">

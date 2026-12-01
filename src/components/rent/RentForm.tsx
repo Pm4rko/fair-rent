@@ -32,7 +32,7 @@ const fromRent = (r: RentInput): RentFormValues => ({
 export function RentForm() {
   const { state, ready } = useFlow();
   const hash = useSyncExternalStore(onHashChange, () => window.location.hash, () => null);
-  if (!ready || hash === null) return <div className="h-[640px] animate-pulse rounded-card bg-paper shadow-card" aria-hidden />;
+  if (!ready || hash === null) return <div className="h-[640px] motion-safe:animate-pulse rounded-card bg-paper shadow-card" aria-hidden />;
   const query: Partial<RentFormValues> = readPrefill(hash);
   const fromQuery = KEYS.some((k) => query[k]);
   const initial = fromQuery

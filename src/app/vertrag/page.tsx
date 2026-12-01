@@ -6,7 +6,10 @@ import { Card } from "@/components/ui/Card";
 import { Notice } from "@/components/ui/Notice";
 import { cn } from "@/components/ui/cn";
 import { UploadZone } from "@/components/contract/UploadZone";
-import { PageSkeleton, StepHeader, columns, frame } from "@/components/contract/StepHeader";
+import { StepHeader } from "@/components/contract/StepHeader";
+import { columns, frame } from "@/components/layout";
+import { Skeleton } from "@/components/Skeleton";
+import { formatChfDash } from "@/domain/money";
 import { services } from "@/services";
 import { prices } from "@/services/types";
 import { setContractFile } from "@/state/contract-file";
@@ -29,7 +32,7 @@ export default function VertragPage() {
   const { state, dispatch, ready } = useFlow();
   const router = useRouter();
 
-  if (!ready) return <PageSkeleton />;
+  if (!ready) return <Skeleton />;
 
   function start(input: ContractRef) {
     if (input.kind === "sample") setContractFile(null);
@@ -91,7 +94,7 @@ export default function VertragPage() {
                     <span className="text-[15px]/5 font-semibold text-ink">{c.title}</span>
                     <span className="t-body-s text-ink-2">{c.text}</span>
                   </span>
-                  <span className={cn("t-button shrink-0", c.free ? "text-ok" : "text-ink")}>CHF {c.price}.–</span>
+                  <span className={cn("t-button shrink-0", c.free ? "text-ok" : "text-ink")}>{formatChfDash(c.price)}</span>
                 </li>
               ))}
             </ul>

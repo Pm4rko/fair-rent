@@ -25,7 +25,7 @@ export function ClauseDetail({ clause, source, onLetter }: Props) {
       {clause.explanation && (
         <>
           <h3 className="mt-4 text-sm/5 font-semibold text-ink max-lg:sr-only">Was heisst das?</h3>
-          <p className="t-body mt-1 text-ink-2 lg:text-[17px]/6">{clause.explanation}</p>
+          <p className="t-body mt-1 text-ink-2">{clause.explanation}</p>
         </>
       )}
 
@@ -42,7 +42,7 @@ export function ClauseDetail({ clause, source, onLetter }: Props) {
       {clause.action && (
         <>
           <h3 className="mt-5 text-sm/5 font-semibold text-ink">Was du tun kannst</h3>
-          <p className="t-body mt-1 text-ink-2 lg:text-[17px]/6">{clause.action}</p>
+          <p className="t-body mt-1 text-ink-2">{clause.action}</p>
         </>
       )}
       {clause.letter && (

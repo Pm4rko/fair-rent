@@ -11,8 +11,12 @@ import { Notice } from "@/components/ui/Notice";
 import { Option } from "@/components/ui/Option";
 import { cn } from "@/components/ui/cn";
 import { EmptyState } from "@/components/EmptyState";
-import { PageSkeleton, StepHeader, columns, frame } from "@/components/contract/StepHeader";
+import { EXPERT_ANSWER_TIME } from "@/components/shell/ExpertDialog";
+import { StepHeader } from "@/components/contract/StepHeader";
+import { columns, frame } from "@/components/layout";
+import { Skeleton } from "@/components/Skeleton";
 import { checkoutTotal, paymentMethodLabel } from "@/components/contract/checkout";
+import { formatChfDash } from "@/domain/money";
 import { services } from "@/services";
 import { prices, type PaymentMethod, type Plan, type Precheck } from "@/services/types";
 import { contractInput } from "@/state/contract-file";
@@ -23,13 +27,11 @@ const plans: { value: Plan; title: string; description: string }[] = [
   {
     value: "details-expert",
     title: "Details + Bestätigung durch Fachperson",
-    description: "Eine Mietrechts-Fachperson prüft die KI-Einschätzung. Antwort innert 2 Werktagen.",
+    description: `Eine Mietrechts-Fachperson prüft die Einschätzung. ${EXPERT_ANSWER_TIME}.`,
   },
 ];
 const methods: PaymentMethod[] = ["twint", "card", "postfinance", "invoice"];
 const barWidths = ["w-2/5", "w-1/3", "w-[45%]"];
-// Prices stay below CHF 1'000, so no thousands separator is needed here.
-const chf2 = (n: number) => `CHF ${n.toFixed(2)}`;
 
 export default function VorabcheckPage() {
   const { state, dispatch, ready } = useFlow();
@@ -52,7 +54,7 @@ export default function VorabcheckPage() {
     };
   }, [input]);
 
-  if (!ready) return <PageSkeleton />;
+  if (!ready) return <Skeleton />;
   if (!ref)
     return (
       <div className={frame}>
@@ -65,7 +67,7 @@ export default function VorabcheckPage() {
         <EmptyState title="Bitte lade deinen Vertrag nochmals hoch" text="Nach dem Neuladen der Seite ist deine Datei nicht mehr verfügbar." href="/vertrag" cta="Vertrag hochladen" />
       </div>
     );
-  if (result?.for !== input) return <PageSkeleton />;
+  if (result?.for !== input) return <Skeleton />;
   if (!result.precheck)
     return <div className={frame}>
         <EmptyState title="Der Vorabcheck hat nicht geklappt" text="Bitte lade deinen Vertrag nochmals hoch." href="/vertrag" cta="Vertrag hochladen" />
@@ -171,7 +173,7 @@ export default function VorabcheckPage() {
                     onChange={() => dispatch({ type: "setPlan", plan: p.value })}
                     title={p.title}
                     description={p.description}
-                    price={`CHF ${checkoutTotal(p.value)}.–`}
+                    price={formatChfDash(checkoutTotal(p.value))}
                   />
                 ))}
               </fieldset>
@@ -208,21 +210,21 @@ export default function VorabcheckPage() {
                   <dl className="t-body-s rounded-[14px] border border-line lg:mt-4">
                     <div className="flex justify-between gap-4 border-b border-line px-4 py-3.5">
                       <dt>Details freischalten ({flagged} {flagged === 1 ? "Fund" : "Funde"})</dt>
-                      <dd className="t-number-mono">{chf2(prices.details)}</dd>
+                      <dd className="t-number-mono">{formatChfDash(prices.details)}</dd>
                     </div>
                     {plan === "details-expert" && (
                       <div className="flex justify-between gap-4 border-b border-line px-4 py-3.5">
                         <dt>Bestätigung durch Fachperson</dt>
-                        <dd className="t-number-mono">{chf2(prices.expertAddon)}</dd>
+                        <dd className="t-number-mono">{formatChfDash(prices.expertAddon)}</dd>
                       </div>
                     )}
                     <div className="flex justify-between gap-4 border-b border-line px-4 py-3.5">
                       <dt>Gratis-Vorabcheck</dt>
-                      <dd className="t-number-mono">{chf2(prices.vorabcheck)}</dd>
+                      <dd className="t-number-mono">{formatChfDash(prices.vorabcheck)}</dd>
                     </div>
                     <div className="flex justify-between gap-4 px-4 py-4 text-base/6 font-semibold text-ink">
                       <dt>Total inkl. MWST</dt>
-                      <dd>{chf2(total)}</dd>
+                      <dd>{formatChfDash(total)}</dd>
                     </div>
                   </dl>
                   <Button variant="primary" arrow={!paying} disabled={paying} onClick={pay} className="mt-4 w-full">
@@ -230,7 +232,7 @@ export default function VorabcheckPage() {
                       "Zahlung läuft …"
                     ) : (
                       <span>
-                        CHF {total}.– bezahlen &amp; <span className="max-lg:hidden">Details </span>ansehen
+                        {formatChfDash(total)} bezahlen &amp; <span className="max-lg:hidden">Details </span>ansehen
                       </span>
                     )}
                   </Button>

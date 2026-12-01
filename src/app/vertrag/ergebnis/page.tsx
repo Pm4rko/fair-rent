@@ -9,13 +9,16 @@ import { Card } from "@/components/ui/Card";
 import { ListRow } from "@/components/ui/ListRow";
 import { Notice } from "@/components/ui/Notice";
 import { cn } from "@/components/ui/cn";
-import { useExpertDialog } from "@/components/shell/ExpertDialog";
+import { EXPERT_ANSWER_TIME, useExpertDialog } from "@/components/shell/ExpertDialog";
 import { ClauseDetail } from "@/components/contract/ClauseDetail";
 import { ClauseList } from "@/components/contract/ClauseList";
 import { LetterDialog } from "@/components/contract/LetterDialog";
 import { EmptyState } from "@/components/EmptyState";
-import { PageSkeleton, StepHeader, columns, frame } from "@/components/contract/StepHeader";
+import { StepHeader } from "@/components/contract/StepHeader";
+import { columns, frame } from "@/components/layout";
+import { Skeleton } from "@/components/Skeleton";
 import { formatDateCh } from "@/domain/date";
+import { formatChfDash } from "@/domain/money";
 import { services } from "@/services";
 import { prices, type Analysis } from "@/services/types";
 import { contractInput, setContractFile } from "@/state/contract-file";
@@ -50,7 +53,7 @@ export default function ErgebnisPage() {
   }, [input, paid]);
 
   // `deleting`: keep the skeleton until /vertrag has loaded instead of flashing «Noch kein Ergebnis».
-  if (!ready || deleting) return <PageSkeleton />;
+  if (!ready || deleting) return <Skeleton />;
   if (!ref || !paid)
     return (
       <div className={frame}>
@@ -63,7 +66,7 @@ export default function ErgebnisPage() {
         <EmptyState title="Bitte lade deinen Vertrag nochmals hoch" text="Nach dem Neuladen der Seite ist deine Datei nicht mehr verfügbar." href="/vertrag" cta="Vertrag hochladen" />
       </div>
     );
-  if (result?.for !== input) return <PageSkeleton />;
+  if (result?.for !== input) return <Skeleton />;
   if (!result.analysis)
     return <div className={frame}>
         <EmptyState title="Die Analyse hat nicht geklappt" text="Bitte lade deinen Vertrag nochmals hoch." href="/vertrag" cta="Vertrag hochladen" />
@@ -187,7 +190,7 @@ export default function ErgebnisPage() {
               <ListRow
                 icon={Users}
                 title="Von Fachperson bestätigen lassen"
-                subtitle={`+ CHF ${prices.expertAddon}.– · Antwort innert 2 Werktagen`}
+                subtitle={`+ ${formatChfDash(prices.expertAddon)} · ${EXPERT_ANSWER_TIME}`}
                 onClick={() => expert.open("vertrag")}
               />
             )}

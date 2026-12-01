@@ -2,12 +2,13 @@
 import Link from "next/link";
 import { ArrowRight, BarChart3, CalendarDays, Check, ChevronRight, FileText, Gavel, MapPin, Users, type LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
-import { useExpertDialog } from "@/components/shell/ExpertDialog";
+import { EXPERT_ANSWER_TIME, useExpertDialog } from "@/components/shell/ExpertDialog";
 import { QuickRentForm } from "@/components/rent/RentForm";
 import { Badge } from "@/components/ui/Badge";
 import { Card } from "@/components/ui/Card";
 import { IconTile } from "@/components/ui/IconTile";
 import { ListRow } from "@/components/ui/ListRow";
+import { frame } from "@/components/layout";
 import { cn, press } from "@/components/ui/cn";
 
 const topics = [
@@ -24,7 +25,7 @@ const twoCols = "lg:grid-cols-[minmax(0,740fr)_minmax(0,520fr)]";
 export default function StartPage() {
   const { open } = useExpertDialog();
   return (
-    <div className="mx-auto w-full max-w-[1344px] px-4 pt-5 pb-6 lg:px-8 lg:pt-14">
+    <div className={frame}>
       <section aria-labelledby="hero" className={cn("grid gap-6 lg:items-center lg:gap-5", twoCols)}>
         <div>
           <h1 id="hero" className="t-display">
@@ -129,7 +130,7 @@ export default function StartPage() {
           <ListRow
             icon={Users}
             title="Fachperson fragen"
-            subtitle="Bestätigt die Einschätzung · Antwort innert 2 Werktagen"
+            subtitle={`Bestätigt die Einschätzung · ${EXPERT_ANSWER_TIME}`}
             onClick={() => open("allgemein")}
           />
           <div className="hidden lg:block">

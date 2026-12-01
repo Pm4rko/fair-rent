@@ -1,6 +1,8 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ChevronLeft, Scale } from "lucide-react";
+import { Scale } from "lucide-react";
+import { BackLink } from "@/components/BackLink";
+import { columns, frame } from "@/components/layout";
+import { cn } from "@/components/ui/cn";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Notice } from "@/components/ui/Notice";
@@ -20,13 +22,8 @@ export default async function ArtikelPage({ params }: Props) {
   if (!a) notFound();
 
   return (
-    <div className="mx-auto w-full max-w-[1344px] px-4 pt-4 lg:px-8 lg:pt-8">
-      <Link href="/hilfe" className="group inline-flex min-h-11 items-center gap-3 rounded-full pr-3 text-base/6 font-semibold text-ink">
-        <span className="grid size-11 place-items-center rounded-full border border-line bg-paper group-hover:border-line-strong" aria-hidden>
-          <ChevronLeft size={20} />
-        </span>
-        Alle Themen
-      </Link>
+    <div className={frame}>
+      <BackLink href="/hilfe">Alle Themen</BackLink>
 
       <h1 className="t-h1 mt-4 lg:mt-8">{a.title}</h1>
       <p className="mt-2 text-base/6 text-ink-2 lg:text-lg/7">{a.teaser}</p>
@@ -42,7 +39,7 @@ export default async function ArtikelPage({ params }: Props) {
           </div>
         </div>
       ) : (
-        <div className="mt-6 grid gap-8 lg:mt-10 lg:grid-cols-[minmax(0,776fr)_minmax(0,440fr)] lg:gap-16">
+        <div className={cn(columns, "mt-6 lg:mt-10")}>
           <Card className="flex flex-col gap-6 lg:gap-8">
             {a.sections.map((s) => (
               <section key={s.heading} className="max-w-[68ch]">

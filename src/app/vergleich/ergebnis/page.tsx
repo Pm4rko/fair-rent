@@ -2,6 +2,9 @@
 import { useEffect, useState } from "react";
 import { FileText, Info } from "lucide-react";
 import { BackLink } from "@/components/BackLink";
+import { columnsGrid, frame } from "@/components/layout";
+import { Skeleton } from "@/components/Skeleton";
+import { cn } from "@/components/ui/cn";
 import { EmptyState } from "@/components/EmptyState";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
@@ -33,7 +36,7 @@ const signedChf = (n: number) => `${n > 0 ? "+ " : n < 0 ? "− " : ""}${formatC
 
 export default function ErgebnisPage() {
   const { state, ready } = useFlow();
-  if (!ready) return <Page><Loading /></Page>;
+  if (!ready) return <Skeleton />;
   if (!hasRentInput(state))
     return (
       <Page>
@@ -49,21 +52,7 @@ export default function ErgebnisPage() {
 }
 
 function Page({ children }: { children: React.ReactNode }) {
-  return <div className="mx-auto w-full max-w-[1344px] px-4 pt-4 pb-6 lg:px-8 lg:pt-9">{children}</div>;
-}
-
-function Loading() {
-  return (
-    <div aria-busy="true" className="flex flex-col gap-5">
-      <p className="sr-only" role="status">Vergleich wird berechnet …</p>
-      <div className="h-11 w-48 animate-pulse rounded-full bg-surface" />
-      <div className="h-12 w-3/4 animate-pulse rounded-[12px] bg-surface" />
-      <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_440px] lg:gap-16">
-        <div className="h-[460px] animate-pulse rounded-card bg-paper shadow-card" />
-        <div className="h-[340px] animate-pulse rounded-card bg-paper shadow-card" />
-      </div>
-    </div>
-  );
+  return <div className={frame}>{children}</div>;
 }
 
 function Result({ rent }: { rent: RentInput }) {
@@ -122,7 +111,7 @@ function Result({ rent }: { rent: RentInput }) {
     </>
   );
 
-  if (value === null) return <Page><Loading /></Page>;
+  if (value === null) return <Skeleton />;
 
   if (value === "error" || "insufficient" in value)
     return (
@@ -168,7 +157,7 @@ function Result({ rent }: { rent: RentInput }) {
         </Badge>,
       )}
 
-      <div className="mt-6 grid gap-5 lg:mt-8 lg:grid-cols-[minmax(0,1fr)_440px] lg:grid-rows-[auto_auto_auto_auto_1fr] lg:gap-x-16">
+      <div className={cn("mt-6 grid gap-5 lg:mt-8 lg:grid-rows-[auto_auto_auto_auto_1fr] lg:gap-x-16", columnsGrid)}>
         {/* DOM order is the phone order; desktop places the items explicitly. */}
         <Card className="lg:col-start-2 lg:row-start-2">
           <p className="flex items-baseline gap-2">

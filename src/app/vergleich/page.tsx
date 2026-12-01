@@ -1,4 +1,6 @@
 import { BackLink } from "@/components/BackLink";
+import { columns, frame } from "@/components/layout";
+import { cn } from "@/components/ui/cn";
 import { Notice } from "@/components/ui/Notice";
 import { Stepper } from "@/components/ui/Stepper";
 import { RentForm } from "@/components/rent/RentForm";
@@ -11,7 +13,7 @@ const contract = [
 
 export default function VergleichPage() {
   return (
-    <div className="mx-auto w-full max-w-[1344px] px-4 pt-4 pb-6 lg:px-8 lg:pt-9">
+    <div className={frame}>
       <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
         <BackLink href="/">Zurück</BackLink>
         <div className="lg:w-80">
@@ -24,7 +26,7 @@ export default function VergleichPage() {
         Drei Angaben genügen. Mit dem Mietbeginn zeigen wir dir auch, ob eine Frist läuft.
       </p>
 
-      <div className="mt-6 grid gap-5 lg:mt-10 lg:grid-cols-[minmax(0,1fr)_440px] lg:items-start lg:gap-16">
+      <div className={cn(columns, "mt-6 lg:mt-10")}>
         <RentForm />
         <aside className="flex flex-col gap-5">
           <section aria-labelledby="netto-hilfe" className="hidden rounded-card bg-surface p-7 lg:block">

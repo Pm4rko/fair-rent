@@ -8,6 +8,10 @@ import { Notice } from "@/components/ui/Notice";
 import { services } from "@/services";
 import { prices } from "@/services/types";
 import { formatDateCh, type IsoDate } from "@/domain/date";
+import { formatChfDash } from "@/domain/money";
+
+/** Promise shown wherever an expert is offered; the exact date comes from expertReview.request (answerBy). */
+export const EXPERT_ANSWER_TIME = "Antwort innert 2 Werktagen";
 
 type Topic = "vertrag" | "anfechtung" | "allgemein";
 type Ctx = { open: (topic?: Topic) => void };
@@ -38,8 +42,8 @@ export function ExpertDialogProvider({ children }: { children: ReactNode }) {
 }
 
 const facts = [
-  "Antwort innert 2 Werktagen",
-  `Preis: CHF ${prices.expertAddon}.– – verrechnet wird erst, wenn die Fachperson den Auftrag bestätigt.`,
+  EXPERT_ANSWER_TIME,
+  `Preis: ${formatChfDash(prices.expertAddon)} – verrechnet wird erst, wenn die Fachperson den Auftrag bestätigt.`,
   "Gratis-Alternative: Mieterverband (für Mitglieder)",
 ];
 

@@ -2,9 +2,11 @@
 import { useRouter } from "next/navigation";
 import type { ReactNode } from "react";
 import { Info, Scale, Users } from "lucide-react";
-import { Page, PageTop, Skeleton, twoCols } from "@/components/challenge/PageTop";
+import { Page, PageTop } from "@/components/challenge/PageTop";
+import { Skeleton } from "@/components/Skeleton";
+import { columns } from "@/components/layout";
 import { useChallenge } from "@/components/challenge/useChallenge";
-import { useExpertDialog } from "@/components/shell/ExpertDialog";
+import { EXPERT_ANSWER_TIME, useExpertDialog } from "@/components/shell/ExpertDialog";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
@@ -12,6 +14,7 @@ import { FristBanner } from "@/components/ui/FristBanner";
 import { ListRow } from "@/components/ui/ListRow";
 import { cn } from "@/components/ui/cn";
 import { formatDateCh } from "@/domain/date";
+import { formatChfDash } from "@/domain/money";
 import { daysLeftText, WEEKEND_HINT } from "@/domain/deadline/deadline";
 import { DemoDateHint } from "@/components/DemoDateHint";
 import { prices } from "@/services/types";
@@ -34,9 +37,7 @@ export default function NaechsteSchrittePage() {
   const router = useRouter();
   if (!ready)
     return (
-      <Page>
-        <Skeleton />
-      </Page>
+      <Skeleton />
     );
 
   const running = deadline?.status === "running";
@@ -86,7 +87,7 @@ export default function NaechsteSchrittePage() {
       key: "begleitung",
       title: "Begleitung durch FairRent",
       text: "Wir reichen ein, versenden per Einschreiben und behalten alle Fristen im Blick.",
-      meta: `Aufwand gering · CHF ${prices.begleitung}.– einmalig`,
+      meta: `Aufwand gering · ${formatChfDash(prices.begleitung)} einmalig`,
       cta: "Begleitung wählen",
       onClick: () => {
         dispatch({ type: "setFiling", filing: "begleitung" });
@@ -101,7 +102,8 @@ export default function NaechsteSchrittePage() {
   return (
     <Page>
       <PageTop
-        back="/vergleich/ergebnis"
+        back="/"
+        historyBack
         title="Was du jetzt tun kannst"
         lead={
           running
@@ -119,7 +121,7 @@ export default function NaechsteSchrittePage() {
         </div>
       )}
 
-      <div className={twoCols}>
+      <div className={columns}>
         <ol className="flex flex-col gap-4 lg:gap-6">
           {steps.map((s, i) => (
             <li key={s.key}>
@@ -183,7 +185,7 @@ export default function NaechsteSchrittePage() {
           <ListRow
             icon={Users}
             title="Lieber mit einem Menschen sprechen?"
-            subtitle="Fachperson fragen · Antwort innert 2 Werktagen"
+            subtitle={`Fachperson fragen · ${EXPERT_ANSWER_TIME}`}
             onClick={() => open("anfechtung")}
           />
         </aside>

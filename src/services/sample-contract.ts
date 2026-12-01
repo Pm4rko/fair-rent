@@ -1,6 +1,6 @@
 import { checkDeposit } from "@/domain/contract/rules";
 import type { Clause } from "@/domain/contract/types";
-import { formatChf } from "@/domain/money";
+import { formatChfDash as chf } from "@/domain/money";
 
 const ok = (n: number, title: string, text: string): Clause => ({ id: `p${n}`, paragraph: `§ ${n}`, title, text, status: "ok" });
 
@@ -8,7 +8,6 @@ const ok = (n: number, title: string, text: string): Clause => ({ id: `p${n}`, p
 const NET_RENT = 2150;
 const NEBENKOSTEN = 220;
 const DEPOSIT = 8600;
-const chf = (n: number) => `${formatChf(n)}.–`;
 const maxDeposit = checkDeposit(DEPOSIT, NET_RENT + NEBENKOSTEN).max;
 const depositLetter = [
   "Sehr geehrte Damen und Herren",

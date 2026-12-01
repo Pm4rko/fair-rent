@@ -4,10 +4,12 @@ import { useState } from "react";
 import { FileText, Home, Users } from "lucide-react";
 import { DemoDateHint } from "@/components/DemoDateHint";
 import { EmptyState } from "@/components/EmptyState";
-import { Page, PageTop, Skeleton, twoCols } from "@/components/challenge/PageTop";
+import { Page, PageTop } from "@/components/challenge/PageTop";
+import { Skeleton } from "@/components/Skeleton";
+import { columns } from "@/components/layout";
 import { PetitionPreview } from "@/components/challenge/PetitionPreview";
 import { useChallenge } from "@/components/challenge/useChallenge";
-import { useExpertDialog } from "@/components/shell/ExpertDialog";
+import { EXPERT_ANSWER_TIME, useExpertDialog } from "@/components/shell/ExpertDialog";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
@@ -27,9 +29,7 @@ export default function BereitPage() {
   const [reminder, setReminder] = useState<Reminder>({ status: "idle" });
   if (!ready)
     return (
-      <Page>
-        <Skeleton />
-      </Page>
+      <Skeleton />
     );
   if (!rent?.handover || !deadline || !canPrepare)
     return (
@@ -92,7 +92,7 @@ export default function BereitPage() {
         badge={begleitung ? undefined : <Badge tone="ok">Gesuch bereit</Badge>}
         lead={begleitung ? "Wir übernehmen den Versand. So geht es weiter:" : "Jetzt fehlt nur noch deine Unterschrift. So geht es weiter:"}
       />
-      <div className={twoCols}>
+      <div className={columns}>
         <div className="flex flex-col gap-6">
           <Card>
             <ol className="flex flex-col gap-6">
@@ -169,7 +169,7 @@ export default function BereitPage() {
             weitgehend recht bekommen hast oder ihr euch geeinigt habt (Art. 271a OR).
           </Notice>
           <ListRow icon={FileText} title="Checkliste für die Verhandlung" subtitle="Was du mitnehmen und sagen kannst – folgt bald" />
-          <ListRow icon={Users} title="Fragen? Fachperson fragen" subtitle="Antwort innert 2 Werktagen" onClick={() => open("anfechtung")} />
+          <ListRow icon={Users} title="Fragen? Fachperson fragen" subtitle={EXPERT_ANSWER_TIME} onClick={() => open("anfechtung")} />
         </aside>
       </div>
       {/* Only visible in print: «PDF erneut herunterladen» prints the same petition as screen 09. */}
