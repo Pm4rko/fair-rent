@@ -2,19 +2,13 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import { formatChf } from "@/domain/money";
 import type { Comparison } from "@/domain/rent/compare";
+import { chartScale, clamp, textW, zoneLayout } from "./chart-layout";
 
-const clamp = (v: number, min: number, max: number) => Math.min(Math.max(v, min), Math.max(min, max));
 const plain = (v: number) => formatChf(v).slice(4); // "1'500"
-// shortcut: estimated text widths (Schibsted ~0.56 em, Geist Mono 0.6 em) instead of measuring; enough to keep labels apart.
-const textW = (s: string, px: number, k = 0.56) => s.length * px * k;
 // Paper-coloured outline so a label stays readable where a marker line runs through it.
 const halo = "stroke-paper stroke-[4px] [paint-order:stroke] [stroke-linejoin:round]";
 
-const ZONES = [
-  { label: "Üblich", bar: "fill-ok", text: "fill-ok" },
-  { label: "Eher hoch", bar: "fill-warn", text: "fill-warn" },
-  { label: "Deutlich höher", bar: "fill-bad", text: "fill-bad" },
-];
+const fill = { ok: "fill-ok", warn: "fill-warn", bad: "fill-bad" };
 
 /**
  * Histogram of comparable rents. The viewBox always equals the rendered width,
@@ -69,9 +63,7 @@ export function RentChart({ c, rent }: { c: Comparison; rent: number }) {
 function Svg({ c, rent, w, own }: { c: Comparison; rent: number; w: number; own: number }) {
   const wide = w >= 520;
   const bins = c.bins;
-  const lo = Math.min(bins[0].from, rent);
-  const hi = Math.max(bins[bins.length - 1].to, rent);
-  const x = (v: number) => ((v - lo) / (hi - lo)) * w;
+  const { x } = chartScale(c, rent, w);
   const max = Math.max(...bins.map((b) => b.count));
   const binPx = x(bins[0].to) - x(bins[0].from);
   const gap = clamp(binPx * 0.18, 2, 8);
@@ -105,17 +97,8 @@ function Svg({ c, rent, w, own }: { c: Comparison; rent: number; w: number; own:
   const tickW = textW(tick(bins[0].from), 12, 0.6);
   const step = [1, 2, 4, 8, 16, 32].find((s) => s * binPx >= tickW + 24) ?? 64;
 
-  // Ampel zones relative to the median (≤ +10 % üblich, ≤ +25 % eher hoch, darüber deutlich höher).
-  const cuts = [lo, c.median * 1.1, c.median * 1.25, hi].map((v) => clamp(x(v), 0, w));
+  const zones = zoneLayout(c, rent, w);
   const zoneFs = wide ? 13 : 12;
-  const zones: (typeof ZONES[number] & { x0: number; x1: number; tx: number })[] = [];
-  for (const [i, z] of ZONES.entries()) {
-    const [x0, x1] = [cuts[i], cuts[i + 1]];
-    if (x1 - x0 <= 4) continue;
-    const prev = zones.at(-1);
-    const tw = textW(z.label, zoneFs);
-    zones.push({ ...z, x0, x1, tx: clamp(Math.max(x0, prev ? prev.tx + textW(prev.label, zoneFs) + 8 : 0), 0, w - tw) });
-  }
   const zoneY = base + 34;
   const h = zoneY + 30;
 
@@ -164,10 +147,12 @@ function Svg({ c, rent, w, own }: { c: Comparison; rent: number; w: number; own:
 
       {zones.map((z, i) => (
         <g key={z.label}>
-          <rect x={z.x0} y={zoneY} width={z.x1 - z.x0 - (i < zones.length - 1 ? 4 : 0)} height={6} rx={3} className={z.bar} />
-          <text x={z.tx} y={zoneY + 26} fontSize={zoneFs} className={z.text}>
-            {z.label}
-          </text>
+          <rect x={z.x0} y={zoneY} width={z.x1 - z.x0 - (i < zones.length - 1 ? 4 : 0)} height={6} rx={3} className={fill[z.tone]} />
+          {z.tx !== null && (
+            <text x={z.tx} y={zoneY + 26} fontSize={zoneFs} className={fill[z.tone]}>
+              {z.label}
+            </text>
+          )}
         </g>
       ))}
     </svg>

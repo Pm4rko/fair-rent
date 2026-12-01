@@ -70,7 +70,7 @@ function FullForm({ initial, initialErrors }: { initial: RentFormValues; initial
           id={`${id}-location`}
           label="PLZ oder Ort"
           placeholder="z. B. 8004 Zürich"
-          hint="Nur für den Vergleich – wird nicht gespeichert."
+          hint="Bleibt in deinem Browser – wird nicht an uns übertragen."
           value={v.location}
           onChange={(e) => set("location")(e.target.value)}
           error={errors.location}

@@ -145,13 +145,15 @@ function Result({ rent }: { rent: RentInput }) {
   const n = c.cheaperOutOf10;
   const cheaper = `Von 10 ähnlichen Wohnungen ${n === 0 ? "ist keine" : n === 1 ? "ist eine" : `sind ${n}`} günstiger als deine.`;
   const meaning =
-    c.diffChf <= 0
+    c.diffChf < 0
       ? `Deine Miete ist günstiger als die Mitte. ${cheaper}`
-      : c.rating === "ueblich"
-        ? `${cheaper} Deine Miete liegt im üblichen Rahmen.`
-        : `${cheaper} Das ist nicht automatisch verboten – nach einer Renovation kann eine höhere Miete erlaubt sein.${
-            running ? " Weil du erst vor Kurzem eingezogen bist, kannst du die Anfangsmiete aber noch anfechten." : ""
-          }`;
+      : c.diffChf === 0
+        ? `Deine Miete liegt genau in der Mitte. ${cheaper}`
+        : c.rating === "ueblich"
+          ? `${cheaper} Deine Miete liegt im üblichen Rahmen.`
+          : `${cheaper} Das ist nicht automatisch verboten – nach einer Renovation kann eine höhere Miete erlaubt sein.${
+              running ? " Weil du erst vor Kurzem eingezogen bist, kannst du die Anfangsmiete aber noch anfechten." : ""
+            }`;
 
   return (
     <Page>

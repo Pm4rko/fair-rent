@@ -55,7 +55,7 @@ export default async function VergleichPage({ searchParams }: { searchParams: Se
             </figure>
           </section>
           <Notice tone="vertrauen" title="Deine Angaben bleiben bei dir">
-            Wir verwenden sie nur für diesen Vergleich und geben nichts an Vermieter weiter.
+            Deine Angaben bleiben in deinem Browser und werden nicht an Vermieter oder an uns übertragen.
           </Notice>
         </aside>
       </div>
