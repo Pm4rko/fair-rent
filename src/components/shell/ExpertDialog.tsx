@@ -39,7 +39,7 @@ export function ExpertDialogProvider({ children }: { children: ReactNode }) {
 
 const facts = [
   "Antwort innert 2 Werktagen",
-  `Preis: + CHF ${prices.expertAddon}.–`,
+  `Preis: CHF ${prices.expertAddon}.– – verrechnet wird erst, wenn die Fachperson den Auftrag bestätigt.`,
   "Gratis-Alternative: Mieterverband (für Mitglieder)",
 ];
 

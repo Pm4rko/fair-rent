@@ -31,9 +31,12 @@ export interface ContractAnalyzer extends Simulatable {
 export type Plan = "details" | "details-expert";
 export type PaymentMethod = "twint" | "card" | "postfinance" | "invoice";
 
+export type PayResult = { status: "paid" } | { status: "failed"; error: string } | { status: "redirect"; url: string };
+
 export interface PaymentProvider extends Simulatable {
   // "begleitung": challenge accompaniment (screen 09); Plan stays the contract checkout plans only.
-  pay(r: { plan: Plan | "begleitung"; method: PaymentMethod; amountChf: number }): Promise<{ status: "paid" } | { status: "failed"; error: string }>;
+  // "redirect": TWINT/PostFinance-style checkout on the provider's page; the UI navigates there (needs a return page).
+  pay(r: { plan: Plan | "begleitung"; method: PaymentMethod; amountChf: number }): Promise<PayResult>;
 }
 
 export interface ExpertReviewService extends Simulatable {

@@ -9,16 +9,19 @@ import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Notice } from "@/components/ui/Notice";
 import { Option } from "@/components/ui/Option";
+import { paymentMethodLabel } from "@/components/contract/checkout";
 import { services } from "@/services";
-import { prices } from "@/services/types";
+import { prices, type PaymentMethod } from "@/services/types";
 
 const top = { back: "/anfechtung", step: 2, stepLabel: "Gesuch", title: "Dein Gesuch an die Schlichtungsbehörde" };
 const chf2 = (n: number) => `CHF ${n.toFixed(2)}`;
+const methods: PaymentMethod[] = ["twint", "card", "postfinance", "invoice"];
 
 export default function GesuchPage() {
   const { ready, state, dispatch, rent, today, canPrepare } = useChallenge();
   const router = useRouter();
   const [pay, setPay] = useState<"idle" | "busy" | "error">("idle");
+  const [method, setMethod] = useState<PaymentMethod>("twint");
   if (!ready)
     return (
       <Page>
@@ -41,6 +44,7 @@ export default function GesuchPage() {
     );
 
   const begleitung = state.challenge.filing === "begleitung";
+  const paid = state.challenge.begleitungPaid;
   const setFiling = (filing: "self" | "begleitung") => dispatch({ type: "setFiling", filing });
   function download() {
     window.print();
@@ -50,8 +54,10 @@ export default function GesuchPage() {
   async function payBegleitung() {
     setPay("busy");
     try {
-      const r = await services.payment.pay({ plan: "begleitung", method: "twint", amountChf: prices.begleitung });
+      const r = await services.payment.pay({ plan: "begleitung", method, amountChf: prices.begleitung });
+      if (r.status === "redirect") return window.location.assign(r.url);
       if (r.status !== "paid") return setPay("error");
+      dispatch({ type: "begleitungPaid" });
       router.push("/anfechtung/bereit");
     } catch {
       setPay("error");
@@ -97,6 +103,14 @@ export default function GesuchPage() {
                 price={`CHF ${prices.begleitung}.–`}
               />
             </fieldset>
+            {begleitung && !paid && (
+              <fieldset className="flex flex-col gap-3">
+                <legend className="t-h3 mb-4">Bezahlen mit</legend>
+                {methods.map((m) => (
+                  <Option key={m} name="method" value={m} checked={method === m} onChange={() => setMethod(m)} {...paymentMethodLabel(m)} />
+                ))}
+              </fieldset>
+            )}
             <dl className="divide-y divide-line rounded-[16px] border border-line">
               <div className="flex justify-between gap-4 px-4 py-3.5">
                 <dt className="t-body-s text-ink-2">Schlichtungsverfahren</dt>
@@ -113,8 +127,15 @@ export default function GesuchPage() {
                 <dd>{chf2(begleitung ? prices.begleitung : 0)}</dd>
               </div>
             </dl>
-            {begleitung && services.payment.isSimulated && <Notice tone="demo">Testmodus – es wird nichts belastet.</Notice>}
-            {begleitung ? (
+            {begleitung && !paid && services.payment.isSimulated && <Notice tone="demo">Testmodus – es wird nichts belastet.</Notice>}
+            {begleitung && paid ? (
+              <>
+                <Notice tone="erfolg">Begleitung bezahlt – wir übernehmen den Versand.</Notice>
+                <Button variant="primary" arrow href="/anfechtung/bereit" className="w-full">
+                  Weiter
+                </Button>
+              </>
+            ) : begleitung ? (
               <>
                 <Button variant="primary" arrow={pay !== "busy"} disabled={pay === "busy"} onClick={payBegleitung} className="w-full">
                   {pay === "busy" ? "Wird bezahlt …" : `Mit Begleitung einreichen – CHF ${prices.begleitung}`}

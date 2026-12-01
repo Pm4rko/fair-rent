@@ -35,6 +35,7 @@ export default function ErgebnisPage() {
   const [letterOpen, setLetterOpen] = useState(false);
   const detailRef = useRef<HTMLDivElement>(null);
   const [deleting, setDeleting] = useState(false);
+  const [expertRetry, setExpertRetry] = useState<"idle" | "busy" | "error">("idle");
 
   useEffect(() => {
     if (!input || !paid) return;
@@ -81,6 +82,18 @@ export default function ErgebnisPage() {
     if (!window.matchMedia("(min-width: 1024px)").matches) {
       const smooth = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       detailRef.current?.scrollIntoView({ behavior: smooth ? "smooth" : "auto", block: "start" });
+    }
+  }
+
+  async function requestExpert() {
+    if (expertRetry === "busy") return;
+    setExpertRetry("busy");
+    try {
+      const r = await services.expertReview.request({ topic: "vertrag" });
+      dispatch({ type: "expertRequested", answerBy: r.answerBy });
+      setExpertRetry("idle");
+    } catch {
+      setExpertRetry("error");
     }
   }
 
@@ -148,7 +161,26 @@ export default function ErgebnisPage() {
           )}
           <div className="max-lg:order-2">
             {plan === "details-expert" ? (
-              <ListRow icon={Users} title="Fachperson ist angefragt" subtitle="Antwort innert 2 Werktagen" />
+              state.contract.expertAnswerBy ? (
+                <div className="flex flex-col gap-3">
+                  <ListRow icon={Users} title="Fachperson ist angefragt" subtitle={`Antwort bis ${formatDateCh(state.contract.expertAnswerBy)}`} />
+                  {services.expertReview.isSimulated && <Notice tone="demo">Testmodus – es wird nichts gesendet.</Notice>}
+                </div>
+              ) : (
+                <div aria-live="polite" className="flex flex-col gap-3">
+                  <ListRow
+                    icon={Users}
+                    title="Fachperson nochmals anfragen"
+                    subtitle={expertRetry === "busy" ? "Wird gesendet …" : "Die Anfrage ist noch nicht angekommen – bereits bezahlt"}
+                    onClick={requestExpert}
+                  />
+                  {expertRetry === "error" && (
+                    <p role="alert" className="t-body-s text-bad">
+                      Die Anfrage konnte nicht gesendet werden. Bitte versuche es nochmals.
+                    </p>
+                  )}
+                </div>
+              )
             ) : (
               <ListRow
                 icon={Users}

@@ -47,7 +47,8 @@ export default function BereitPage() {
   const end = deadline.deadline;
   // One week of margin for registered mail; with less time left, send as soon as possible.
   const sendBy = addDays(end, -7);
-  const begleitung = state.challenge.filing === "begleitung";
+  // Only a paid Begleitung changes who sends the petition; otherwise the self-filing steps apply.
+  const begleitung = state.challenge.filing === "begleitung" && state.challenge.begleitungPaid;
   const steps = [
     begleitung
       ? {

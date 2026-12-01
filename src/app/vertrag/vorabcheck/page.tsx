@@ -85,8 +85,16 @@ export default function VorabcheckPage() {
     setPayError(null);
     try {
       const res = await services.payment.pay({ plan, method, amountChf: total });
+      if (res.status === "redirect") return window.location.assign(res.url);
       if (res.status === "paid") {
         dispatch({ type: "paid" });
+        // The add-on was paid for, so it is ordered here and not in a page effect; on failure Ergebnis offers a retry.
+        if (plan === "details-expert") {
+          try {
+            const r = await services.expertReview.request({ topic: "vertrag" });
+            dispatch({ type: "expertRequested", answerBy: r.answerBy });
+          } catch {}
+        }
         router.push("/vertrag/ergebnis");
         return;
       }

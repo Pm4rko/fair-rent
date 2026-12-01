@@ -8,16 +8,17 @@ export type FlowState = {
   rent: RentInput | null;
   previousRent: number | null;
   hardship: boolean | null;
-  contract: { input: ContractRef | null; plan: Plan; method: PaymentMethod; paid: boolean };
-  challenge: { filing: "self" | "begleitung"; reminderSet: boolean };
+  // expertAnswerBy: set once the paid «details-expert» plan has actually been ordered.
+  contract: { input: ContractRef | null; plan: Plan; method: PaymentMethod; paid: boolean; expertAnswerBy: IsoDate | null };
+  challenge: { filing: "self" | "begleitung"; reminderSet: boolean; begleitungPaid: boolean };
 };
 
 export const initialFlowState: FlowState = {
   rent: null,
   previousRent: null,
   hardship: null,
-  contract: { input: null, plan: "details", method: "twint", paid: false },
-  challenge: { filing: "self", reminderSet: false },
+  contract: { input: null, plan: "details", method: "twint", paid: false, expertAnswerBy: null },
+  challenge: { filing: "self", reminderSet: false, begleitungPaid: false },
 };
 
 export type FlowAction =
@@ -27,9 +28,11 @@ export type FlowAction =
   | { type: "setPlan"; plan: Plan }
   | { type: "setMethod"; method: PaymentMethod }
   | { type: "paid" }
+  | { type: "expertRequested"; answerBy: IsoDate }
   | { type: "clearContract" }
   | { type: "setFiling"; filing: "self" | "begleitung" }
   | { type: "reminderSet" }
+  | { type: "begleitungPaid" }
   | { type: "reset" };
 
 export function flowReducer(s: FlowState, a: FlowAction): FlowState {
@@ -40,9 +43,11 @@ export function flowReducer(s: FlowState, a: FlowAction): FlowState {
     case "setPlan": return { ...s, contract: { ...s.contract, plan: a.plan } };
     case "setMethod": return { ...s, contract: { ...s.contract, method: a.method } };
     case "paid": return { ...s, contract: { ...s.contract, paid: true } };
+    case "expertRequested": return { ...s, contract: { ...s.contract, expertAnswerBy: a.answerBy } };
     case "clearContract": return { ...s, contract: initialFlowState.contract };
     case "setFiling": return { ...s, challenge: { ...s.challenge, filing: a.filing } };
     case "reminderSet": return { ...s, challenge: { ...s.challenge, reminderSet: true } };
+    case "begleitungPaid": return { ...s, challenge: { ...s.challenge, begleitungPaid: true } };
     case "reset": return initialFlowState;
   }
 }
@@ -79,7 +84,8 @@ function isFlowState(v: unknown): v is FlowState {
   return (
     (v.rent === null || validRent(v.rent)) && numOrNull(v.previousRent) && boolOrNull(v.hardship) &&
     validInput(c.input) && PLANS.includes(c.plan as string) && METHODS.includes(c.method as string) && typeof c.paid === "boolean" &&
-    (ch.filing === "self" || ch.filing === "begleitung") && typeof ch.reminderSet === "boolean"
+    (c.expertAnswerBy === null || (typeof c.expertAnswerBy === "string" && isIsoDate(c.expertAnswerBy))) &&
+    (ch.filing === "self" || ch.filing === "begleitung") && typeof ch.reminderSet === "boolean" && typeof ch.begleitungPaid === "boolean"
   );
 }
 
