@@ -1,0 +1,43 @@
+/* Print: only the element marked [data-print] (the petition), black on white, A4. */
+@media print {
+  @page {
+    size: A4;
+    margin: 20mm;
+  }
+
+  html,
+  body {
+    background: #fff !important;
+    padding: 0 !important;
+  }
+
+  /* Hide every element that neither is, contains, nor sits inside the printable part (nav, tab bar, footer, dialogs, …). */
+  body *:not([data-print], [data-print] *, :has([data-print])) {
+    display: none !important;
+  }
+
+  /* Ancestors of the petition lose their layout chrome so it starts at the page margin. */
+  body *:has([data-print]) {
+    display: block !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    max-width: none !important;
+    background: none !important;
+    box-shadow: none !important;
+    border: 0 !important;
+  }
+
+  [data-print] {
+    display: block !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    background: #fff !important;
+  }
+
+  [data-print],
+  [data-print] * {
+    color: #000 !important;
+  }
+}
