@@ -2,9 +2,6 @@ import { BackLink } from "@/components/BackLink";
 import { Notice } from "@/components/ui/Notice";
 import { Stepper } from "@/components/ui/Stepper";
 import { RentForm } from "@/components/rent/RentForm";
-import { QUERY } from "@/components/rent/rent-form";
-
-type Search = Promise<Record<string, string | string[] | undefined>>;
 
 const contract = [
   { label: "Nettomietzins", value: "CHF 2'150.–", mark: true },
@@ -12,11 +9,7 @@ const contract = [
   { label: "Total pro Monat", value: "CHF 2'370.–" },
 ];
 
-export default async function VergleichPage({ searchParams }: { searchParams: Search }) {
-  const sp = await searchParams;
-  const get = (k: string) => (typeof sp[k] === "string" ? sp[k].slice(0, 100) : undefined);
-  const query = { location: get(QUERY.location), rooms: get(QUERY.rooms), netRent: get(QUERY.netRent) };
-
+export default function VergleichPage() {
   return (
     <div className="mx-auto w-full max-w-[1344px] px-4 pt-4 pb-6 lg:px-8 lg:pt-9">
       <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
@@ -32,7 +25,7 @@ export default async function VergleichPage({ searchParams }: { searchParams: Se
       </p>
 
       <div className="mt-6 grid gap-5 lg:mt-10 lg:grid-cols-[minmax(0,1fr)_440px] lg:items-start lg:gap-16">
-        <RentForm query={query} />
+        <RentForm />
         <aside className="flex flex-col gap-5">
           <section aria-labelledby="netto-hilfe" className="hidden rounded-card bg-surface p-7 lg:block">
             <h2 id="netto-hilfe" className="t-h3">Wo finde ich die Nettomiete?</h2>

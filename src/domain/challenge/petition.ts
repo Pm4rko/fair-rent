@@ -24,7 +24,7 @@ const chf = (v: number) => `${formatChf(v)}${Number.isInteger(v) ? ".–" : ""}`
 
 export function buildPetition(p: PetitionInput) {
   const name = p.name || "[Dein Name]";
-  const address = p.address || "[Adresse]";
+  const address = p.address || "[Deine Adresse]";
   const a = assessChallenge({ netRent: p.netRent, previousRent: p.previousRent });
   const rent = `Der Nettomietzins beträgt ${chf(p.netRent)}.`;
   const prevText =

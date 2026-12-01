@@ -7,6 +7,7 @@ import { Notice } from "@/components/ui/Notice";
 import { cn } from "@/components/ui/cn";
 import { UploadZone } from "@/components/contract/UploadZone";
 import { PageSkeleton, StepHeader, columns, frame } from "@/components/contract/StepHeader";
+import { services } from "@/services";
 import { prices } from "@/services/types";
 import { setContractFile } from "@/state/contract-file";
 import { useFlow } from "@/state/FlowProvider";
@@ -98,9 +99,11 @@ export default function VertragPage() {
               Einmalig, kein Abo. Mietpreisvergleich und Mietrecht-Infos sind immer gratis.
             </p>
           </Card>
+          {/* Storage, redaction and deletion are promises of a real analyzer; the demo never uploads anything. */}
           <Notice tone="vertrauen" title="Sicher & vertraulich">
-            Verschlüsselte Übertragung, Namen und Adressen werden geschwärzt. Gespeichert in der Schweiz, automatisch gelöscht
-            nach 30 Tagen.
+            {services.contractAnalyzer.isSimulated
+              ? "Im Testmodus bleibt deine Datei auf deinem Gerät – sie wird weder hochgeladen noch gespeichert."
+              : "Verschlüsselte Übertragung, Namen und Adressen werden geschwärzt. Gespeichert in der Schweiz, automatisch gelöscht nach 30 Tagen."}
           </Notice>
           <Notice tone="info" title="Keine Rechtsberatung">
             Bei Unsicherheit bestätigt eine Fachperson die Einschätzung oder wir zeigen dir passende Beratungsstellen.

@@ -1,6 +1,8 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import VertragPage from "@/app/vertrag/page";
+import { ClauseDetail } from "@/components/contract/ClauseDetail";
+import { sampleContract } from "@/services/sample-contract";
 import { setContractFile } from "@/state/contract-file";
 import { FlowProvider } from "@/state/FlowProvider";
 import { initialFlowState, STORAGE_KEY, type FlowState } from "@/state/flow";
@@ -46,5 +48,21 @@ describe("contract upload", () => {
     upload(new File(["x"], "vertrag.docx", { type: "application/msword" }));
     expect(screen.getByRole("alert")).toHaveTextContent("Bitte lade ein PDF oder ein Foto hoch");
     expect(push).not.toHaveBeenCalled();
+  });
+});
+
+describe("honest copy in test mode", () => {
+  it("makes no storage or redaction claim while the analyzer is simulated", () => {
+    render(<VertragPage />, { wrapper: FlowProvider });
+    expect(screen.getByText(/weder hochgeladen noch gespeichert/)).toBeInTheDocument();
+    expect(screen.queryByText(/geschwärzt|Gespeichert in der Schweiz/)).toBeNull();
+  });
+
+  it("labels a sample assessment as example, an analyzed one as AI assessment", () => {
+    const clause = sampleContract.find((c) => c.id === "p6")!;
+    const { rerender } = render(<ClauseDetail clause={clause} source="sample" onLetter={() => {}} />);
+    expect(screen.getByText("Beispiel-Einschätzung – keine Rechtsberatung.")).toBeInTheDocument();
+    rerender(<ClauseDetail clause={clause} source="analyzed" onLetter={() => {}} />);
+    expect(screen.getByText(/KI-Einschätzung, mit fester Gesetzesregel abgeglichen/)).toBeInTheDocument();
   });
 });

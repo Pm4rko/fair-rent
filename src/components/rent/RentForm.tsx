@@ -1,5 +1,5 @@
 "use client";
-import { useId, useState, type FormEvent } from "react";
+import { useId, useState, useSyncExternalStore, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { AlertCircle, CircleHelp } from "lucide-react";
 import { Button } from "@/components/ui/Button";
@@ -10,10 +10,16 @@ import { formatChf } from "@/domain/money";
 import { useFlow } from "@/state/FlowProvider";
 import type { RentInput } from "@/state/flow";
 import { NettomieteDialog } from "./NettomieteDialog";
-import { QUERY, ROOM_OPTIONS, validateRentForm, type RentFormErrors, type RentFormValues } from "./rent-form";
+import { prefillHash, readPrefill, ROOM_OPTIONS, validateRentForm, type RentFormErrors, type RentFormValues } from "./rent-form";
 
 const EMPTY: RentFormValues = { location: "", rooms: "", netRent: "", handover: "" };
 const KEYS = ["location", "rooms", "netRent", "handover"] as const;
+
+// The fragment exists only in the browser: null on the server, the live hash on the client.
+const onHashChange = (cb: () => void) => {
+  window.addEventListener("hashchange", cb);
+  return () => window.removeEventListener("hashchange", cb);
+};
 
 const fromRent = (r: RentInput): RentFormValues => ({
   location: `${r.plz} ${r.place}`.trim(),
@@ -22,10 +28,12 @@ const fromRent = (r: RentInput): RentFormValues => ({
   handover: r.handover ?? "",
 });
 
-/** Full form (screen 02). Values come from the start page query, else from the session, else empty. */
-export function RentForm({ query }: { query: Partial<RentFormValues> }) {
+/** Full form (screen 02). Values come from the start page (URL fragment), else from the session, else empty. */
+export function RentForm() {
   const { state, ready } = useFlow();
-  if (!ready) return <div className="h-[640px] animate-pulse rounded-card bg-paper shadow-card" aria-hidden />;
+  const hash = useSyncExternalStore(onHashChange, () => window.location.hash, () => null);
+  if (!ready || hash === null) return <div className="h-[640px] animate-pulse rounded-card bg-paper shadow-card" aria-hidden />;
+  const query: Partial<RentFormValues> = readPrefill(hash);
   const fromQuery = KEYS.some((k) => query[k]);
   const initial = fromQuery
     ? { ...EMPTY, ...query, rooms: (query.rooms ?? "").replace(",", ".") }
@@ -34,7 +42,7 @@ export function RentForm({ query }: { query: Partial<RentFormValues> }) {
   // Only complain about what was actually typed on the start page, not about fields it does not have.
   const errors: RentFormErrors = {};
   if (fromQuery && !check.ok) for (const k of KEYS) if (initial[k] && check.errors[k]) errors[k] = check.errors[k];
-  return <FullForm initial={initial} initialErrors={errors} />;
+  return <FullForm key={hash} initial={initial} initialErrors={errors} />;
 }
 
 function FullForm({ initial, initialErrors }: { initial: RentFormValues; initialErrors: RentFormErrors }) {
@@ -152,9 +160,7 @@ export function QuickRentForm() {
       router.push("/vergleich/ergebnis");
       return;
     }
-    const q = new URLSearchParams();
-    for (const k of ["location", "rooms", "netRent"] as const) if (v[k].trim()) q.set(QUERY[k], v[k].trim());
-    router.push(q.size ? `/vergleich?${q}` : "/vergleich");
+    router.push(`/vergleich${prefillHash(v)}`);
   }
 
   return (

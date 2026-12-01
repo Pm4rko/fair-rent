@@ -89,7 +89,7 @@ function Result({ rent }: { rent: RentInput }) {
       <FristBanner
         deadline={deadline}
         href="/anfechtung"
-        text={`Du bist am ${formatDateCh(rent.handover!)} eingezogen. Ist die Miete zu hoch, kannst du sie bis ${formatDateCh(deadline.deadline)} anfechten (Art. 270 OR) – das Verfahren ist kostenlos.`}
+        text={`Du bist am ${formatDateCh(rent.handover!)} eingezogen. Ist die Miete zu hoch, kannst du sie bis ${formatDateCh(deadline.deadline)} anfechten (Art. 270 OR) – das Schlichtungsverfahren ist kostenlos.`}
       />
       <DemoDateHint />
     </div>

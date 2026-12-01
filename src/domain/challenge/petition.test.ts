@@ -12,7 +12,7 @@ describe("buildPetition", () => {
     expect(p.authority).toContain("Bezirks Zürich");
     expect(p.subject).toBe("Anfechtung des Anfangsmietzinses (Art. 270 OR)");
     expect(p.dateLine).toBe("Zürich, 9. November 2026");
-    for (const s of ["CHF 2'150.–", "CHF 1'890.–", "CHF 260.–", "13.8 %", "1. November 2026", "[Dein Name]", "[Adresse]"])
+    for (const s of ["CHF 2'150.–", "CHF 1'890.–", "CHF 260.–", "13.8 %", "1. November 2026", "[Dein Name]", "[Deine Adresse]"])
       expect(p.body).toContain(s);
   });
   it("other authority", () =>

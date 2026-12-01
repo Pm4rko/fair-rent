@@ -3,9 +3,12 @@ import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Notice } from "@/components/ui/Notice";
 import type { Clause } from "@/domain/contract/types";
+import type { Analysis } from "@/services/types";
 import { statusBadge } from "./ClauseList";
 
-export function ClauseDetail({ clause, onLetter }: { clause: Clause; onLetter: () => void }) {
+type Props = { clause: Clause; source: Analysis["source"]; onLetter: () => void };
+
+export function ClauseDetail({ clause, source, onLetter }: Props) {
   const badge = statusBadge[clause.status];
   return (
     <article aria-labelledby={`clause-${clause.id}`} className="flex flex-col">
@@ -49,7 +52,11 @@ export function ClauseDetail({ clause, onLetter }: { clause: Clause; onLetter: (
       )}
 
       <div className="mt-4">
-        <Notice tone="info">KI-Einschätzung, mit fester Gesetzesregel abgeglichen. Keine Rechtsberatung.</Notice>
+        <Notice tone="info">
+          {source === "analyzed"
+            ? "KI-Einschätzung, mit fester Gesetzesregel abgeglichen. Keine Rechtsberatung."
+            : "Beispiel-Einschätzung – keine Rechtsberatung."}
+        </Notice>
       </div>
     </article>
   );

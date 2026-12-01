@@ -89,7 +89,7 @@ export default function BereitPage() {
     <Page>
       <PageTop
         {...top}
-        badge={begleitung ? undefined : <Badge tone="ok">PDF erstellt</Badge>}
+        badge={begleitung ? undefined : <Badge tone="ok">Gesuch bereit</Badge>}
         lead={begleitung ? "Wir übernehmen den Versand. So geht es weiter:" : "Jetzt fehlt nur noch deine Unterschrift. So geht es weiter:"}
       />
       <div className={twoCols}>

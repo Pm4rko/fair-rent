@@ -138,9 +138,11 @@ export default function ErgebnisPage() {
             <div className="flex-1">
               <p className="flex items-center gap-2 text-[15px]/5 font-semibold text-ink">
                 <Lock size={18} className="shrink-0 text-ok lg:hidden" aria-hidden />
-                Gespeichert in der Schweiz · wird am {formatDateCh(a.deletesOn)} automatisch gelöscht
+                {services.contractAnalyzer.isSimulated
+                  ? "Im Testmodus bleibt deine Datei auf deinem Gerät – sie wird weder hochgeladen noch gespeichert."
+                  : `Gespeichert in der Schweiz · wird am ${formatDateCh(a.deletesOn)} automatisch gelöscht`}
               </p>
-              {!sampleForFile && (
+              {!services.contractAnalyzer.isSimulated && (
                 <p className="t-body-s mt-0.5 text-ink-2">Namen und Adressen wurden vor der Analyse geschwärzt.</p>
               )}
             </div>
@@ -155,7 +157,7 @@ export default function ErgebnisPage() {
           {selected && (
             <div ref={detailRef} className="scroll-mt-20 max-lg:order-1">
               <Card className="max-lg:border-[1.5px] max-lg:border-ink">
-                <ClauseDetail clause={selected} onLetter={() => setLetterOpen(true)} />
+                <ClauseDetail clause={selected} source={a.source} onLetter={() => setLetterOpen(true)} />
               </Card>
             </div>
           )}

@@ -79,7 +79,7 @@ export function AssessmentNotice({ assessment }: { assessment: Assessment }) {
     );
   if (assessment.verdict === "eher-nicht")
     return (
-      <Notice tone="demo" title="Eher kein Grund aus der Vormiete">
+      <Notice tone="hinweis" title="Eher kein Grund aus der Vormiete">
         Die Erhöhung gegenüber der Vormiete liegt unter 10 %. Ohne Zwangslage spricht wenig für eine Anfechtung. Im
         Zweifel lass dich beraten.
       </Notice>

@@ -84,7 +84,7 @@ export const articles: Article[] = [
       {
         heading: "Wie viel ist erlaubt?",
         text:
-          "Bei Wohnungen darf das Depot (Mietkaution) höchstens drei Monatsmieten betragen. Gerechnet wird mit der Nettomiete, also ohne Nebenkosten.",
+          "Bei Wohnungen darf das Depot (Mietkaution) höchstens drei Monatsmieten betragen. Gemeint sind drei Monatsmieten – in der Praxis meist inklusive Nebenkosten.",
       },
       {
         heading: "Wo liegt das Geld?",

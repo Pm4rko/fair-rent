@@ -5,8 +5,23 @@ import type { RentInput } from "@/state/flow";
 export type RentFormValues = { location: string; rooms: string; netRent: string; handover: string };
 export type RentFormErrors = Partial<Record<keyof RentFormValues, string>>;
 
-/** Query keys the start page uses to hand over incomplete input to /vergleich (lives here, not in a client module, so server pages can read it). */
+/** Keys the start page uses to hand over incomplete input to /vergleich. */
 export const QUERY = { location: "ort", rooms: "zimmer", netRent: "miete" } as const;
+type Prefill = Pick<RentFormValues, "location" | "rooms" | "netRent">;
+
+/** URL fragment, not query: the fragment never reaches the server or its logs. "" when nothing was typed. */
+export function prefillHash(v: Prefill): string {
+  const q = new URLSearchParams();
+  for (const k of ["location", "rooms", "netRent"] as const) if (v[k].trim()) q.set(QUERY[k], v[k].trim());
+  return q.size ? `#${q}` : "";
+}
+
+/** Untrusted input: every value capped at 100 characters; the form validates them again. */
+export function readPrefill(hash: string): Partial<Prefill> {
+  const q = new URLSearchParams(hash.replace(/^#/, ""));
+  const get = (k: string) => q.get(k)?.slice(0, 100) || undefined;
+  return { location: get(QUERY.location), rooms: get(QUERY.rooms), netRent: get(QUERY.netRent) };
+}
 
 export const ROOM_OPTIONS = ["1", "1.5", "2", "2.5", "3", "3.5", "4", "4.5", "5+"];
 

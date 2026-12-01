@@ -246,10 +246,12 @@ export default function VorabcheckPage() {
                       </Notice>
                     </div>
                   )}
-                  <p className="t-body-s mt-4 flex items-center gap-2 text-ink-2">
-                    <Lock size={16} className="shrink-0 text-ok" aria-hidden />
-                    Sichere Zahlung · mit dem Klick akzeptierst du die AGB
-                  </p>
+                  {!services.payment.isSimulated && (
+                    <p className="t-body-s mt-4 flex items-center gap-2 text-ink-2">
+                      <Lock size={16} className="shrink-0 text-ok" aria-hidden />
+                      Sichere Zahlung
+                    </p>
+                  )}
                 </>
               )}
             </Card>

@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { validateRentForm } from "./rent-form";
+import { prefillHash, readPrefill, validateRentForm } from "./rent-form";
 
 const demo = { location: "8004 Zürich", rooms: "3.5", netRent: "2'150", handover: "2026-11-01" };
 
@@ -68,5 +68,18 @@ describe("validateRentForm", () => {
     const r = validateRentForm({ location: "", rooms: "", netRent: "", handover: "2026-13-01" });
     expect(r.ok).toBe(false);
     if (!r.ok) expect(Object.keys(r.errors).sort()).toEqual(["handover", "location", "netRent", "rooms"]);
+  });
+});
+
+describe("prefill via URL fragment", () => {
+  it("round-trips the start page input and omits empty fields", () => {
+    const hash = prefillHash({ location: "8004 Zürich", rooms: "3,5", netRent: "" });
+    expect(hash).toBe("#ort=8004+Z%C3%BCrich&zimmer=3%2C5");
+    expect(readPrefill(hash)).toEqual({ location: "8004 Zürich", rooms: "3,5", netRent: undefined });
+  });
+  it("caps every value at 100 characters and ignores an empty fragment", () => {
+    expect(readPrefill(`#ort=${"a".repeat(500)}`).location).toHaveLength(100);
+    expect(readPrefill("")).toEqual({ location: undefined, rooms: undefined, netRent: undefined });
+    expect(prefillHash({ location: " ", rooms: "", netRent: "" })).toBe("");
   });
 });

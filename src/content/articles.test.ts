@@ -26,6 +26,12 @@ describe("articles", () => {
     expect(getArticle("xyz")).toBeUndefined();
   });
 
+  it("never overstates the deposit claim (gross rent, not net)", () => {
+    const text = JSON.stringify(getArticle("depot"));
+    expect(text).toContain("Gemeint sind drei Monatsmieten – in der Praxis meist inklusive Nebenkosten.");
+    expect(text).not.toContain("Nettomiete");
+  });
+
   it("uses Swiss spelling (no «ß») in every text", () => {
     const text = JSON.stringify(articles.map((a) => ({ ...a, icon: undefined })));
     expect(text).not.toContain("ß");

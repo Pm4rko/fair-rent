@@ -114,7 +114,7 @@ export default function NaechsteSchrittePage() {
           <FristBanner
             deadline={deadline}
             href="/anfechtung"
-            text={`Anfangsmiete anfechten bis ${end} (Art. 270 OR) – das Verfahren ist für dich kostenlos.${deadline.endsOnWeekend ? ` ${WEEKEND_HINT}` : ""}`}
+            text={`Anfangsmiete anfechten bis ${end} (Art. 270 OR) – das Schlichtungsverfahren ist für dich kostenlos.${deadline.endsOnWeekend ? ` ${WEEKEND_HINT}` : ""}`}
           />
         </div>
       )}

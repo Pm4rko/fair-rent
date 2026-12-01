@@ -6,6 +6,8 @@ const tones = {
   vertrauen: { box: "bg-surface", accent: "text-ink", Icon: ShieldCheck },
   demo: { box: "bg-warn-soft", accent: "text-warn", Icon: AlertTriangle },
   erfolg: { box: "bg-ok-soft", accent: "text-ok", Icon: CheckCircle2 },
+  // neutral advice (e.g. «Eher kein Grund»): not a warning and not a test-mode notice
+  hinweis: { box: "bg-surface", accent: "text-ink", Icon: Info },
 };
 
 type Props = { tone: keyof typeof tones; title?: string; children: ReactNode };

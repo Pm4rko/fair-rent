@@ -11,7 +11,7 @@ export const daysLeftText = (n: number) => (n === 0 ? "heute letzter Tag" : `noc
 
 export const WEEKEND_HINT = "Das Fristende fällt auf ein Wochenende. Reiche sicherheitshalber vorher ein.";
 
-/** Art. 270 Abs. 1 OR: 30 Tage ab Übernahme; Wochenende verschiebt das Fristende nicht. */
+/** Art. 270 Abs. 1 OR: 30 Tage ab Übernahme. Wochenende: Fristende wird nicht verschoben, nur gemeldet (vorsichtige Auslegung). */
 export function computeChallengeDeadline(handover: IsoDate, today: IsoDate): DeadlineInfo {
   const deadline = addDays(handover, 30);
   const left = daysBetween(today, deadline);
