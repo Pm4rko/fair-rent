@@ -54,27 +54,33 @@ export function flowReducer(s: FlowState, a: FlowAction): FlowState {
 
 export const STORAGE_KEY = "fairrent.flow.v1";
 
+/** Shared with the forms: what the loader accepts must be exactly what the forms can produce. */
+export const MAX_RENT = 50_000;
+export const MAX_PLACE = 100;
+const MAX_FILE_NAME = 255;
+
 export const hasRentInput = (s: FlowState): s is FlowState & { rent: RentInput } => s.rent !== null;
 
 type Obj = Record<string, unknown>;
 const isObj = (v: unknown): v is Obj => typeof v === "object" && v !== null && !Array.isArray(v);
 const num = (v: unknown, min: number, max = Infinity, minExclusive = false): v is number =>
   typeof v === "number" && Number.isFinite(v) && (minExclusive ? v > min : v >= min) && v <= max;
-const numOrNull = (v: unknown) => v === null || num(v, 0, Infinity, true);
+const numOrNull = (v: unknown, max = Infinity) => v === null || num(v, 0, max, true);
 const boolOrNull = (v: unknown) => v === null || typeof v === "boolean";
 const PLANS = ["details", "details-expert"];
 const METHODS = ["twint", "card", "postfinance", "invoice"];
 
 function validRent(r: unknown): boolean {
   return (
-    isObj(r) && typeof r.plz === "string" && typeof r.place === "string" &&
-    num(r.rooms, 1, 5.5) &&
-    num(r.netRent, 0, Infinity, true) &&
+    isObj(r) && typeof r.plz === "string" && /^[1-9]\d{3}$/.test(r.plz) &&
+    typeof r.place === "string" && r.place.length <= MAX_PLACE &&
+    num(r.rooms, 1, 5.5) && Number.isInteger(r.rooms * 2) &&
+    num(r.netRent, 0, MAX_RENT, true) &&
     (r.handover === null || (typeof r.handover === "string" && isIsoDate(r.handover)))
   );
 }
 function validInput(i: unknown): boolean {
-  return i === null || (isObj(i) && (i.kind === "sample" || (i.kind === "file" && typeof i.name === "string" && num(i.size, 0))));
+  return i === null || (isObj(i) && (i.kind === "sample" || (i.kind === "file" && typeof i.name === "string" && i.name.length <= MAX_FILE_NAME && num(i.size, 0))));
 }
 
 // Trust boundary: all-or-nothing, any unexpected shape yields initialFlowState.
@@ -82,7 +88,7 @@ function isFlowState(v: unknown): v is FlowState {
   if (!isObj(v) || !isObj(v.contract) || !isObj(v.challenge)) return false;
   const c = v.contract, ch = v.challenge;
   return (
-    (v.rent === null || validRent(v.rent)) && numOrNull(v.previousRent) && boolOrNull(v.hardship) &&
+    (v.rent === null || validRent(v.rent)) && numOrNull(v.previousRent, MAX_RENT) && boolOrNull(v.hardship) &&
     validInput(c.input) && PLANS.includes(c.plan as string) && METHODS.includes(c.method as string) && typeof c.paid === "boolean" &&
     (c.expertAnswerBy === null || (typeof c.expertAnswerBy === "string" && isIsoDate(c.expertAnswerBy))) &&
     (ch.filing === "self" || ch.filing === "begleitung") && typeof ch.reminderSet === "boolean" && typeof ch.begleitungPaid === "boolean"

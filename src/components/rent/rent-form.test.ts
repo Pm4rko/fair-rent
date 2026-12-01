@@ -83,3 +83,11 @@ describe("prefill via URL fragment", () => {
     expect(prefillHash({ location: " ", rooms: "", netRent: "" })).toBe("");
   });
 });
+
+describe("limits shared with the flow loader", () => {
+  it("rejects a place longer than 100 characters", () => {
+    const r = validateRentForm({ ...demo, location: `8004 ${"x".repeat(101)}` });
+    expect(r.ok).toBe(false);
+    if (!r.ok) expect(r.errors.location).toBe("Bitte gib einen kürzeren Ortsnamen an.");
+  });
+});

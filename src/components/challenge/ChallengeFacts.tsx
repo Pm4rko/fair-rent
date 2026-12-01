@@ -12,7 +12,7 @@ import { daysLeftText, WEEKEND_HINT, type DeadlineInfo } from "@/domain/deadline
 import { DemoDateHint } from "@/components/DemoDateHint";
 import { formatDateCh, type IsoDate } from "@/domain/date";
 import { formatChf, formatChfDash, parseChf } from "@/domain/money";
-import type { RentInput } from "@/state/flow";
+import { MAX_RENT, type RentInput } from "@/state/flow";
 import { validateRentForm, type RentFormErrors, type RentFormValues } from "@/components/rent/rent-form";
 import { useChallenge } from "./useChallenge";
 
@@ -96,7 +96,12 @@ export function ChallengeFacts() {
   const { state, dispatch, rent, assessment } = useChallenge();
   const [editing, setEditing] = useState(!rent?.handover);
   const [prevText, setPrevText] = useState(state.previousRent ? formatChf(state.previousRent) : "");
-  const prevInvalid = prevText.trim() !== "" && parseChf(prevText) === null;
+  // Same limit as the flow loader, so a stored value never invalidates the session on reload.
+  const parsePrev = (t: string) => {
+    const n = parseChf(t);
+    return n !== null && n <= MAX_RENT ? n : null;
+  };
+  const prevInvalid = prevText.trim() !== "" && parsePrev(prevText) === null;
   const hardshipId = useId();
   // The mini-form unmounts on save/cancel; move focus to «Ändern» so keyboard users are not dropped to <body>.
   const editRef = useRef<HTMLButtonElement>(null);
@@ -114,7 +119,7 @@ export function ChallengeFacts() {
 
   function changePrev(text: string) {
     setPrevText(text);
-    dispatch({ type: "setChallengeFacts", previousRent: text.trim() ? parseChf(text) : null, hardship: state.hardship });
+    dispatch({ type: "setChallengeFacts", previousRent: text.trim() ? parsePrev(text) : null, hardship: state.hardship });
   }
   const setHardship = (hardship: boolean) =>
     dispatch({ type: "setChallengeFacts", previousRent: state.previousRent, hardship });

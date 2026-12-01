@@ -56,6 +56,13 @@ describe("persistence", () => {
     ["previousRent negative", { previousRent: -1 }],
     ["previousRent 0", { previousRent: 0 }],
     ["file size negative", { contract: { ...initialFlowState.contract, input: { kind: "file", name: "a.pdf", size: -1 } } }],
+    ["plz not Swiss", { rent: { ...rent, plz: "0800" } }],
+    ["plz with text", { rent: { ...rent, plz: "8004<script>" } }],
+    ["place too long", { rent: { ...rent, place: "x".repeat(101) } }],
+    ["netRent over 50'000", { rent: { ...rent, netRent: 50_001 } }],
+    ["previousRent over 50'000", { previousRent: 50_001 }],
+    ["rooms not in 0.5 steps", { rent: { ...rent, rooms: 3.3 } }],
+    ["file name too long", { contract: { ...initialFlowState.contract, input: { kind: "file", name: `${"a".repeat(252)}.pdf`, size: 1 } } }],
     ["expertAnswerBy no date", { contract: { ...initialFlowState.contract, expertAnswerBy: "morgen" } }],
     ["begleitungPaid missing", { challenge: { filing: "self", reminderSet: false } }],
   ])("rejects out-of-range value: %s", (_n, patch) => {

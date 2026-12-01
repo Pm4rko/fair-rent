@@ -1,6 +1,6 @@
 import { isIsoDate } from "@/domain/date";
 import { parseChf } from "@/domain/money";
-import type { RentInput } from "@/state/flow";
+import { MAX_PLACE, MAX_RENT, type RentInput } from "@/state/flow";
 
 export type RentFormValues = { location: string; rooms: string; netRent: string; handover: string };
 export type RentFormErrors = Partial<Record<keyof RentFormValues, string>>;
@@ -44,12 +44,13 @@ export function validateRentForm(
   if (rooms === null) errors.rooms = "Bitte gib die Anzahl Zimmer an, z. B. 3.5.";
   const netRent = parseChf(v.netRent);
   if (netRent === null) errors.netRent = "Bitte gib die Nettomiete in Franken an, z. B. 2'150.";
-  else if (netRent > 50_000) errors.netRent = "Bitte prüfe die Nettomiete – sie scheint sehr hoch.";
+  else if (netRent > MAX_RENT) errors.netRent = "Bitte prüfe die Nettomiete – sie scheint sehr hoch.";
   const handover = v.handover.trim() || null;
   if (handover !== null && !isIsoDate(handover)) errors.handover = "Bitte gib ein gültiges Datum an, z. B. 01.11.2026.";
   if (petition && handover === null) errors.handover = "Bitte gib das Datum der Übergabe an.";
   const place = plz ? v.location.replace(plz, "").replace(/^[\s,]+|[\s,]+$/g, "") || (plz.startsWith("80") ? "Zürich" : "") : "";
   if (petition && plz && !place) errors.location = "Bitte gib PLZ und Ort an, z. B. 8004 Zürich.";
+  if (place.length > MAX_PLACE) errors.location = "Bitte gib einen kürzeren Ortsnamen an.";
 
   if (!plz || rooms === null || netRent === null || Object.keys(errors).length) return { ok: false, errors };
   return { ok: true, rent: { plz, place, rooms, netRent, handover } };

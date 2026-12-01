@@ -40,4 +40,9 @@
   [data-print] * {
     color: #000 !important;
   }
+
+  /* A closed dialog (e.g. the deposit letter on /vertrag/ergebnis) must not print; it stays in the DOM. */
+  dialog:not([open]) {
+    display: none !important;
+  }
 }
