@@ -7,8 +7,10 @@ import { Notice } from "@/components/ui/Notice";
 import { cn } from "@/components/ui/cn";
 import { UploadZone } from "@/components/contract/UploadZone";
 import { PageSkeleton, StepHeader, columns, frame } from "@/components/contract/StepHeader";
-import { prices, type ContractInput } from "@/services/types";
+import { prices } from "@/services/types";
+import { setContractFile } from "@/state/contract-file";
 import { useFlow } from "@/state/FlowProvider";
+import type { ContractRef } from "@/state/flow";
 
 const costs = [
   { title: "Gratis-Vorabcheck", text: "Zeigt, wie viele Klauseln auffällig sind", price: prices.vorabcheck, free: true },
@@ -23,14 +25,17 @@ const steps = [
 ];
 
 export default function VertragPage() {
-  const { dispatch, ready } = useFlow();
+  const { state, dispatch, ready } = useFlow();
   const router = useRouter();
 
   if (!ready) return <PageSkeleton />;
 
-  function start(input: ContractInput) {
-    // A new contract starts a new check: drop plan, payment and the previous «paid» flag.
-    dispatch({ type: "clearContract" });
+  function start(input: ContractRef) {
+    if (input.kind === "sample") setContractFile(null);
+    // A new contract starts a new check (drops plan and payment); re-uploading the same file after a reload keeps them.
+    const prev = state.contract.input;
+    const same = prev?.kind === "file" && input.kind === "file" && prev.name === input.name && prev.size === input.size;
+    if (!same) dispatch({ type: "clearContract" });
     dispatch({ type: "setContractInput", input });
     router.push("/vertrag/vorabcheck");
   }

@@ -15,6 +15,7 @@ import { PageSkeleton, StepHeader, columns, frame } from "@/components/contract/
 import { checkoutTotal, paymentMethodLabel } from "@/components/contract/checkout";
 import { services } from "@/services";
 import { prices, type PaymentMethod, type Plan, type Precheck } from "@/services/types";
+import { contractInput } from "@/state/contract-file";
 import { useFlow } from "@/state/FlowProvider";
 
 const plans: { value: Plan; title: string; description: string }[] = [
@@ -33,7 +34,8 @@ const chf2 = (n: number) => `CHF ${n.toFixed(2)}`;
 export default function VorabcheckPage() {
   const { state, dispatch, ready } = useFlow();
   const router = useRouter();
-  const input = state.contract.input;
+  const ref = state.contract.input;
+  const input = contractInput(ref);
   const [result, setResult] = useState<{ for: typeof input; precheck: Precheck | null; failed?: boolean } | null>(null);
   const [paying, setPaying] = useState(false);
   const [payError, setPayError] = useState<string | null>(null);
@@ -51,10 +53,16 @@ export default function VorabcheckPage() {
   }, [input]);
 
   if (!ready) return <PageSkeleton />;
-  if (!input)
+  if (!ref)
     return (
       <div className={frame}>
         <EmptyState title="Noch kein Vertrag hochgeladen" text="Lade zuerst deinen Mietvertrag hoch oder teste FairRent mit dem Beispielvertrag." href="/vertrag" cta="Vertrag hochladen" />
+      </div>
+    );
+  if (!input)
+    return (
+      <div className={frame}>
+        <EmptyState title="Bitte lade deinen Vertrag nochmals hoch" text="Nach dem Neuladen der Seite ist deine Datei nicht mehr verfügbar." href="/vertrag" cta="Vertrag hochladen" />
       </div>
     );
   if (result?.for !== input) return <PageSkeleton />;

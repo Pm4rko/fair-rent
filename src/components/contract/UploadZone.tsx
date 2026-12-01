@@ -6,10 +6,11 @@ import { Button } from "@/components/ui/Button";
 import { IconTile } from "@/components/ui/IconTile";
 import { cn } from "@/components/ui/cn";
 import { validateUpload } from "@/domain/contract/upload";
+import { setContractFile } from "@/state/contract-file";
 
 const ACCEPT = ".pdf,.jpg,.jpeg,.png,.heic";
 
-/** Hands only name and size to `onFile`; the file bytes never leave the browser. */
+/** Keeps the File in the contract-file holder and hands only name and size to `onFile` (flow state must stay serialisable). */
 export function UploadZone({ onFile }: { onFile: (f: { name: string; size: number }) => void }) {
   const errorId = useId();
   const fileRef = useRef<HTMLInputElement>(null);
@@ -22,6 +23,7 @@ export function UploadZone({ onFile }: { onFile: (f: { name: string; size: numbe
     const res = validateUpload(file);
     if (!res.ok) return setError(res.error);
     setError(null);
+    setContractFile(file);
     onFile({ name: file.name, size: file.size });
   }
 

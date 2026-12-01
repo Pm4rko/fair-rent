@@ -14,7 +14,7 @@ export interface RentDataSource extends Simulatable {
   describe(): string;
 }
 
-export type ContractInput = { kind: "sample" } | { kind: "file"; name: string; size: number };
+export type ContractInput = { kind: "sample" } | { kind: "file"; file: File };
 export type Precheck = {
   source: "sample" | "analyzed";
   fileName: string;

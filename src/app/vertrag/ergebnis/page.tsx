@@ -18,6 +18,7 @@ import { PageSkeleton, StepHeader, columns, frame } from "@/components/contract/
 import { formatDateCh } from "@/domain/date";
 import { services } from "@/services";
 import { prices, type Analysis } from "@/services/types";
+import { contractInput, setContractFile } from "@/state/contract-file";
 import { useFlow } from "@/state/FlowProvider";
 
 const link = "inline-flex min-h-11 items-center gap-2 font-semibold text-petrol underline underline-offset-2 hover:text-ink";
@@ -26,7 +27,9 @@ export default function ErgebnisPage() {
   const { state, dispatch, ready } = useFlow();
   const router = useRouter();
   const expert = useExpertDialog();
-  const { input, paid, plan } = state.contract;
+  const { paid, plan } = state.contract;
+  const ref = state.contract.input;
+  const input = contractInput(ref);
   const [result, setResult] = useState<{ for: typeof input; analysis: Analysis | null } | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [letterOpen, setLetterOpen] = useState(false);
@@ -47,10 +50,16 @@ export default function ErgebnisPage() {
 
   // `deleting`: keep the skeleton until /vertrag has loaded instead of flashing «Noch kein Ergebnis».
   if (!ready || deleting) return <PageSkeleton />;
-  if (!input || !paid)
+  if (!ref || !paid)
     return (
       <div className={frame}>
         <EmptyState title="Noch kein Ergebnis" text="Lade zuerst deinen Mietvertrag hoch. Nach dem Gratis-Vorabcheck kannst du die Details freischalten." href="/vertrag" cta="Vertrag hochladen" />
+      </div>
+    );
+  if (!input)
+    return (
+      <div className={frame}>
+        <EmptyState title="Bitte lade deinen Vertrag nochmals hoch" text="Nach dem Neuladen der Seite ist deine Datei nicht mehr verfügbar." href="/vertrag" cta="Vertrag hochladen" />
       </div>
     );
   if (result?.for !== input) return <PageSkeleton />;
@@ -77,6 +86,7 @@ export default function ErgebnisPage() {
 
   function deleteNow() {
     setDeleting(true);
+    setContractFile(null);
     dispatch({ type: "clearContract" });
     router.push("/vertrag");
   }

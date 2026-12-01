@@ -2,7 +2,7 @@ import { addDays } from "@/domain/date";
 import type { Analysis, Clock, ContractAnalyzer, ContractInput, Precheck } from "./types";
 import { sampleContract } from "./sample-contract";
 
-// Demo: always analyzes the bundled sample contract, regardless of the input.
+// Demo: always analyzes the bundled sample contract, regardless of the input; the file bytes are never read.
 export class DemoContractAnalyzer implements ContractAnalyzer {
   readonly isSimulated = true;
   constructor(private readonly clock: Clock) {}
@@ -12,7 +12,7 @@ export class DemoContractAnalyzer implements ContractAnalyzer {
     for (const c of sampleContract) counts[c.status]++;
     return {
       source: "sample",
-      fileName: i.kind === "file" ? i.name : "Mietvertrag_Beispiel.pdf",
+      fileName: i.kind === "file" ? i.file.name : "Mietvertrag_Beispiel.pdf",
       totalClauses: sampleContract.length,
       counts,
     };

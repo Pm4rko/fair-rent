@@ -1,12 +1,14 @@
 import { isIsoDate, type IsoDate } from "@/domain/date";
-import type { ContractInput, PaymentMethod, Plan } from "@/services/types";
+import type { PaymentMethod, Plan } from "@/services/types";
 
 export type RentInput = { plz: string; place: string; rooms: number; netRent: number; handover: IsoDate | null };
+/** Serialisable pointer to the contract; the File itself is held by state/contract-file.ts. */
+export type ContractRef = { kind: "sample" } | { kind: "file"; name: string; size: number };
 export type FlowState = {
   rent: RentInput | null;
   previousRent: number | null;
   hardship: boolean | null;
-  contract: { input: ContractInput | null; plan: Plan; method: PaymentMethod; paid: boolean };
+  contract: { input: ContractRef | null; plan: Plan; method: PaymentMethod; paid: boolean };
   challenge: { filing: "self" | "begleitung"; reminderSet: boolean };
 };
 
@@ -21,7 +23,7 @@ export const initialFlowState: FlowState = {
 export type FlowAction =
   | { type: "setRent"; rent: RentInput }
   | { type: "setChallengeFacts"; previousRent: number | null; hardship: boolean | null }
-  | { type: "setContractInput"; input: ContractInput }
+  | { type: "setContractInput"; input: ContractRef }
   | { type: "setPlan"; plan: Plan }
   | { type: "setMethod"; method: PaymentMethod }
   | { type: "paid" }

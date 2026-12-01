@@ -22,7 +22,7 @@ describe("services (demo)", () => {
   });
 
   it("analyze uses file name, sample clauses, deletes in 30 days", async () => {
-    const a = await services.contractAnalyzer.analyze({ kind: "file", name: "mein.pdf", size: 1 });
+    const a = await services.contractAnalyzer.analyze({ kind: "file", file: new File([], "mein.pdf") });
     expect(a.fileName).toBe("mein.pdf");
     expect(a.source).toBe("sample");
     expect(a.clauses).toHaveLength(14);
