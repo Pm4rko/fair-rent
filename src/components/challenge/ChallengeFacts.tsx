@@ -12,7 +12,7 @@ import type { DeadlineInfo } from "@/domain/deadline/deadline";
 import { formatDateCh, type IsoDate } from "@/domain/date";
 import { formatChf, parseChf } from "@/domain/money";
 import type { RentInput } from "@/state/flow";
-import { parseRentForm, type RentFormErrors } from "./rent-form";
+import { validateRentForm, type RentFormErrors, type RentFormValues } from "@/components/rent/rent-form";
 import { useChallenge } from "./useChallenge";
 
 /** CHF 2'150.– style used in the Figma tables and the petition. */
@@ -196,20 +196,24 @@ export function ChallengeFacts() {
 
 type FormProps = { initial: RentInput | null; onSave: (r: RentInput) => void; onCancel?: () => void };
 function RentMiniForm({ initial, onSave, onCancel }: FormProps) {
-  const [values, setValues] = useState({
+  const id = useId();
+  const [values, setValues] = useState<RentFormValues>({
     handover: initial?.handover ?? "",
     netRent: initial ? String(initial.netRent) : "",
-    plzOrt: initial ? `${initial.plz} ${initial.place}` : "",
+    location: initial ? `${initial.plz} ${initial.place}`.trim() : "",
     rooms: initial ? String(initial.rooms) : "",
   });
   const [errors, setErrors] = useState<RentFormErrors>({});
-  const set = (k: keyof typeof values) => (e: { target: { value: string } }) => setValues({ ...values, [k]: e.target.value });
+  const set = (k: keyof RentFormValues) => (e: { target: { value: string } }) => setValues({ ...values, [k]: e.target.value });
 
   function submit(e: FormEvent) {
     e.preventDefault();
-    const r = parseRentForm(values);
-    if ("errors" in r) setErrors(r.errors);
-    else onSave(r.rent);
+    const r = validateRentForm(values, { petition: true });
+    if (r.ok) return onSave(r.rent);
+    setErrors(r.errors);
+    // Fields in visual order; focus the first invalid one so keyboard and screen-reader users land on the error.
+    const first = (["handover", "netRent", "location", "rooms"] as const).find((k) => r.errors[k]);
+    document.getElementById(`${id}-${first}`)?.focus();
   }
 
   return (
@@ -218,8 +222,9 @@ function RentMiniForm({ initial, onSave, onCancel }: FormProps) {
         Für Frist und Gesuch brauchen wir diese Angaben. Sie bleiben nur in diesem Browser.
       </p>
       <div className="grid gap-5 sm:grid-cols-2">
-        <Field label="Mietbeginn / Übergabe" type="date" value={values.handover} onChange={set("handover")} error={errors.handover} />
+        <Field id={`${id}-handover`} label="Mietbeginn / Übergabe" type="date" value={values.handover} onChange={set("handover")} error={errors.handover} />
         <Field
+          id={`${id}-netRent`}
           label="Nettomiete pro Monat"
           hint="Ohne Nebenkosten."
           inputMode="decimal"
@@ -229,14 +234,16 @@ function RentMiniForm({ initial, onSave, onCancel }: FormProps) {
           error={errors.netRent}
         />
         <Field
+          id={`${id}-location`}
           label="PLZ und Ort"
           placeholder="z. B. 8004 Zürich"
           autoComplete="off"
-          value={values.plzOrt}
-          onChange={set("plzOrt")}
-          error={errors.plzOrt}
+          value={values.location}
+          onChange={set("location")}
+          error={errors.location}
         />
         <Field
+          id={`${id}-rooms`}
           label="Zimmer"
           inputMode="decimal"
           placeholder="z. B. 3.5"

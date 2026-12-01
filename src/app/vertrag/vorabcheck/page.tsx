@@ -10,7 +10,8 @@ import { IconTile } from "@/components/ui/IconTile";
 import { Notice } from "@/components/ui/Notice";
 import { Option } from "@/components/ui/Option";
 import { cn } from "@/components/ui/cn";
-import { ContractEmpty, PageSkeleton, StepHeader, columns, frame } from "@/components/contract/StepHeader";
+import { EmptyState } from "@/components/EmptyState";
+import { PageSkeleton, StepHeader, columns, frame } from "@/components/contract/StepHeader";
 import { checkoutTotal, paymentMethodLabel } from "@/components/contract/checkout";
 import { services } from "@/services";
 import { prices, type PaymentMethod, type Plan, type Precheck } from "@/services/types";
@@ -52,14 +53,15 @@ export default function VorabcheckPage() {
   if (!ready) return <PageSkeleton />;
   if (!input)
     return (
-      <ContractEmpty
-        title="Noch kein Vertrag hochgeladen"
-        text="Lade zuerst deinen Mietvertrag hoch oder teste FairRent mit dem Beispielvertrag."
-      />
+      <div className={frame}>
+        <EmptyState title="Noch kein Vertrag hochgeladen" text="Lade zuerst deinen Mietvertrag hoch oder teste FairRent mit dem Beispielvertrag." href="/vertrag" cta="Vertrag hochladen" />
+      </div>
     );
   if (result?.for !== input) return <PageSkeleton />;
   if (!result.precheck)
-    return <ContractEmpty title="Der Vorabcheck hat nicht geklappt" text="Bitte lade deinen Vertrag nochmals hoch." />;
+    return <div className={frame}>
+        <EmptyState title="Der Vorabcheck hat nicht geklappt" text="Bitte lade deinen Vertrag nochmals hoch." href="/vertrag" cta="Vertrag hochladen" />
+      </div>;
 
   const pre = result.precheck;
   const { plan, method, paid } = state.contract;

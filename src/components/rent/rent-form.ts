@@ -14,11 +14,13 @@ function parseRooms(s: string): number | null {
   const t = s.trim().replace(",", ".");
   if (t === "5+") return 5.5;
   const n = Number(t);
-  return t !== "" && n >= 1 && n <= 5 && Number.isInteger(n * 2) ? n : null;
+  return t !== "" && n >= 1 && n <= 5.5 && Number.isInteger(n * 2) ? n : null;
 }
 
+/** `petition`: the challenge mini-form also needs the handover (deadline) and a place (petition address). */
 export function validateRentForm(
   v: RentFormValues,
+  { petition = false } = {},
 ): { ok: true; rent: RentInput } | { ok: false; errors: RentFormErrors } {
   const errors: RentFormErrors = {};
   const plz = v.location.match(/\b[1-9]\d{3}\b/)?.[0];
@@ -27,13 +29,13 @@ export function validateRentForm(
   if (rooms === null) errors.rooms = "Bitte gib die Anzahl Zimmer an, z. B. 3.5.";
   const netRent = parseChf(v.netRent);
   if (netRent === null) errors.netRent = "Bitte gib die Nettomiete in Franken an, z. B. 2'150.";
+  else if (netRent > 50_000) errors.netRent = "Bitte prüfe die Nettomiete – sie scheint sehr hoch.";
   const handover = v.handover.trim() || null;
   if (handover !== null && !isIsoDate(handover)) errors.handover = "Bitte gib ein gültiges Datum an, z. B. 01.11.2026.";
+  if (petition && handover === null) errors.handover = "Bitte gib das Datum der Übergabe an.";
+  const place = plz ? v.location.replace(plz, "").replace(/^[\s,]+|[\s,]+$/g, "") || (plz.startsWith("80") ? "Zürich" : "") : "";
+  if (petition && plz && !place) errors.location = "Bitte gib PLZ und Ort an, z. B. 8004 Zürich.";
 
   if (!plz || rooms === null || netRent === null || Object.keys(errors).length) return { ok: false, errors };
-  const rest = v.location.replace(plz, "").replace(/^[\s,]+|[\s,]+$/g, "");
-  return {
-    ok: true,
-    rent: { plz, place: rest || (plz.startsWith("80") ? "Zürich" : ""), rooms, netRent, handover },
-  };
+  return { ok: true, rent: { plz, place, rooms, netRent, handover } };
 }

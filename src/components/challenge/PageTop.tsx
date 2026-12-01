@@ -1,8 +1,6 @@
 import Link from "next/link";
 import { ChevronLeft } from "lucide-react";
 import type { ReactNode } from "react";
-import { Button } from "@/components/ui/Button";
-import { Card } from "@/components/ui/Card";
 import { Stepper } from "@/components/ui/Stepper";
 
 /** Page frame of screens 07–10: content width 1280 px, back link, optional stepper, title and lead. */
@@ -49,17 +47,5 @@ export function Skeleton() {
       <div className="h-6 w-1/2 animate-pulse rounded-input bg-surface" />
       <div className="mt-4 h-64 animate-pulse rounded-card bg-surface" />
     </div>
-  );
-}
-
-export function EmptyState({ title, text, href, cta }: { title: string; text: string; href: string; cta: string }) {
-  return (
-    <Card className="flex max-w-[776px] flex-col items-start gap-4">
-      <h2 className="t-h2">{title}</h2>
-      <p className="t-body text-ink-2">{text}</p>
-      <Button variant="primary" arrow href={href}>
-        {cta}
-      </Button>
-    </Card>
   );
 }

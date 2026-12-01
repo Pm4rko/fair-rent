@@ -13,7 +13,8 @@ import { useExpertDialog } from "@/components/shell/ExpertDialog";
 import { ClauseDetail } from "@/components/contract/ClauseDetail";
 import { ClauseList } from "@/components/contract/ClauseList";
 import { LetterDialog } from "@/components/contract/LetterDialog";
-import { ContractEmpty, PageSkeleton, StepHeader, columns, frame } from "@/components/contract/StepHeader";
+import { EmptyState } from "@/components/EmptyState";
+import { PageSkeleton, StepHeader, columns, frame } from "@/components/contract/StepHeader";
 import { formatDateCh } from "@/domain/date";
 import { services } from "@/services";
 import { prices, type Analysis } from "@/services/types";
@@ -46,14 +47,15 @@ export default function ErgebnisPage() {
   if (!ready) return <PageSkeleton />;
   if (!input || !paid)
     return (
-      <ContractEmpty
-        title="Noch kein Ergebnis"
-        text="Lade zuerst deinen Mietvertrag hoch. Nach dem Gratis-Vorabcheck kannst du die Details freischalten."
-      />
+      <div className={frame}>
+        <EmptyState title="Noch kein Ergebnis" text="Lade zuerst deinen Mietvertrag hoch. Nach dem Gratis-Vorabcheck kannst du die Details freischalten." href="/vertrag" cta="Vertrag hochladen" />
+      </div>
     );
   if (result?.for !== input) return <PageSkeleton />;
   if (!result.analysis)
-    return <ContractEmpty title="Die Analyse hat nicht geklappt" text="Bitte lade deinen Vertrag nochmals hoch." />;
+    return <div className={frame}>
+        <EmptyState title="Die Analyse hat nicht geklappt" text="Bitte lade deinen Vertrag nochmals hoch." href="/vertrag" cta="Vertrag hochladen" />
+      </div>;
 
   const a = result.analysis;
   // The demo analyzer returns the sample for any upload: label it and make no claims about the user's file.

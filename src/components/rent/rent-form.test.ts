@@ -44,6 +44,26 @@ describe("validateRentForm", () => {
     }
   });
 
+  it("flags an implausibly high net rent", () => {
+    expect(validateRentForm({ ...demo, netRent: "50'000" }).ok).toBe(true);
+    const r = validateRentForm({ ...demo, netRent: "50'001" });
+    expect(r.ok ? null : r.errors.netRent).toBe("Bitte prüfe die Nettomiete – sie scheint sehr hoch.");
+  });
+
+  it("accepts 5.5 typed as a number (mini-form round-trip of 5+)", () => {
+    expect(validateRentForm({ ...demo, rooms: "5.5" })).toMatchObject({ ok: true, rent: { rooms: 5.5 } });
+  });
+
+  it("for the petition (challenge mini-form) requires handover and place", () => {
+    const r = validateRentForm({ ...demo, handover: "", location: "3011" }, { petition: true });
+    expect(r.ok ? null : r.errors).toEqual({
+      handover: "Bitte gib das Datum der Übergabe an.",
+      location: "Bitte gib PLZ und Ort an, z. B. 8004 Zürich.",
+    });
+    expect(validateRentForm({ ...demo, location: "8004" }, { petition: true }).ok).toBe(true);
+    expect(validateRentForm({ ...demo, location: "3011" }).ok).toBe(true);
+  });
+
   it("rejects an invalid handover date and reports all errors at once", () => {
     const r = validateRentForm({ location: "", rooms: "", netRent: "", handover: "2026-13-01" });
     expect(r.ok).toBe(false);

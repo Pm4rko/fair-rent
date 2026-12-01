@@ -1,7 +1,5 @@
 import Link from "next/link";
 import { ChevronLeft } from "lucide-react";
-import { Button } from "@/components/ui/Button";
-import { Card } from "@/components/ui/Card";
 import { Stepper } from "@/components/ui/Stepper";
 
 /** Page frame of the contract flow: 1280 px content, 776/440 columns with 64 px gap from 1024 px. */
@@ -36,20 +34,6 @@ export function PageSkeleton() {
         <div className={`${bar} h-80`} />
         <div className={`${bar} h-64`} />
       </div>
-    </div>
-  );
-}
-
-export function ContractEmpty({ title, text }: { title: string; text: string }) {
-  return (
-    <div className={frame}>
-      <Card className="mx-auto mt-6 flex max-w-[560px] flex-col items-start gap-4">
-        <h1 className="t-h2">{title}</h1>
-        <p className="t-body text-ink-2">{text}</p>
-        <Button variant="primary" arrow href="/vertrag">
-          Vertrag hochladen
-        </Button>
-      </Card>
     </div>
   );
 }
