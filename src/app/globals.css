@@ -52,6 +52,12 @@
   --shadow-float: var(--shadow-float);
 }
 
+/* Keep focused and scrolled-to elements clear of the sticky header and the fixed tab bar (WCAG 2.4.11). */
+html { scroll-padding: 72px 0 96px; }
+@media (min-width: 1024px) {
+  html { scroll-padding: 88px 0 16px; }
+}
+
 body {
   background: var(--bg);
   color: var(--ink);

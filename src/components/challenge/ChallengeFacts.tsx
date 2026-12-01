@@ -1,5 +1,5 @@
 "use client";
-import { useId, useState, type FormEvent } from "react";
+import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { Clock } from "lucide-react";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
@@ -101,6 +101,19 @@ export function ChallengeFacts() {
   const [prevText, setPrevText] = useState(state.previousRent ? formatChf(state.previousRent) : "");
   const prevInvalid = prevText.trim() !== "" && parseChf(prevText) === null;
   const hardshipId = useId();
+  // The mini-form unmounts on save/cancel; move focus to «Ändern» so keyboard users are not dropped to <body>.
+  const editRef = useRef<HTMLButtonElement>(null);
+  const focusEdit = useRef(false);
+  useEffect(() => {
+    if (!editing && focusEdit.current) {
+      focusEdit.current = false;
+      editRef.current?.focus();
+    }
+  }, [editing]);
+  const closeForm = () => {
+    focusEdit.current = true;
+    setEditing(false);
+  };
 
   function changePrev(text: string) {
     setPrevText(text);
@@ -118,6 +131,7 @@ export function ChallengeFacts() {
           </h2>
           {!editing && (
             <button
+              ref={editRef}
               type="button"
               onClick={() => setEditing(true)}
               className="-my-3 min-h-11 px-1 text-sm/5 font-semibold text-petrol underline underline-offset-4"
@@ -132,9 +146,9 @@ export function ChallengeFacts() {
             initial={rent}
             onSave={(r) => {
               dispatch({ type: "setRent", rent: r });
-              setEditing(false);
+              closeForm();
             }}
-            onCancel={rent?.handover ? () => setEditing(false) : undefined}
+            onCancel={rent?.handover ? closeForm : undefined}
           />
         ) : (
           <div className="mt-4 flex flex-col gap-5">
