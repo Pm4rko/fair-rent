@@ -5,7 +5,8 @@ export interface Simulatable {
   readonly isSimulated: boolean;
 }
 
-export interface Clock {
+// A fixed demo date is simulated too: pages then label every deadline as computed from the example date.
+export interface Clock extends Simulatable {
   today(): IsoDate;
 }
 

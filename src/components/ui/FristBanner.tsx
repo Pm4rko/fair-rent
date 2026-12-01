@@ -1,13 +1,12 @@
 import { CalendarDays } from "lucide-react";
-import type { DeadlineInfo } from "@/domain/deadline/deadline";
+import { daysLeftText, type DeadlineInfo } from "@/domain/deadline/deadline";
 import { Button } from "./Button";
 
 type Props = { deadline: DeadlineInfo; text: string; href: string };
 
 export function FristBanner({ deadline, text, href }: Props) {
   if (deadline.status !== "running") return null;
-  const n = deadline.daysLeft;
-  const left = n === 0 ? "heute letzter Tag" : `noch ${n} ${n === 1 ? "Tag" : "Tage"}`;
+  const left = daysLeftText(deadline.daysLeft);
 
   return (
     <section

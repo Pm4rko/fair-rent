@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { FileText, Home, Users } from "lucide-react";
-import { WEEKEND_HINT } from "@/components/challenge/ChallengeFacts";
+import { DemoDateHint } from "@/components/DemoDateHint";
 import { EmptyState } from "@/components/EmptyState";
 import { Page, PageTop, Skeleton, twoCols } from "@/components/challenge/PageTop";
 import { PetitionPreview } from "@/components/challenge/PetitionPreview";
@@ -15,6 +15,7 @@ import { ListRow } from "@/components/ui/ListRow";
 import { Notice } from "@/components/ui/Notice";
 import { cn } from "@/components/ui/cn";
 import { addDays, formatDateCh, type IsoDate } from "@/domain/date";
+import { WEEKEND_HINT } from "@/domain/deadline/deadline";
 import { services } from "@/services";
 
 const top = { back: "/anfechtung/gesuch", step: 3, stepLabel: "Fertig", title: "Dein Gesuch ist bereit" };
@@ -113,6 +114,7 @@ export default function BereitPage() {
                 </li>
               ))}
             </ol>
+            <DemoDateHint className="mt-6" />
             {begleitung && services.payment.isSimulated && (
               <div className="mt-6">
                 <Notice tone="demo">Testmodus – es wird nichts versendet und nichts belastet.</Notice>

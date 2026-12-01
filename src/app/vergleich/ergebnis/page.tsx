@@ -17,6 +17,7 @@ import { formatChf } from "@/domain/money";
 import { compareRent, ratingLabel, type Comparison, type Rating } from "@/domain/rent/compare";
 import { services } from "@/services";
 import { useFlow } from "@/state/FlowProvider";
+import { DemoDateHint } from "@/components/DemoDateHint";
 import { hasRentInput, type RentInput } from "@/state/flow";
 
 type Outcome = ReturnType<typeof compareRent> | "error";
@@ -84,11 +85,14 @@ function Result({ rent }: { rent: RentInput }) {
   const deadline = rent.handover ? computeChallengeDeadline(rent.handover, services.clock.today()) : null;
   const running = deadline?.status === "running";
   const banner = deadline && running && (
-    <FristBanner
-      deadline={deadline}
-      href="/anfechtung"
-      text={`Du bist am ${formatDateCh(rent.handover!)} eingezogen. Ist die Miete zu hoch, kannst du sie bis ${formatDateCh(deadline.deadline)} anfechten (Art. 270 OR) – das Verfahren ist kostenlos.`}
-    />
+    <div className="flex flex-col gap-2">
+      <FristBanner
+        deadline={deadline}
+        href="/anfechtung"
+        text={`Du bist am ${formatDateCh(rent.handover!)} eingezogen. Ist die Miete zu hoch, kannst du sie bis ${formatDateCh(deadline.deadline)} anfechten (Art. 270 OR) – das Verfahren ist kostenlos.`}
+      />
+      <DemoDateHint />
+    </div>
   );
   const rooms = rent.rooms === 5.5 ? "5+" : String(rent.rooms);
   const where = `${rent.plz} ${rent.place}`.trim();

@@ -8,7 +8,8 @@ import { Chip } from "@/components/ui/Chip";
 import { Field } from "@/components/ui/Field";
 import { Notice } from "@/components/ui/Notice";
 import type { Assessment } from "@/domain/challenge/assess";
-import type { DeadlineInfo } from "@/domain/deadline/deadline";
+import { daysLeftText, WEEKEND_HINT, type DeadlineInfo } from "@/domain/deadline/deadline";
+import { DemoDateHint } from "@/components/DemoDateHint";
 import { formatDateCh, type IsoDate } from "@/domain/date";
 import { formatChf, parseChf } from "@/domain/money";
 import type { RentInput } from "@/state/flow";
@@ -17,10 +18,6 @@ import { useChallenge } from "./useChallenge";
 
 /** CHF 2'150.– style used in the Figma tables and the petition. */
 export const chfDash = (v: number) => `${formatChf(v)}${Number.isInteger(v) ? ".–" : ""}`;
-
-export const daysLeftText = (n: number) => (n === 0 ? "heute letzter Tag" : `noch ${n} ${n === 1 ? "Tag" : "Tage"}`);
-
-export const WEEKEND_HINT = "Das Fristende fällt auf ein Wochenende. Reiche sicherheitshalber vorher ein.";
 
 /** Deadline card (Art. 270 Abs. 1 OR) with the three states from the spec. */
 export function DeadlineCard({ deadline, handover, onAdvice }: { deadline: DeadlineInfo; handover: IsoDate; onAdvice: () => void }) {
@@ -37,6 +34,7 @@ export function DeadlineCard({ deadline, handover, onAdvice }: { deadline: Deadl
           Das Gesuch muss innert 30 Tagen nach dem Einzug bei der Schlichtungsbehörde sein.
         </p>
         {deadline.endsOnWeekend && <p className="mt-2 text-sm/5 font-semibold text-warn">{WEEKEND_HINT}</p>}
+        <DemoDateHint className="mt-3" />
       </section>
     );
   if (deadline.status === "not-started")
@@ -48,6 +46,7 @@ export function DeadlineCard({ deadline, handover, onAdvice }: { deadline: Deadl
           Die Frist beginnt mit der Übergabe am {formatDateCh(handover)}. Danach hast du 30 Tage Zeit, das Gesuch
           einzureichen.
         </p>
+        <DemoDateHint className="mt-3" />
       </Card>
     );
   return (
@@ -58,6 +57,7 @@ export function DeadlineCard({ deadline, handover, onAdvice }: { deadline: Deadl
         Die Frist von 30 Tagen nach dem Einzug ist vorbei. Eine Anfechtung der Anfangsmiete ist in der Regel nicht mehr
         möglich. Lass dich beraten, welche Wege dir noch offenstehen.
       </p>
+      <DemoDateHint className="mt-3" />
       <Button variant="secondary" size="m" onClick={onAdvice} className="mt-4 w-full">
         Beratung anfragen
       </Button>

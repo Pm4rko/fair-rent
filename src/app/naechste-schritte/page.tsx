@@ -2,7 +2,6 @@
 import { useRouter } from "next/navigation";
 import type { ReactNode } from "react";
 import { Info, Scale, Users } from "lucide-react";
-import { daysLeftText, WEEKEND_HINT } from "@/components/challenge/ChallengeFacts";
 import { Page, PageTop, Skeleton, twoCols } from "@/components/challenge/PageTop";
 import { useChallenge } from "@/components/challenge/useChallenge";
 import { useExpertDialog } from "@/components/shell/ExpertDialog";
@@ -13,6 +12,8 @@ import { FristBanner } from "@/components/ui/FristBanner";
 import { ListRow } from "@/components/ui/ListRow";
 import { cn } from "@/components/ui/cn";
 import { formatDateCh } from "@/domain/date";
+import { daysLeftText, WEEKEND_HINT } from "@/domain/deadline/deadline";
+import { DemoDateHint } from "@/components/DemoDateHint";
 import { prices } from "@/services/types";
 
 type Step = {
@@ -56,6 +57,7 @@ export default function NaechsteSchrittePage() {
           <Badge tone="frist">{daysLeftText(deadline.daysLeft)}</Badge>
         </span>
         {deadline.endsOnWeekend && <p className="text-sm/5 font-semibold text-warn">{WEEKEND_HINT}</p>}
+        <DemoDateHint />
       </div>
     ) : expired ? (
       <div className="mt-2">
@@ -112,7 +114,7 @@ export default function NaechsteSchrittePage() {
           <FristBanner
             deadline={deadline}
             href="/anfechtung"
-            text={`Anfangsmiete anfechten bis ${end} (Art. 270 OR) – das Verfahren ist für dich kostenlos.${deadline.endsOnWeekend ? " Reiche sicherheitshalber vorher ein." : ""}`}
+            text={`Anfangsmiete anfechten bis ${end} (Art. 270 OR) – das Verfahren ist für dich kostenlos.${deadline.endsOnWeekend ? ` ${WEEKEND_HINT}` : ""}`}
           />
         </div>
       )}

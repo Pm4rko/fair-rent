@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { computeChallengeDeadline } from "./deadline";
+import { computeChallengeDeadline, daysLeftText } from "./deadline";
 
 describe("computeChallengeDeadline", () => {
   it("running", () =>
@@ -20,4 +20,12 @@ describe("computeChallengeDeadline", () => {
   });
   it("not started", () =>
     expect(computeChallengeDeadline("2026-12-01", "2026-11-09").status).toBe("not-started"));
+});
+
+describe("daysLeftText", () => {
+  it("counts down and says «heute» on the last day", () => {
+    expect(daysLeftText(22)).toBe("noch 22 Tage");
+    expect(daysLeftText(1)).toBe("noch 1 Tag");
+    expect(daysLeftText(0)).toBe("heute letzter Tag");
+  });
 });

@@ -37,10 +37,10 @@ describe("services (demo)", () => {
     expect(await services.payment.pay({ plan: "details", method: "twint", amountChf: prices.details })).toEqual({ status: "paid" });
   });
 
-  it("every service is simulated", () => {
-    const { clock, ...rest } = services;
-    void clock;
-    for (const s of Object.values(rest)) expect(s.isSimulated).toBe(true);
+  it("every service is simulated, including the fixed demo clock", () => {
+    for (const s of Object.values(services)) expect(s.isSimulated).toBe(true);
+    expect(selectClock("2026-12-24").isSimulated).toBe(true);
+    expect(selectClock("system").isSimulated).toBe(false);
   });
 
   it("selectClock validates the demo date config", () => {
