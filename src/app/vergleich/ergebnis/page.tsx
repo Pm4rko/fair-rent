@@ -235,7 +235,10 @@ function Feedback() {
   return (
     <div aria-live="polite" className="flex min-h-12 items-center">
       {answered ? (
-        <p className="t-body-s text-ink-2">Danke für deine Rückmeldung!</p>
+        // Focus moves here because the pressed button disappears; -1: focusable by script only.
+        <p ref={(el) => el?.focus()} tabIndex={-1} className="t-body-s text-ink-2 outline-none">
+          Danke für deine Rückmeldung!
+        </p>
       ) : (
         <div className="flex w-full items-center justify-between gap-3 lg:justify-start">
           <p className="t-body-s text-ink-2">War das verständlich?</p>

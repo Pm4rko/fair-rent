@@ -8,6 +8,8 @@ type Props = { open: boolean; onClose: () => void; title: string; children: Reac
 export function Dialog({ open, onClose, title, children }: Props) {
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
+  // Close on backdrop only if the press also started there (a text-selection drag ending outside must not close).
+  const downOnBackdrop = useRef(false);
 
   useEffect(() => {
     const d = ref.current;
@@ -22,7 +24,11 @@ export function Dialog({ open, onClose, title, children }: Props) {
       ref={ref}
       aria-labelledby={titleId}
       onClose={onClose}
-      onClick={(e) => e.target === e.currentTarget && e.currentTarget.close()}
+      onPointerDown={(e) => (downOnBackdrop.current = e.target === e.currentTarget)}
+      onClick={(e) => {
+        if (downOnBackdrop.current && e.target === e.currentTarget) e.currentTarget.close();
+        downOnBackdrop.current = false;
+      }}
       className={[
         "m-0 mt-auto max-h-[92dvh] w-full max-w-full overflow-y-auto overscroll-contain bg-paper p-0 text-ink",
         "rounded-t-sheet shadow-float backdrop:bg-ink/45",
@@ -33,7 +39,7 @@ export function Dialog({ open, onClose, title, children }: Props) {
       <div className="px-5 pt-2 pb-[max(24px,env(safe-area-inset-bottom))] lg:p-8">
         <div className="mx-auto mb-4 h-[5px] w-9 rounded-full bg-line-strong lg:hidden" aria-hidden />
         <div className="flex items-start justify-between gap-4">
-          <h2 id={titleId} className="t-h2 pt-1.5">
+          <h2 id={titleId} className="t-dialog-title pt-1.5">
             {title}
           </h2>
           <button

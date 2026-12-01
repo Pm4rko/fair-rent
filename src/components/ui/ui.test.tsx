@@ -48,6 +48,13 @@ describe("Chip", () => {
     fireEvent.click(chip);
     expect(chip).toHaveAttribute("aria-pressed", "true");
   });
+
+  it("cannot have aria-pressed or type overridden by callers", () => {
+    render(<Chip selected aria-pressed={false} type="submit">Vielleicht</Chip>);
+    const chip = screen.getByRole("button", { name: "Vielleicht" });
+    expect(chip).toHaveAttribute("aria-pressed", "true");
+    expect(chip).toHaveAttribute("type", "button");
+  });
 });
 
 describe("FristBanner", () => {
@@ -82,12 +89,38 @@ describe("Dialog", () => {
     fireEvent.click(screen.getByRole("button", { name: "Schliessen" }));
     expect(onClose).toHaveBeenCalled();
   });
+
+  it("closes on the backdrop only when the press started there too", () => {
+    const onClose = vi.fn();
+    render(
+      <Dialog open onClose={onClose} title="Backdrop">
+        <p>Auswahltext</p>
+      </Dialog>,
+    );
+    const dialog = screen.getByRole("dialog", { name: "Backdrop" });
+    fireEvent.pointerDown(screen.getByText("Auswahltext")); // selection drag from the text …
+    fireEvent.click(dialog); // … released on the backdrop
+    expect(onClose).not.toHaveBeenCalled();
+    fireEvent.pointerDown(dialog);
+    fireEvent.click(dialog);
+    expect(onClose).toHaveBeenCalled();
+  });
 });
 
 describe("Button", () => {
   it("renders a link when href is given", () => {
     render(<Button variant="primary" href="/vergleich" arrow>Miete vergleichen</Button>);
     expect(screen.getByRole("link", { name: "Miete vergleichen" })).toHaveAttribute("href", "/vergleich");
+  });
+
+  it("forwards aria and click props to the link", () => {
+    const onClick = vi.fn((e: { preventDefault: () => void }) => e.preventDefault());
+    render(<Button variant="primary" href="/x" aria-describedby="d" data-x="1" onClick={onClick}>Los</Button>);
+    const link = screen.getByRole("link", { name: "Los" });
+    expect(link).toHaveAttribute("aria-describedby", "d");
+    expect(link).toHaveAttribute("data-x", "1");
+    fireEvent.click(link);
+    expect(onClick).toHaveBeenCalled();
   });
 
   it("renders a button otherwise", () => {

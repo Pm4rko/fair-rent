@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { selectClock } from "./clock";
 import { services } from "./index";
 import { isIsoDate } from "@/domain/date";
@@ -47,5 +47,15 @@ describe("services (demo)", () => {
     for (const bad of [undefined, "", "today", "2026-13-45"]) expect(selectClock(bad).today()).toBe("2026-11-09");
     expect(selectClock("2026-12-24").today()).toBe("2026-12-24");
     expect(isIsoDate(selectClock("system").today())).toBe(true);
+  });
+
+  it("system clock uses the Swiss date, not UTC", () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-11-30T23:30:00Z")); // 00:30 in Zürich
+    try {
+      expect(selectClock("system").today()).toBe("2026-12-01");
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

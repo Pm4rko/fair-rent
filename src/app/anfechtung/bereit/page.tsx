@@ -3,7 +3,8 @@ import Link from "next/link";
 import { useState } from "react";
 import { FileText, Home, Users } from "lucide-react";
 import { WEEKEND_HINT } from "@/components/challenge/ChallengeFacts";
-import { EmptyState, Page, PageTop, Skeleton, twoCols } from "@/components/challenge/PageTop";
+import { EmptyState } from "@/components/EmptyState";
+import { Page, PageTop, Skeleton, twoCols } from "@/components/challenge/PageTop";
 import { PetitionPreview } from "@/components/challenge/PetitionPreview";
 import { useChallenge } from "@/components/challenge/useChallenge";
 import { useExpertDialog } from "@/components/shell/ExpertDialog";
@@ -34,6 +35,7 @@ export default function BereitPage() {
       <Page>
         <PageTop {...top} />
         <EmptyState
+          level="h2"
           title="Zuerst das Gesuch vorbereiten"
           text="Für das Gesuch brauchen wir Mietbeginn und Nettomiete, und die Frist muss noch laufen. Prüfe zuerst, ob eine Anfechtung möglich ist."
           href="/anfechtung"
@@ -160,8 +162,8 @@ export default function BereitPage() {
 
         <aside className="flex flex-col gap-4 lg:gap-5">
           <Notice tone="vertrauen" title="Schutz vor Kündigung">
-            Eine Kündigung wegen der Anfechtung ist während des Verfahrens anfechtbar – und in vielen Fällen auch bis 3 Jahre
-            danach (Art. 271a OR).
+            Eine Kündigung wegen der Anfechtung ist während des Verfahrens anfechtbar – und bis 3 Jahre danach, wenn du
+            weitgehend recht bekommen hast oder ihr euch geeinigt habt (Art. 271a OR).
           </Notice>
           <ListRow icon={FileText} title="Checkliste für die Verhandlung" subtitle="Was du mitnehmen und sagen kannst – folgt bald" />
           <ListRow icon={Users} title="Fragen? Fachperson fragen" subtitle="Antwort innert 2 Werktagen" onClick={() => open("anfechtung")} />
@@ -171,6 +173,7 @@ export default function BereitPage() {
       <PetitionPreview
         rent={{ ...rent, handover: rent.handover }}
         previousRent={state.previousRent}
+        hardship={state.hardship}
         today={today}
         className="hidden print:block"
       />

@@ -24,6 +24,12 @@ describe("compareRent", () => {
     expect(c).toMatchObject({ median: 1920, rating });
   });
 
+  it("rates on the raw ratio, not the rounded percentage", () => {
+    const comps = Array.from({ length: 20 }, () => 1920);
+    // 2400.5 / 1920 − 1 = 25.03 % → shown as 25 %, but it is above the 25 % threshold
+    expect(compareRent(2400.5, comps)).toMatchObject({ diffPct: 25, rating: "deutlich-hoeher" });
+  });
+
   it("reports insufficient data below 20 comparables", () => {
     expect(compareRent(2000, new Array(19).fill(1900))).toEqual({ insufficient: true, count: 19 });
   });

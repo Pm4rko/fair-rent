@@ -10,6 +10,7 @@ export type PetitionInput = {
   previousRent: number | null;
   handover: IsoDate;
   today: IsoDate;
+  hardship?: boolean | null;
   name?: string;
   address?: string;
 };
@@ -31,10 +32,13 @@ export function buildPetition(p: PetitionInput) {
       ? ""
       : ` Gemäss amtlichem Formular betrug der Mietzins des Vormieters ${chf(p.previousRent!)}.` +
         (a.increaseChf > 0 ? ` Die Vermieterschaft hat den Mietzins damit um ${chf(a.increaseChf)} (${a.increasePct} %) erhöht.` : "");
+  const hardship = p.hardship
+    ? " Ich habe mich wegen einer persönlichen oder familiären Notlage oder wegen des Wohnungsmangels am Ort gezwungen gesehen, den Mietvertrag abzuschliessen (Art. 270 Abs. 1 lit. a OR)."
+    : "";
   const body = [
     "Sehr geehrte Damen und Herren",
     `Ich fechte den Anfangsmietzins für meine ${p.rooms}-Zimmer-Wohnung an der ${address}, ${p.plz} ${p.place}, an. Das Mietverhältnis hat am ${longDate(p.handover)} begonnen; die Frist von 30 Tagen ist eingehalten.`,
-    rent + prevText,
+    rent + prevText + hardship,
     "Ich beantrage, den Anfangsmietzins als missbräuchlich festzustellen und angemessen herabzusetzen.",
     "Beilagen: Mietvertrag, amtliches Formular zur Mitteilung des Anfangsmietzinses",
     `Freundliche Grüsse\n${name}`,

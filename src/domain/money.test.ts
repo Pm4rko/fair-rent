@@ -10,7 +10,7 @@ describe("parseChf", () => {
     ["2150.-", 2150],
   ])("parses %s", (input, expected) => expect(parseChf(input)).toBe(expected));
 
-  it.each(["", "abc", "-5", "0"])("returns null for %j", (input) =>
+  it.each(["", "abc", "-5", "0", "5-", "2150-"])("returns null for %j", (input) =>
     expect(parseChf(input)).toBeNull(),
   );
 });

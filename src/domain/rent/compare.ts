@@ -24,8 +24,9 @@ export function compareRent(
   const sorted = [...comparables].sort((a, b) => a - b);
   const mid = count >> 1;
   const median = count % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
-  const diffPct = Math.round(((rent - median) / median) * 1000) / 10;
-  const rating: Rating = diffPct <= 10 ? "ueblich" : diffPct <= 25 ? "eher-hoch" : "deutlich-hoeher";
+  const ratio = (rent - median) / median;
+  const diffPct = Math.round(ratio * 1000) / 10; // display only; the rating uses the raw ratio
+  const rating: Rating = ratio <= 0.1 ? "ueblich" : ratio <= 0.25 ? "eher-hoch" : "deutlich-hoeher";
   const cheaperShare = sorted.filter((v) => v < rent).length / count;
 
   const start = Math.floor(sorted[0] / binWidth) * binWidth;

@@ -10,7 +10,8 @@ export class FixedClock implements Clock {
 
 export class SystemClock implements Clock {
   today(): IsoDate {
-    return new Date().toISOString().slice(0, 10);
+    // sv-SE formats as YYYY-MM-DD; Swiss date, not UTC (avoids being a day off around midnight).
+    return new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Zurich" });
   }
 }
 

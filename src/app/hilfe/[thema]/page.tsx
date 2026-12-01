@@ -36,7 +36,10 @@ export default async function ArtikelPage({ params }: Props) {
           <Notice tone="info" title="Dieser Artikel folgt bald">
             Wir schreiben diesen Artikel gerade. Bis dahin helfen dir Fachpersonen und Beratungsstellen weiter.
           </Notice>
-          <Button variant="secondary" href="/hilfe">Zur Mietrecht-Hilfe</Button>
+          <div className="flex flex-wrap gap-3">
+            <Button variant="primary" href="/naechste-schritte#beratung">Beratung in deiner Nähe</Button>
+            <Button variant="secondary" href="/hilfe">Zur Mietrecht-Hilfe</Button>
+          </div>
         </div>
       ) : (
         <div className="mt-6 grid gap-8 lg:mt-10 lg:grid-cols-[minmax(0,776fr)_minmax(0,440fr)] lg:gap-16">

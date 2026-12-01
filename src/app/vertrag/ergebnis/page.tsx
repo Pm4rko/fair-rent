@@ -26,11 +26,12 @@ export default function ErgebnisPage() {
   const { state, dispatch, ready } = useFlow();
   const router = useRouter();
   const expert = useExpertDialog();
-  const { input, paid } = state.contract;
+  const { input, paid, plan } = state.contract;
   const [result, setResult] = useState<{ for: typeof input; analysis: Analysis | null } | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [letterOpen, setLetterOpen] = useState(false);
   const detailRef = useRef<HTMLDivElement>(null);
+  const [deleting, setDeleting] = useState(false);
 
   useEffect(() => {
     if (!input || !paid) return;
@@ -44,7 +45,8 @@ export default function ErgebnisPage() {
     };
   }, [input, paid]);
 
-  if (!ready) return <PageSkeleton />;
+  // `deleting`: keep the skeleton until /vertrag has loaded instead of flashing «Noch kein Ergebnis».
+  if (!ready || deleting) return <PageSkeleton />;
   if (!input || !paid)
     return (
       <div className={frame}>
@@ -74,6 +76,7 @@ export default function ErgebnisPage() {
   }
 
   function deleteNow() {
+    setDeleting(true);
     dispatch({ type: "clearContract" });
     router.push("/vertrag");
   }
@@ -134,12 +137,16 @@ export default function ErgebnisPage() {
             </div>
           )}
           <div className="max-lg:order-2">
-            <ListRow
-              icon={Users}
-              title="Von Fachperson bestätigen lassen"
-              subtitle={`+ CHF ${prices.expertAddon}.– · Antwort innert 2 Werktagen`}
-              onClick={() => expert.open("vertrag")}
-            />
+            {plan === "details-expert" ? (
+              <ListRow icon={Users} title="Fachperson ist angefragt" subtitle="Antwort innert 2 Werktagen" />
+            ) : (
+              <ListRow
+                icon={Users}
+                title="Von Fachperson bestätigen lassen"
+                subtitle={`+ CHF ${prices.expertAddon}.– · Antwort innert 2 Werktagen`}
+                onClick={() => expert.open("vertrag")}
+              />
+            )}
           </div>
           <Link href="/naechste-schritte" className={cn(link, "self-start max-lg:order-5")}>
             <ArrowRight size={18} aria-hidden />

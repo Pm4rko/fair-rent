@@ -25,7 +25,7 @@ export const articles: Article[] = [
   {
     slug: "anfangsmiete",
     title: "Anfangsmiete anfechten",
-    teaser: "Zu hoch? 30 Tage zum Anfechten",
+    teaser: "30 Tage nach Übernahme zum Anfechten",
     icon: Gavel,
     status: "live",
     sections: [
@@ -46,12 +46,12 @@ export const articles: Article[] = [
         heading: "Wie läuft das Verfahren?",
         text:
           "Du reichst dein Gesuch bei der Schlichtungsbehörde deines Kantons ein. Diese lädt dich und die Vermieterin zu einer Verhandlung ein und versucht, eine Einigung zu finden. " +
-          "Das Schlichtungsverfahren ist in Mietsachen für dich kostenlos (Art. 113 ZPO).",
+          "Im Schlichtungsverfahren in Mietsachen gibt es keine Verfahrenskosten (Art. 113 ZPO).",
       },
       {
         heading: "Bin ich vor einer Kündigung geschützt?",
         text:
-          "Eine Kündigung, die während des Verfahrens ausgesprochen wird, kannst du anfechten. In vielen Fällen gilt dieser Schutz auch noch bis drei Jahre nach dem Verfahren (Art. 271a OR).",
+          "Eine Kündigung, die während des Verfahrens ausgesprochen wird, kannst du anfechten. Dieser Schutz gilt auch noch bis drei Jahre nach dem Verfahren, wenn du im Verfahren weitgehend recht bekommen hast oder ihr euch geeinigt habt (Art. 271a OR).",
       },
       {
         heading: "Was muss ich in der Zwischenzeit tun?",

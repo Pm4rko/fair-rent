@@ -1,7 +1,8 @@
 "use client";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { EmptyState, Page, PageTop, Skeleton, twoCols } from "@/components/challenge/PageTop";
+import { EmptyState } from "@/components/EmptyState";
+import { Page, PageTop, Skeleton, twoCols } from "@/components/challenge/PageTop";
 import { PetitionPreview } from "@/components/challenge/PetitionPreview";
 import { useChallenge } from "@/components/challenge/useChallenge";
 import { Button } from "@/components/ui/Button";
@@ -30,6 +31,7 @@ export default function GesuchPage() {
       <Page>
         <PageTop {...top} />
         <EmptyState
+          level="h2"
           title="Zuerst die Voraussetzungen prüfen"
           text="Für das Gesuch brauchen wir Mietbeginn und Nettomiete, und die Frist muss noch laufen. Prüfe zuerst, ob eine Anfechtung möglich ist."
           href="/anfechtung"
@@ -64,7 +66,7 @@ export default function GesuchPage() {
       />
       <div className={twoCols}>
         <div className="flex flex-col gap-6">
-          <PetitionPreview rent={{ ...rent, handover: rent.handover }} previousRent={state.previousRent} today={today} />
+          <PetitionPreview rent={{ ...rent, handover: rent.handover }} previousRent={state.previousRent} hardship={state.hardship} today={today} />
           <Notice tone="info">
             Viele Schlichtungsbehörden haben ein eigenes Formular. Du kannst die Angaben aus diesem Gesuch dort übernehmen –
             der Inhalt bleibt gleich.

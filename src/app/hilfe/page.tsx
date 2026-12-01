@@ -44,7 +44,7 @@ export default function HilfePage() {
     <div className="mx-auto w-full max-w-[1344px] px-4 pt-6 lg:px-8 lg:pt-10">
       <h1 className="t-h1">Mietrecht einfach erklärt</h1>
       <p className="mt-2 text-base/6 text-ink-2 lg:text-lg/7">
-        Kurze Antworten in einfacher Sprache – immer mit dem passenden Gesetzesartikel.
+        Kurze Antworten in einfacher Sprache – mit Gesetzesartikel.
       </p>
 
       <div className="mt-6 grid gap-8 lg:mt-10 lg:grid-cols-[minmax(0,776fr)_minmax(0,440fr)] lg:gap-16">
@@ -77,7 +77,7 @@ export default function HilfePage() {
             <h2 id="mensch" className="t-h3 mb-4">Lieber mit einem Menschen?</h2>
             <div className="flex flex-col gap-3">
               <ExpertRow />
-              <ListRow icon={MapPin} title="Beratungsstellen in deiner Nähe" subtitle="Mieterverband, Schlichtungsbehörde" />
+              <ListRow icon={MapPin} title="Beratungsstellen in deiner Nähe" subtitle="Mieterverband, Schlichtungsbehörde" href="/naechste-schritte#beratung" />
             </div>
           </section>
           <Notice tone="info" title="Keine Rechtsberatung">

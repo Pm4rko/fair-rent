@@ -3,7 +3,7 @@ export function parseChf(input: string): number | null {
   const s = input
     .replace(/CHF/gi, "")
     .replace(/['’\s]/g, "")
-    .replace(/\.?[–-]$/, "");
+    .replace(/\.[–-]$/, ""); // only the Swiss ".–" suffix; a bare trailing minus ("5-") stays invalid
   if (!/^\d+(\.\d{1,2})?$/.test(s)) return null;
   const n = Math.round(parseFloat(s) * 100) / 100;
   return n > 0 ? n : null;

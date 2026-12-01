@@ -7,6 +7,7 @@ type Props = ComponentProps<"button"> & { selected: boolean };
 export function Chip({ selected, className, children, ...rest }: Props) {
   return (
     <button
+      {...rest}
       type="button"
       aria-pressed={selected}
       className={cn(
@@ -15,7 +16,6 @@ export function Chip({ selected, className, children, ...rest }: Props) {
         press,
         className,
       )}
-      {...rest}
     >
       {selected && <Check size={16} strokeWidth={2.5} aria-hidden />}
       {children}

@@ -26,6 +26,11 @@ describe("buildPetition", () => {
   });
   it("previous rent 0", () =>
     expect(buildPetition({ ...demo, previousRent: 0 }).body).not.toContain("Vormieter"));
+  it("hardship adds the Art. 270 Abs. 1 lit. a sentence only when true", () => {
+    expect(buildPetition({ ...demo, hardship: true }).body).toContain("Art. 270 Abs. 1 lit. a OR");
+    expect(buildPetition({ ...demo, hardship: false }).body).not.toContain("lit. a");
+    expect(buildPetition(demo).body).not.toContain("lit. a");
+  });
   it("previous rent higher: no increase claim", () => {
     const b = buildPetition({ ...demo, previousRent: 2200 }).body;
     expect(b).not.toContain("erh\u00f6ht");
