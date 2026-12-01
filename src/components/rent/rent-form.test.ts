@@ -75,11 +75,12 @@ describe("prefill via URL fragment", () => {
   it("round-trips the start page input and omits empty fields", () => {
     const hash = prefillHash({ location: "8004 Zürich", rooms: "3,5", netRent: "" });
     expect(hash).toBe("#ort=8004+Z%C3%BCrich&zimmer=3%2C5");
-    expect(readPrefill(hash)).toEqual({ location: "8004 Zürich", rooms: "3,5", netRent: undefined });
+    // Missing keys must be absent (not undefined): the form spreads the result over its empty values.
+    expect(readPrefill(hash)).toStrictEqual({ location: "8004 Zürich", rooms: "3,5" });
   });
   it("caps every value at 100 characters and ignores an empty fragment", () => {
     expect(readPrefill(`#ort=${"a".repeat(500)}`).location).toHaveLength(100);
-    expect(readPrefill("")).toEqual({ location: undefined, rooms: undefined, netRent: undefined });
+    expect(readPrefill("")).toStrictEqual({});
     expect(prefillHash({ location: " ", rooms: "", netRent: "" })).toBe("");
   });
 });

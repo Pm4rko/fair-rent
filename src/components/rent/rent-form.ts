@@ -16,11 +16,15 @@ export function prefillHash(v: Prefill): string {
   return q.size ? `#${q}` : "";
 }
 
-/** Untrusted input: every value capped at 100 characters; the form validates them again. */
+/** Untrusted input: every value capped at 100 characters; the form validates them again. Missing keys stay absent. */
 export function readPrefill(hash: string): Partial<Prefill> {
   const q = new URLSearchParams(hash.replace(/^#/, ""));
-  const get = (k: string) => q.get(k)?.slice(0, 100) || undefined;
-  return { location: get(QUERY.location), rooms: get(QUERY.rooms), netRent: get(QUERY.netRent) };
+  const out: Partial<Prefill> = {};
+  for (const k of ["location", "rooms", "netRent"] as const) {
+    const v = q.get(QUERY[k])?.slice(0, 100);
+    if (v) out[k] = v;
+  }
+  return out;
 }
 
 export const ROOM_OPTIONS = ["1", "1.5", "2", "2.5", "3", "3.5", "4", "4.5", "5+"];
