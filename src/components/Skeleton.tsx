@@ -2,7 +2,7 @@ import { columns, frame } from "./layout";
 
 /** Whole-page placeholder until the flow state is hydrated or a (simulated) service has answered. */
 export function Skeleton() {
-  const bar = "rounded-card bg-surface motion-safe:animate-pulse";
+  const bar = "rounded-card bg-line/60 motion-safe:animate-pulse";
   return (
     <div className={frame} aria-busy="true">
       <p className="sr-only" role="status">

@@ -31,9 +31,8 @@ export function Dialog({ open, onClose, title, children }: Props) {
       }}
       className={[
         "m-0 mt-auto max-h-[92dvh] w-full max-w-full overflow-y-auto overscroll-contain bg-paper p-0 text-ink",
-        "rounded-t-sheet shadow-float backdrop:bg-ink/45",
+        "sheet rounded-t-sheet shadow-float",
         "lg:m-auto lg:w-[calc(100%-32px)] lg:max-w-[560px] lg:rounded-[24px]",
-        "transition-[translate,opacity] duration-200 ease-out starting:translate-y-6 starting:opacity-0",
       ].join(" ")}
     >
       <div className="px-5 pt-2 pb-[max(24px,env(safe-area-inset-bottom))] lg:p-8">

@@ -1,6 +1,7 @@
 import { CalendarDays } from "lucide-react";
 import { daysLeftText, type DeadlineInfo } from "@/domain/deadline/deadline";
 import { Button } from "./Button";
+import { IconTile } from "./IconTile";
 
 type Props = { deadline: DeadlineInfo; text: string; href: string };
 
@@ -11,12 +12,10 @@ export function FristBanner({ deadline, text, href }: Props) {
   return (
     <section
       aria-label="Frist"
-      className="flex flex-col gap-4 rounded-card border-[1.5px] border-warn/50 bg-warn-soft p-5 lg:flex-row lg:items-center lg:gap-6 lg:py-4 lg:pr-4 lg:pl-6"
+      className="flex flex-col gap-4 rounded-card border-[1.5px] border-amber/70 bg-amber-soft p-5 lg:flex-row lg:items-center lg:gap-6 lg:py-4 lg:pr-4 lg:pl-6"
     >
       <div className="flex flex-1 items-start gap-4 lg:items-center">
-        <span className="grid size-11 shrink-0 place-items-center rounded-[12px] bg-paper text-warn" aria-hidden>
-          <CalendarDays size={22} strokeWidth={1.75} />
-        </span>
+        <IconTile icon={CalendarDays} tone="amber" />
         <div className="min-w-0">
           <p className="text-base/6 font-semibold text-ink">Frist läuft: {left} zum Anfechten</p>
           <p className="t-body-s mt-0.5 text-ink-2">{text}</p>

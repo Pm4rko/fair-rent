@@ -127,6 +127,29 @@ a { text-underline-offset: 3px; }
   }
 }
 
+/* Dialogs: a sheet that rises from the bottom on phones and sinks back the same way; on desktop it grows from 96 %.
+   Exit runs too (allow-discrete keeps the closing dialog rendered until its transition ends). */
+.sheet {
+  transition:
+    translate 360ms cubic-bezier(0.22, 1, 0.36, 1),
+    scale 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 200ms ease-out,
+    overlay 360ms allow-discrete,
+    display 360ms allow-discrete;
+}
+.sheet:not([open]) { translate: 0 100%; }
+@starting-style { .sheet[open] { translate: 0 100%; } }
+.sheet::backdrop {
+  background: rgb(10 63 54 / 0.4);
+  transition: opacity 260ms ease-out, overlay 360ms allow-discrete, display 360ms allow-discrete;
+}
+.sheet:not([open])::backdrop { opacity: 0; }
+@starting-style { .sheet[open]::backdrop { opacity: 0; } }
+@media (min-width: 1024px) {
+  .sheet:not([open]) { translate: none; scale: 0.96; opacity: 0; }
+  @starting-style { .sheet[open] { translate: none; scale: 0.96; opacity: 0; } }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, ::before, ::after {
     animation: none !important;

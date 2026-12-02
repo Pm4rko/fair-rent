@@ -24,7 +24,7 @@ export function Field({ label, hint, error, ok, id, className, ...rest }: Props)
           aria-describedby={describedBy}
           className={cn(
             "t-body h-[52px] w-full rounded-input border bg-paper px-4 text-ink placeholder:text-muted",
-            "transition-colors duration-100 hover:border-ink focus:border-ink",
+            "transition-[border-color,box-shadow] duration-150 hover:border-forest focus:border-green focus:ring-4 focus:ring-green/15 focus:outline-none",
             error ? "border-bad" : "border-line-strong",
             showOk && "pr-12",
           )}

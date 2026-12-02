@@ -49,7 +49,7 @@ export default function StartPage() {
               press,
             )}
           >
-            <IconTile icon={CalendarDays} tone="warn" />
+            <IconTile icon={CalendarDays} tone="amber" />
             <span className="flex min-w-0 flex-1 flex-col">
               <span className="text-base/6 font-semibold text-ink">Neu eingezogen?</span>
               <span className="t-body-s text-ink-2">Anfangsmiete innert 30 Tagen anfechten – kostenlos prüfen</span>

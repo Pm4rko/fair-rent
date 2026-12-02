@@ -6,6 +6,8 @@ import { Chip } from "./Chip";
 import { FristBanner } from "./FristBanner";
 import { Dialog } from "./Dialog";
 import { Button } from "./Button";
+import { IconTile } from "./IconTile";
+import { Clock } from "lucide-react";
 import type { DeadlineInfo } from "@/domain/deadline/deadline";
 
 // jsdom has no showModal/close; minimal stand-in that mirrors the native open attribute and close event.
@@ -126,5 +128,18 @@ describe("Button", () => {
   it("renders a button otherwise", () => {
     render(<Button variant="secondary">Ja</Button>);
     expect(screen.getByRole("button", { name: "Ja" })).toHaveAttribute("type", "button");
+  });
+});
+
+describe("IconTile", () => {
+  it("supports the green tone for good news and the amber tone for deadlines", () => {
+    const { container } = render(
+      <>
+        <IconTile icon={Clock} tone="amber" />
+        <IconTile icon={Clock} tone="green" />
+      </>,
+    );
+    expect(container.children[0]).toHaveClass("bg-amber");
+    expect(container.children[1]).toHaveClass("bg-green-soft");
   });
 });
