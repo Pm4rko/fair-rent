@@ -2,6 +2,8 @@ import { describe, it, expect, vi, beforeAll } from "vitest";
 import { render, screen, fireEvent, within } from "@testing-library/react";
 import { activeKey } from "./nav-items";
 import { TabBar } from "./TabBar";
+import { Logo } from "./Logo";
+import { BrandMark } from "./BrandMark";
 import { ExpertDialogProvider, useExpertDialog } from "./ExpertDialog";
 
 vi.mock("next/navigation", () => ({ usePathname: () => "/vergleich/ergebnis" }));
@@ -56,5 +58,20 @@ describe("ExpertDialog", () => {
     fireEvent.click(screen.getByText("öffnen"));
     expect(screen.getByRole("button", { name: /Anfrage senden/ })).toBeEnabled();
     expect(screen.queryByText(/Anfrage gesendet/)).not.toBeInTheDocument();
+  });
+});
+
+describe("Logo", () => {
+  it("links home with an accessible name and renders two marks without id clashes", () => {
+    render(
+      <>
+        <Logo />
+        <BrandMark />
+      </>,
+    );
+    expect(screen.getByRole("link", { name: "FairRent – Startseite" })).toHaveAttribute("href", "/");
+    const ids = [...document.querySelectorAll("[id]")].map((e) => e.id);
+    expect(ids.length).toBeGreaterThan(0);
+    expect(new Set(ids).size).toBe(ids.length);
   });
 });
