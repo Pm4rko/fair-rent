@@ -11,6 +11,7 @@ import { Notice } from "@/components/ui/Notice";
 import { cn } from "@/components/ui/cn";
 import { EXPERT_ANSWER_TIME, useExpertDialog } from "@/components/shell/ExpertDialog";
 import { ClauseDetail } from "@/components/contract/ClauseDetail";
+import { AnimatePresence, m } from "motion/react";
 import { ClauseList } from "@/components/contract/ClauseList";
 import { LetterDialog } from "@/components/contract/LetterDialog";
 import { EmptyState } from "@/components/EmptyState";
@@ -160,8 +161,13 @@ function ErgebnisPage() {
         <div className="flex flex-col gap-5 max-lg:contents lg:sticky lg:top-24">
           {selected && (
             <div ref={detailRef} className="scroll-mt-20 max-lg:order-1">
-              <Card className="max-lg:border-[1.5px] max-lg:border-ink">
-                <ClauseDetail clause={selected} source={a.source} onLetter={() => setLetterOpen(true)} />
+              <Card className="max-lg:border-[1.5px] max-lg:border-forest">
+                {/* Switching clauses crossfades the detail with a small rise instead of a hard swap. */}
+                <AnimatePresence mode="wait" initial={false}>
+                  <m.div key={selected.id} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -4 }} transition={{ duration: 0.18 }}>
+                    <ClauseDetail clause={selected} source={a.source} onLetter={() => setLetterOpen(true)} />
+                  </m.div>
+                </AnimatePresence>
               </Card>
             </div>
           )}

@@ -70,7 +70,7 @@ function VertragPage() {
           <ol className="hidden gap-3 lg:grid lg:grid-cols-3">
             {steps.map(([title, text], i) => (
               <li key={title} className="flex items-center gap-3 rounded-[16px] border border-line bg-paper px-4 py-4">
-                <span className="t-caption grid size-7 shrink-0 place-items-center rounded-full bg-ink text-paper" aria-hidden>
+                <span className="t-caption grid size-7 shrink-0 place-items-center rounded-full bg-forest text-paper" aria-hidden>
                   {i + 1}
                 </span>
                 <span className="flex flex-col">

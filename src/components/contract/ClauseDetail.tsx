@@ -14,7 +14,7 @@ export function ClauseDetail({ clause, source, onLetter }: Props) {
     <article aria-labelledby={`clause-${clause.id}`} className="flex flex-col">
       <div className="flex items-center justify-between gap-3">
         <p className="t-meta">
-          {clause.paragraph}&nbsp;&nbsp;{clause.title}
+          {clause.paragraph} · {clause.title}
         </p>
         <Badge tone={badge.tone}>{badge.label}</Badge>
       </div>

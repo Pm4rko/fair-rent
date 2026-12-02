@@ -150,7 +150,7 @@ function VorabcheckPage() {
               <ul className="mt-4 flex flex-col gap-2">
                 {rows.map((tone, i) => (
                   <li key={i} className="flex h-12 items-center gap-3 rounded-[12px] bg-surface px-4 lg:h-[52px]">
-                    <span className={cn("h-6 w-1 shrink-0 rounded-full", tone === "bad" ? "bg-bad" : "bg-warn")} aria-hidden />
+                    <span className={cn("size-2.5 shrink-0 rounded-full", tone === "bad" ? "bg-bad" : "bg-amber")} aria-hidden />
                     <span className={cn("h-2.5 rounded-full bg-line-strong", barWidths[i % barWidths.length])} aria-hidden />
                     <span className="sr-only">{tone === "bad" ? "Auffällige" : "Zu prüfende"} Klausel, gesperrt</span>
                     <Lock size={18} className="ml-auto shrink-0 text-ink-2" aria-hidden />
