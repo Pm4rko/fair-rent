@@ -17,7 +17,8 @@ type Props = { size?: number; className?: string; animate?: boolean };
  */
 export function BrandMark({ size = 32, className, animate: wantsAnimation = false }: Props) {
   // Under reduced motion the mark is simply there, assembled.
-  const animate = wantsAnimation && !usePrefersReducedMotion();
+  const reduce = usePrefersReducedMotion();
+  const animate = wantsAnimation && !reduce;
   // Assembly on first paint: the amber house slides in behind the green one, then the overlap and the «=» appear.
   const slide = animate ? { initial: { x: 40, opacity: 0 }, animate: { x: 0, opacity: 1 }, transition: springSoft } : {};
   const after = (delay: number) =>
