@@ -132,7 +132,7 @@ function GesuchPage() {
             {begleitung && paid ? (
               <>
                 <Notice tone="erfolg">Begleitung bezahlt – wir übernehmen den Versand.</Notice>
-                <Button variant="primary" arrow href="/anfechtung/bereit" className="w-full">
+                <Button variant="primary" arrow href="/anfechtung/bereit" transitionTypes={["nav-forward"]} className="w-full">
                   Weiter
                 </Button>
               </>

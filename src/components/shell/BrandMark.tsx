@@ -3,6 +3,7 @@
 import { m } from "motion/react";
 import { useId } from "react";
 import { springSoft } from "@/components/motion/springs";
+import { usePrefersReducedMotion } from "@/components/motion/useFinePointer";
 
 /** One house of the logo, centred on (0, 0); 128 × 124 units. */
 export const HOUSE_PATH =
@@ -14,7 +15,9 @@ type Props = { size?: number; className?: string; animate?: boolean };
  * The FairRent mark: a green and an amber house overlapping; the overlap is forest green,
  * the two bars read as «=» (fair). Inline so it themes with the tokens; ids are per instance.
  */
-export function BrandMark({ size = 32, className, animate = false }: Props) {
+export function BrandMark({ size = 32, className, animate: wantsAnimation = false }: Props) {
+  // Under reduced motion the mark is simply there, assembled.
+  const animate = wantsAnimation && !usePrefersReducedMotion();
   // Assembly on first paint: the amber house slides in behind the green one, then the overlap and the «=» appear.
   const slide = animate ? { initial: { x: 40, opacity: 0 }, animate: { x: 0, opacity: 1 }, transition: springSoft } : {};
   const after = (delay: number) =>
@@ -24,6 +27,8 @@ export function BrandMark({ size = 32, className, animate = false }: Props) {
   const clip = `clip-${uid}`;
   return (
     <svg
+      // Remount when the mode changes (e.g. reduced motion known only after hydration), so no half-run entrance stays frozen.
+      key={animate ? "enter" : "still"}
       viewBox="30 55 196 154"
       width={size}
       height={(size * 154) / 196}

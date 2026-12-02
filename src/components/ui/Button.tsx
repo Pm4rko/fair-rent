@@ -27,7 +27,7 @@ export function Button({ variant, size = "l", arrow, magnetic, className, childr
   const live = wantsMagnet ? magnetProps : {};
   const cls = cn(
     "group t-button inline-flex items-center justify-center gap-2.5 rounded-button whitespace-nowrap select-none",
-    "transition-[background-color,border-color,color,box-shadow] duration-150",
+    "transition-[background-color,border-color,color,box-shadow,scale] duration-150 ease-out",
     "disabled:pointer-events-none disabled:opacity-40",
     size === "l" ? "h-14 px-6" : "h-12 px-5",
     variants[variant],

@@ -93,7 +93,7 @@ function ExpertForm({ topic, onCancel }: { topic: Topic; onCancel: () => void })
               rows={3}
               value={message}
               onChange={(e) => setMessage(e.target.value)}
-              className="t-body w-full resize-y rounded-input border border-line-strong bg-paper px-4 py-3 text-ink transition-colors duration-100 hover:border-forest focus:border-green focus:ring-4 focus:ring-green/15 focus:outline-none"
+              className="t-body w-full resize-y rounded-input border border-line-strong bg-paper px-4 py-3 text-ink transition-colors duration-100 hover:border-forest focus:border-green"
             />
           </div>
           {services.expertReview.isSimulated && <Notice tone="demo">Testmodus – es wird nichts gesendet.</Notice>}

@@ -60,7 +60,7 @@ export function ClauseList({ clauses, selectedId, onSelect }: Props) {
                   type="button"
                   aria-pressed={selected}
                   onClick={() => onSelect(c.id)}
-                  className={cn(cls, press, !selected && "group hover:border-line-strong", !selected && lift)}
+                  className={cn(cls, press, selected ? "transition-[scale] duration-100" : cn("group hover:border-line-strong", lift))}
                 >
                   {body}
                 </button>

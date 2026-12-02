@@ -161,11 +161,11 @@ function Result({ rent }: { rent: RentInput }) {
         </Badge>,
       )}
 
-      <div className={cn("mt-6 grid gap-5 lg:mt-8 lg:grid-rows-[auto_auto_auto_auto_1fr] lg:gap-x-16", columnsGrid)}>
+      <div className={cn("mt-6 grid grid-cols-[minmax(0,1fr)] gap-5 lg:mt-8 lg:grid-rows-[auto_auto_auto_auto_1fr] lg:gap-x-16", columnsGrid)}>
         {/* DOM order is the phone order; desktop places the items explicitly. */}
         <Card className="lg:col-start-2 lg:row-start-2">
           <HouseCompare rent={rent.netRent} median={c.median} />
-          <p className="mt-5 flex items-baseline gap-2 border-t border-line pt-5">
+          <p className="mt-5 flex flex-wrap items-baseline gap-x-2 border-t border-line pt-5">
             <span className="text-[38px]/[44px] font-bold tracking-[-0.02em] whitespace-nowrap lg:text-[40px]/[48px]">{formatChf(rent.netRent)}</span>
             <span className="t-body-s whitespace-nowrap text-muted">/ Monat netto</span>
           </p>

@@ -123,7 +123,7 @@ function AnfechtungPage() {
           </Card>
           <div className="order-6 flex flex-col items-start gap-3">
             {canGo ? (
-              <Button variant="primary" arrow href="/anfechtung/gesuch" className="w-full">
+              <Button variant="primary" arrow href="/anfechtung/gesuch" transitionTypes={["nav-forward"]} className="w-full">
                 Weiter: Gesuch vorbereiten
               </Button>
             ) : (

@@ -28,8 +28,8 @@ function StartPage() {
   const { open } = useExpertDialog();
   return (
     <>
-      {/* Hero: the one dark band of the app, in the logo's forest green. Focus rings switch to amber for contrast. */}
-      <section aria-labelledby="hero" className="bg-forest text-bg [&_:focus-visible]:outline-amber">
+      {/* Hero: the one dark band of the app, in the logo's forest green. */}
+      <section aria-labelledby="hero" className="bg-forest text-bg">
         {/* Phone order: headline, form, then the deadline hint, so the main action is in the first screen. */}
         <div className={cn("mx-auto grid w-full max-w-[1344px] gap-6 px-4 pt-7 pb-10 lg:grid-rows-[auto_auto] lg:gap-x-16 lg:gap-y-0 lg:px-8 lg:pt-16 lg:pb-20", twoCols)}>
           <div className="lg:col-start-1 lg:row-start-1 lg:self-end">
@@ -68,7 +68,8 @@ function StartPage() {
             <Link
               href="/anfechtung"
               className={cn(
-                "group flex items-center gap-4 rounded-[16px] border-[1.5px] border-amber/80 bg-paper py-3.5 pr-4 pl-3.5 text-ink lg:mt-8 lg:w-fit",
+                // Its focus ring sits on forest green: amber keeps it visible (green would be ~2.3:1).
+                "group flex items-center gap-4 rounded-[16px] border-[1.5px] border-amber/80 bg-paper py-3.5 pr-4 pl-3.5 text-ink focus-visible:outline-amber lg:mt-8 lg:w-fit",
                 lift,
                 press,
               )}
@@ -132,7 +133,7 @@ function StartPage() {
                     href={`/hilfe/${t.slug}`}
                     className={cn(
                       "inline-flex h-11 items-center rounded-full border border-line-strong bg-paper px-4 text-[15px]/5 font-semibold text-ink",
-                      "transition-[border-color,background-color] duration-150 hover:border-forest hover:bg-green-soft/50",
+                      "transition-[border-color,background-color,scale] duration-150 hover:border-forest hover:bg-green-soft/50",
                       press,
                     )}
                   >

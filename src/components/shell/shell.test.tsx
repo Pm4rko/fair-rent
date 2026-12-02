@@ -4,6 +4,8 @@ import { activeKey } from "./nav-items";
 import { TabBar } from "./TabBar";
 import { Logo } from "./Logo";
 import { BrandMark } from "./BrandMark";
+import { MotionProvider } from "@/components/motion/MotionProvider";
+import { mockMatchMedia } from "@/test/match-media";
 import { ExpertDialogProvider, useExpertDialog } from "./ExpertDialog";
 
 vi.mock("next/navigation", () => ({ usePathname: () => "/vergleich/ergebnis" }));
@@ -73,5 +75,20 @@ describe("Logo", () => {
     const ids = [...document.querySelectorAll("[id]")].map((e) => e.id);
     expect(ids.length).toBeGreaterThan(0);
     expect(new Set(ids).size).toBe(ids.length);
+  });
+});
+
+describe("BrandMark", () => {
+  it("renders the assembled mark at once under reduced motion (no fade or slide-in)", () => {
+    mockMatchMedia({ "(prefers-reduced-motion: reduce)": true });
+    const { container } = render(
+      <MotionProvider>
+        <BrandMark animate />
+      </MotionProvider>,
+    );
+    // Motion writes SVG opacity as an attribute and the slide as an inline transform.
+    const groups = [...container.querySelectorAll("g")];
+    expect(groups.filter((g) => g.getAttribute("opacity") === "0")).toHaveLength(0);
+    expect(groups.filter((g) => /translateX\((?!0px)/.test(g.getAttribute("style") ?? ""))).toHaveLength(0);
   });
 });

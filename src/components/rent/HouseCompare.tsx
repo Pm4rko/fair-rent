@@ -34,9 +34,13 @@ export function HouseCompare({ rent, median }: { rent: number; median: number })
     return () => controls.stop();
   }, [reduce, shift, x]);
 
-  // Centre the pair in the frame at its final offset.
+  // Centre the pair's real outline (each house is as wide as it is tall) in the frame at its final offset.
   const s = 0.82;
-  const left = (W - (HOUSE_W * s + shift)) / 2 + (HOUSE_W * s) / 2;
+  const halfM = (HOUSE_W * s * medianHeight) / 2;
+  const halfY = (HOUSE_W * s * yourHeight) / 2;
+  const span0 = Math.min(-halfM, shift - halfY);
+  const span1 = Math.max(halfM, shift + halfY);
+  const left = W / 2 - (span0 + span1) / 2;
   const house = (height: number, cx: number) =>
     `translate(${cx} ${GROUND - HALF_H * s * height}) scale(${s * height})`;
   const label = `Deine Miete ${formatChf(rent)}, Mitte ähnlicher Wohnungen ${formatChf(median)}`;
@@ -59,6 +63,10 @@ export function HouseCompare({ rent, median }: { rent: number; median: number })
           </m.g>
         </g>
       </svg>
+      {offset === 0 ? (
+        // Full overlap shows one forest house that matches neither swatch, so say it in words.
+        <figcaption className="text-sm/5 font-semibold text-forest">Deine Miete entspricht genau der Mitte</figcaption>
+      ) : (
       <figcaption className="flex flex-wrap justify-center gap-x-5 gap-y-1 text-sm/5 text-ink-2" aria-hidden>
         <span className="inline-flex items-center gap-2">
           <span className="size-3 rounded-[4px] bg-green" />
@@ -69,6 +77,7 @@ export function HouseCompare({ rent, median }: { rent: number; median: number })
           Deine Miete {formatChf(rent)}
         </span>
       </figcaption>
+      )}
     </figure>
   );
 }

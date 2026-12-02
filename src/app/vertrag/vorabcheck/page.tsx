@@ -202,7 +202,7 @@ function VorabcheckPage() {
               {paid ? (
                 <div className="flex flex-col gap-4 lg:mt-4">
                   <Notice tone="erfolg">Bereits bezahlt – deine Details sind freigeschaltet.</Notice>
-                  <Button variant="primary" arrow href="/vertrag/ergebnis" className="w-full">
+                  <Button variant="primary" arrow href="/vertrag/ergebnis" transitionTypes={["nav-forward"]} className="w-full">
                     Details ansehen
                   </Button>
                 </div>

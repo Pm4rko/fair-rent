@@ -82,9 +82,12 @@ a { text-underline-offset: 3px; }
   color: var(--ink);
 }
 
-:focus-visible {
-  outline: 2px solid var(--green);
-  outline-offset: 2px;
+/* In the base layer so a utility (e.g. focus-visible:outline-amber on the dark band) can override it. */
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--green);
+    outline-offset: 2px;
+  }
 }
 
 /* Type scale: mobile values, desktop at >= 1024px */
@@ -169,6 +172,7 @@ a { text-underline-offset: 3px; }
   /* Slides become a short crossfade; nothing moves sideways. */
   ::view-transition-old(*) { animation: 120ms ease-in both vt-fade reverse !important; }
   ::view-transition-new(*) { animation: 150ms ease-out both vt-fade !important; }
+  ::view-transition-new(site-header) { animation: none !important; }
 }
 
 @media (prefers-reduced-motion: reduce) {

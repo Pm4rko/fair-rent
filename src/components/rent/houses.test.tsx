@@ -46,4 +46,13 @@ describe("HouseCompare", () => {
     const yours = img.querySelector("[data-house='yours']");
     expect(yours?.getAttribute("style") ?? "").toMatch(/translateX\((?!0px)[\d.]+px\)/);
   });
+
+  it("says so in words when the rent equals the middle (the houses fully overlap)", () => {
+    render(
+      <MotionProvider>
+        <HouseCompare rent={1920} median={1920} />
+      </MotionProvider>,
+    );
+    expect(screen.getByText("Deine Miete entspricht genau der Mitte")).toBeInTheDocument();
+  });
 });
