@@ -34,9 +34,6 @@ export function DesktopNav() {
                         active ? "bg-green-soft font-semibold text-forest" : "text-ink-2 hover:bg-surface hover:text-ink",
                       )}
                     >
-                      {key === "anfechten" && (
-                        <span className="size-2 rounded-full bg-amber ring-[1.5px] ring-forest/40" aria-hidden />
-                      )}
                       {label}
                     </Link>
                   </li>
