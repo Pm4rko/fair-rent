@@ -27,7 +27,7 @@ export function Stepper({ steps, current }: Props) {
           return (
             <Fragment key={label}>
               {i > 0 && (
-                <li className="relative h-0.5 min-w-4 flex-1 overflow-hidden rounded-full bg-line-strong/70">
+                <li className="relative h-0.5 min-w-5 flex-1 overflow-hidden lg:w-10 lg:flex-none rounded-full bg-line-strong/70">
                   {n <= current && (
                     <m.span
                       className="absolute inset-0 origin-left rounded-full bg-forest"

@@ -17,7 +17,7 @@ export default function VergleichPage() {
     <div className={frame}>
       <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
         <BackLink href="/">Zurück</BackLink>
-        <div className="lg:w-80">
+        <div className="lg:shrink-0">
           <Stepper steps={RENT_STEPS} current={1} />
         </div>
       </div>

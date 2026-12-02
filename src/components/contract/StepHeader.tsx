@@ -6,7 +6,7 @@ export function StepHeader({ back, step }: { back: string; step: number }) {
   return (
     <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
       <BackLink href={back}>Zurück</BackLink>
-      <div className="lg:w-[360px]">
+      <div className="lg:shrink-0">
         <Stepper steps={CONTRACT_STEPS} current={step} />
       </div>
     </div>

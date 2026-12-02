@@ -18,7 +18,7 @@ export function PageTop({ back, historyBack, step, title, lead, badge }: TopProp
           Zurück
         </BackLink>
         {step && (
-          <div className="lg:w-[360px]">
+          <div className="lg:shrink-0">
             <Stepper steps={CHALLENGE_STEPS} current={step} />
           </div>
         )}

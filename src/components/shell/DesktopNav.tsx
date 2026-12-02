@@ -31,7 +31,7 @@ export function DesktopNav() {
                       aria-current={active ? "page" : undefined}
                       className={cn(
                         "inline-flex h-11 items-center gap-2 rounded-full px-4 text-[15px]/5 transition-colors duration-100",
-                        active ? "bg-surface font-semibold text-ink" : "text-ink-2 hover:bg-surface hover:text-ink",
+                        active ? "bg-green-soft font-semibold text-forest" : "text-ink-2 hover:bg-surface hover:text-ink",
                       )}
                     >
                       {key === "anfechten" && (
@@ -55,7 +55,7 @@ export function DesktopNav() {
           type="button"
           aria-label="Fachperson fragen"
           onClick={() => open()}
-          className="grid size-11 place-items-center rounded-full bg-surface text-ink transition-transform duration-100 ease-out hover:bg-line motion-safe:active:scale-[0.94] lg:hidden"
+          className="grid size-11 place-items-center rounded-full bg-surface text-forest transition-transform duration-100 ease-out hover:bg-line motion-safe:active:scale-[0.94] lg:hidden"
         >
           <Users size={20} strokeWidth={2} aria-hidden />
         </button>
