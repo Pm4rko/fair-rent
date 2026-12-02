@@ -99,7 +99,7 @@ a { text-underline-offset: 3px; }
 .t-button { font-size: 16px; line-height: 20px; font-weight: 600; }
 /* Numbers: tabular figures in the UI face (no monospace costume). */
 .t-num { font-variant-numeric: tabular-nums; font-feature-settings: "tnum"; }
-.t-num-m { font-size: 15px; line-height: 20px; font-weight: 500; font-variant-numeric: tabular-nums; font-feature-settings: "tnum"; }
+.t-num-m { font-size: 15px; line-height: 20px; font-weight: 500; }
 /* Small label for a document name or clause number; never an eyebrow above a heading. */
 .t-meta { font-size: 14px; line-height: 20px; font-weight: 600; color: var(--ink-2); }
 .t-number-l { font-size: 36px; line-height: 40px; font-weight: 700; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
