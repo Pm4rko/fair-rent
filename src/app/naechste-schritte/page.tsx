@@ -141,7 +141,7 @@ function NaechsteSchrittePage() {
                     <h2 className="t-h3">{s.title}</h2>
                     {s.extra}
                     <p className="t-body-s mt-1.5 text-ink-2">{s.text}</p>
-                    <p className="mt-2 t-num text-xs/4 text-muted">{s.meta}</p>
+                    <p className="mt-2 text-xs/4 text-muted">{s.meta}</p>
                   </div>
                 </div>
                 <Button

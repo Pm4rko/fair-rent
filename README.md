@@ -46,6 +46,13 @@ Variablen mit `NEXT_PUBLIC_` werden beim Build eingebaut: nach einer Änderung d
 
 Solange das feste Demo-Datum gilt, ist auch die Uhr ein simulierter Dienst (`clock.isSimulated === true`): Neben jeder Frist steht dann «Beispieldatum: heute = 09.11.2026 – für deine echte Frist zählt das heutige Datum.» **Für Tests mit echten Mieterinnen und Mietern mit `NEXT_PUBLIC_DEMO_TODAY=system` bauen**, sonst rechnet die App Fristen mit dem Demo-Datum.
 
+## Design & Bewegung
+
+- **Farben** aus dem Logo, als Tokens in `src/app/globals.css`: Creme `#F7F4EC` (Grund), Waldgrün `#0A3F36` (Haupt-Buttons, Text-Akzent), Grün `#0E7C66` (Flächen, Fokus), `#0B6655` (grüner Text), Amber `#F2A922` (nur Fläche: «fair?», Fristen – nie Text). Bedeutung: Grün = gut/weiter, Amber = Achtung/Frist, Rot = Problem.
+- **Logo**: `src/components/shell/BrandMark.tsx` (Zeichen, themenfähig) und `Logo.tsx` (mit Wortmarke). Originaldateien in `public/brand/`, App-Icons in `src/app/icon.svg` und `apple-icon.png`.
+- **Bewegung**: `src/components/motion/` – Federn (`springs.ts`), magnetische Haupt-Buttons (`Magnetic.tsx`, nur mit Maus), Seitenübergänge (`PageTransition.tsx`, React `<ViewTransition>`; vorwärts von rechts, «Zurück» von links). Jede neue Seite wird in `PageTransition` gehüllt.
+- **Reduzierte Bewegung**: Mit «Bewegung reduzieren» im System gibt es keine Verschiebungen, keinen Magnet-Effekt und keine Federn; Seitenwechsel werden zu kurzen Überblendungen, Diagramm und Häuser-Vergleich stehen sofort im Endzustand.
+
 ## Was in Etappe 1 simuliert ist
 
 Alle externen Dienste sind Demo-Implementierungen. Es wird nichts gesendet, nichts bezahlt und keine Datei ausgewertet oder gespeichert:

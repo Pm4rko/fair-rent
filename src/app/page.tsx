@@ -49,6 +49,21 @@ function StartPage() {
             </p>
           </div>
 
+          <Card as="section" className="text-ink shadow-float lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-center lg:p-8">
+            <div className="flex items-center gap-3">
+              <BrandMark size={44} animate />
+              <div>
+                <h2 id="schnellvergleich" className="t-h3">
+                  Miete vergleichen
+                </h2>
+                <p className="t-body-s text-ink-2">3 Angaben – Ergebnis in 1 Minute. Gratis.</p>
+              </div>
+            </div>
+            <div className="mt-5">
+              <QuickRentForm />
+            </div>
+          </Card>
+
           <div className="lg:col-start-1 lg:row-start-2 lg:self-start">
             <Link
               href="/anfechtung"
@@ -71,21 +86,6 @@ function StartPage() {
             </Link>
             <Trust items={["Vergleich gratis", "Ohne Anmeldung", "Keine Weitergabe an Vermieter"]} className="mt-6 flex flex-wrap" />
           </div>
-
-          <Card as="section" className="text-ink shadow-float max-lg:row-start-2 lg:col-start-2 lg:row-span-2 lg:self-center lg:p-8">
-            <div className="flex items-center gap-3">
-              <BrandMark size={44} animate />
-              <div>
-                <h2 id="schnellvergleich" className="t-h3">
-                  Miete vergleichen
-                </h2>
-                <p className="t-body-s text-ink-2">3 Angaben – Ergebnis in 1 Minute. Gratis.</p>
-              </div>
-            </div>
-            <div className="mt-5">
-              <QuickRentForm />
-            </div>
-          </Card>
         </div>
       </section>
 

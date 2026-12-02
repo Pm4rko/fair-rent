@@ -45,7 +45,7 @@ function VergleichPage() {
                     className={`flex items-center justify-between rounded-[8px] px-2.5 py-2.5 ${r.mark ? "bg-amber-soft font-semibold" : ""}`}
                   >
                     <dt className="text-sm/5 text-ink">{r.label}</dt>
-                    <dd className="t-num text-[15px]/5 text-ink">{r.value}</dd>
+                    <dd className="text-[15px]/5 font-medium text-ink">{r.value}</dd>
                   </div>
                 ))}
               </dl>
