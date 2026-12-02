@@ -16,7 +16,7 @@ import { formatChfDash } from "@/domain/money";
 import { services } from "@/services";
 import { prices, type PaymentMethod } from "@/services/types";
 
-const top = { back: "/anfechtung", step: 2, stepLabel: "Gesuch", title: "Dein Gesuch an die Schlichtungsbehörde" };
+const top = { back: "/anfechtung", step: 2, title: "Dein Gesuch an die Schlichtungsbehörde" };
 const methods: PaymentMethod[] = ["twint", "card", "postfinance", "invoice"];
 
 export default function GesuchPage() {

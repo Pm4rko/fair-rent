@@ -51,7 +51,6 @@ export default function AnfechtungPage() {
       <PageTop
         back="/naechste-schritte"
         step={1}
-        stepLabel="Prüfen"
         title="Anfangsmiete anfechten"
         lead="Wir prüfen mit dir in 2 Minuten, ob sich eine Anfechtung lohnt, und bereiten das Gesuch vor. Ob du einreichst, entscheidest du."
       />

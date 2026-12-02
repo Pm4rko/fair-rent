@@ -3,6 +3,7 @@ import { columns, frame } from "@/components/layout";
 import { cn } from "@/components/ui/cn";
 import { Notice } from "@/components/ui/Notice";
 import { Stepper } from "@/components/ui/Stepper";
+import { RENT_STEPS } from "@/components/flow-steps";
 import { RentForm } from "@/components/rent/RentForm";
 
 const contract = [
@@ -17,7 +18,7 @@ export default function VergleichPage() {
       <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
         <BackLink href="/">Zurück</BackLink>
         <div className="lg:w-80">
-          <Stepper step={1} total={2} label="Angaben" />
+          <Stepper steps={RENT_STEPS} current={1} />
         </div>
       </div>
 

@@ -12,6 +12,7 @@ import { Card } from "@/components/ui/Card";
 import { FristBanner } from "@/components/ui/FristBanner";
 import { ListRow } from "@/components/ui/ListRow";
 import { Stepper } from "@/components/ui/Stepper";
+import { RENT_STEPS } from "@/components/flow-steps";
 import { MitteDialog } from "@/components/rent/MitteDialog";
 import { RentChart } from "@/components/rent/RentChart";
 import { computeChallengeDeadline } from "@/domain/deadline/deadline";
@@ -92,7 +93,7 @@ function Result({ rent }: { rent: RentInput }) {
       <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
         <BackLink href="/vergleich">Angaben ändern</BackLink>
         <div className="lg:w-80">
-          <Stepper step={2} total={2} label="Ergebnis" />
+          <Stepper steps={RENT_STEPS} current={2} />
         </div>
       </div>
       <div className="mt-5 flex flex-col items-start gap-x-4 gap-y-2 lg:mt-8 lg:flex-row lg:items-center">

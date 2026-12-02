@@ -109,7 +109,7 @@ export default function ErgebnisPage() {
 
   return (
     <div className={frame}>
-      <StepHeader back="/vertrag" step={3} label="Ergebnis" />
+      <StepHeader back="/vertrag" step={3} />
       <div className="mt-6 flex flex-col gap-3 lg:mt-8 lg:flex-row lg:flex-wrap lg:items-center lg:gap-x-5">
         <h1 className="t-h1">Wir haben {a.totalClauses} Klauseln geprüft</h1>
         <div className="flex flex-wrap gap-2">

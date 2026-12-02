@@ -7,6 +7,7 @@ import { FristBanner } from "./FristBanner";
 import { Dialog } from "./Dialog";
 import { Button } from "./Button";
 import { IconTile } from "./IconTile";
+import { Stepper } from "./Stepper";
 import { Clock } from "lucide-react";
 import type { DeadlineInfo } from "@/domain/deadline/deadline";
 
@@ -141,5 +142,16 @@ describe("IconTile", () => {
     );
     expect(container.children[0]).toHaveClass("bg-amber");
     expect(container.children[1]).toHaveClass("bg-green-soft");
+  });
+});
+
+describe("Stepper", () => {
+  it("names the current step and marks earlier steps done", () => {
+    render(<Stepper steps={["Hochladen", "Vorabcheck", "Ergebnis"]} current={2} />);
+    const bar = screen.getByRole("progressbar", { name: "Schritt 2 von 3" });
+    expect(bar).toHaveAttribute("aria-valuetext", "Schritt 2 von 3: Vorabcheck");
+    expect(bar.querySelectorAll("[data-state='done']")).toHaveLength(1);
+    expect(bar.querySelectorAll("[data-state='current']")).toHaveLength(1);
+    expect(bar.querySelectorAll("[data-state='upcoming']")).toHaveLength(1);
   });
 });

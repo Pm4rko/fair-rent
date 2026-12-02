@@ -46,7 +46,7 @@ export default function VertragPage() {
 
   return (
     <div className={frame}>
-      <StepHeader back="/" step={1} label="Hochladen" />
+      <StepHeader back="/" step={1} />
       <h1 className="t-h1 mt-6 lg:mt-8">Lass deinen Mietvertrag prüfen</h1>
       <p className="mt-2 text-base/6 lg:text-lg/7 max-w-[776px] text-ink-2 lg:mt-3">
         Wir markieren auffällige Klauseln und erklären sie in einfacher Sprache

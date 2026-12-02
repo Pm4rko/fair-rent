@@ -109,7 +109,7 @@ export default function VorabcheckPage() {
 
   return (
     <div className={frame}>
-      <StepHeader back="/vertrag" step={2} label="Vorabcheck" />
+      <StepHeader back="/vertrag" step={2} />
       <h1 className="t-h1 mt-6 lg:mt-8">
         {flagged === 0
           ? "Keine auffälligen Klauseln"

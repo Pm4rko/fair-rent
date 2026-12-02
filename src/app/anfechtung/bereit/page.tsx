@@ -20,7 +20,7 @@ import { addDays, formatDateCh, type IsoDate } from "@/domain/date";
 import { WEEKEND_HINT } from "@/domain/deadline/deadline";
 import { services } from "@/services";
 
-const top = { back: "/anfechtung/gesuch", step: 3, stepLabel: "Fertig", title: "Dein Gesuch ist bereit" };
+const top = { back: "/anfechtung/gesuch", step: 3, title: "Dein Gesuch ist bereit" };
 type Reminder = { status: "idle" | "busy" | "error" } | { status: "done"; dates: IsoDate[] };
 
 export default function BereitPage() {
