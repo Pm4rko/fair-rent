@@ -10,6 +10,7 @@ import { IconTile } from "@/components/ui/IconTile";
 import { ListRow } from "@/components/ui/ListRow";
 import { frame } from "@/components/layout";
 import { cn, press } from "@/components/ui/cn";
+import { PageTransition } from "@/components/motion/PageTransition";
 
 const topics = [
   { slug: "anfangsmiete", label: "Anfangsmiete" },
@@ -22,7 +23,7 @@ const topics = [
 
 const twoCols = "lg:grid-cols-[minmax(0,740fr)_minmax(0,520fr)]";
 
-export default function StartPage() {
+function StartPage() {
   const { open } = useExpertDialog();
   return (
     <div className={frame}>
@@ -204,5 +205,13 @@ function TaskCard({ href, icon, title, short, text, meta, highlight, className }
       </span>
       <ChevronRight size={20} className="shrink-0 text-ink-2 lg:hidden" aria-hidden />
     </Link>
+  );
+}
+
+export default function Route() {
+  return (
+    <PageTransition>
+      <StartPage />
+    </PageTransition>
   );
 }

@@ -68,7 +68,7 @@ function FullForm({ initial, initialErrors }: { initial: RentFormValues; initial
       return;
     }
     dispatch({ type: "setRent", rent: live.rent });
-    router.push("/vergleich/ergebnis");
+    router.push("/vergleich/ergebnis", { transitionTypes: ["nav-forward"] });
   }
 
   return (
@@ -157,10 +157,10 @@ export function QuickRentForm() {
     const r = validateRentForm({ ...v, handover: "" });
     if (r.ok) {
       dispatch({ type: "setRent", rent: r.rent });
-      router.push("/vergleich/ergebnis");
+      router.push("/vergleich/ergebnis", { transitionTypes: ["nav-forward"] });
       return;
     }
-    router.push(`/vergleich${prefillHash(v)}`);
+    router.push(`/vergleich${prefillHash(v)}`, { transitionTypes: ["nav-forward"] });
   }
 
   return (

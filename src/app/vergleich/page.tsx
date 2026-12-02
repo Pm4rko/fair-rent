@@ -5,6 +5,7 @@ import { Notice } from "@/components/ui/Notice";
 import { Stepper } from "@/components/ui/Stepper";
 import { RENT_STEPS } from "@/components/flow-steps";
 import { RentForm } from "@/components/rent/RentForm";
+import { PageTransition } from "@/components/motion/PageTransition";
 
 const contract = [
   { label: "Nettomietzins", value: "CHF 2'150.–", mark: true },
@@ -12,7 +13,7 @@ const contract = [
   { label: "Total pro Monat", value: "CHF 2'370.–" },
 ];
 
-export default function VergleichPage() {
+function VergleichPage() {
   return (
     <div className={frame}>
       <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
@@ -56,5 +57,13 @@ export default function VergleichPage() {
         </aside>
       </div>
     </div>
+  );
+}
+
+export default function Route() {
+  return (
+    <PageTransition>
+      <VergleichPage />
+    </PageTransition>
   );
 }

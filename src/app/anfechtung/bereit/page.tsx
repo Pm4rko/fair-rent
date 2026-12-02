@@ -19,11 +19,12 @@ import { cn } from "@/components/ui/cn";
 import { addDays, formatDateCh, type IsoDate } from "@/domain/date";
 import { WEEKEND_HINT } from "@/domain/deadline/deadline";
 import { services } from "@/services";
+import { PageTransition } from "@/components/motion/PageTransition";
 
 const top = { back: "/anfechtung/gesuch", step: 3, title: "Dein Gesuch ist bereit" };
 type Reminder = { status: "idle" | "busy" | "error" } | { status: "done"; dates: IsoDate[] };
 
-export default function BereitPage() {
+function BereitPage() {
   const { ready, state, dispatch, rent, today, deadline, canPrepare } = useChallenge();
   const { open } = useExpertDialog();
   const [reminder, setReminder] = useState<Reminder>({ status: "idle" });
@@ -181,5 +182,13 @@ export default function BereitPage() {
         className="hidden print:block"
       />
     </Page>
+  );
+}
+
+export default function Route() {
+  return (
+    <PageTransition>
+      <BereitPage />
+    </PageTransition>
   );
 }

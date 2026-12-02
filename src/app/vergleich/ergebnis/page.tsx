@@ -23,6 +23,7 @@ import { services } from "@/services";
 import { useFlow } from "@/state/FlowProvider";
 import { DemoDateHint } from "@/components/DemoDateHint";
 import { hasRentInput, type RentInput } from "@/state/flow";
+import { PageTransition } from "@/components/motion/PageTransition";
 
 type Outcome = ReturnType<typeof compareRent> | "error";
 
@@ -35,7 +36,7 @@ const headline: Record<Rating, string> = {
 const signed = (n: number, unit: string) => `${n > 0 ? "+" : n < 0 ? "−" : ""}${Math.abs(n)}${unit}`;
 const signedChf = (n: number) => `${n > 0 ? "+ " : n < 0 ? "− " : ""}${formatChf(Math.abs(n))}`;
 
-export default function ErgebnisPage() {
+function ErgebnisPage() {
   const { state, ready } = useFlow();
   if (!ready) return <Skeleton />;
   if (!hasRentInput(state))
@@ -243,5 +244,13 @@ function Feedback() {
         </div>
       )}
     </div>
+  );
+}
+
+export default function Route() {
+  return (
+    <PageTransition>
+      <ErgebnisPage />
+    </PageTransition>
   );
 }

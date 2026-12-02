@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Notice } from "@/components/ui/Notice";
 import { Option } from "@/components/ui/Option";
+import { PageTransition } from "@/components/motion/PageTransition";
 
 const facts = [
   { Icon: CircleCheck, cls: "text-ok", title: "Für dich kostenlos", text: "Das Schlichtungsverfahren kostet nichts (Art. 113 ZPO)." },
@@ -23,7 +24,7 @@ const facts = [
   { Icon: Info, cls: "text-green-ink", title: "Miete weiter bezahlen", text: "Bis zum Entscheid zahlst du die vereinbarte Miete." },
 ];
 
-export default function AnfechtungPage() {
+function AnfechtungPage() {
   const { ready, rent, deadline, assessment, canPrepare } = useChallenge();
   const { open } = useExpertDialog();
   const [kind, setKind] = useState<"anfangsmiete" | "erhoehung">("anfangsmiete");
@@ -149,5 +150,13 @@ export default function AnfechtungPage() {
         </div>
       </div>
     </Page>
+  );
+}
+
+export default function Route() {
+  return (
+    <PageTransition>
+      <AnfechtungPage />
+    </PageTransition>
   );
 }

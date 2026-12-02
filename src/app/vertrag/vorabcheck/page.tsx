@@ -21,6 +21,7 @@ import { services } from "@/services";
 import { prices, type PaymentMethod, type Plan, type Precheck } from "@/services/types";
 import { contractInput } from "@/state/contract-file";
 import { useFlow } from "@/state/FlowProvider";
+import { PageTransition } from "@/components/motion/PageTransition";
 
 const plans: { value: Plan; title: string; description: string }[] = [
   { value: "details", title: "Details freischalten", description: "Erklärung in einfacher Sprache, Gesetzesartikel und Musterbrief." },
@@ -33,7 +34,7 @@ const plans: { value: Plan; title: string; description: string }[] = [
 const methods: PaymentMethod[] = ["twint", "card", "postfinance", "invoice"];
 const barWidths = ["w-2/5", "w-1/3", "w-[45%]"];
 
-export default function VorabcheckPage() {
+function VorabcheckPage() {
   const { state, dispatch, ready } = useFlow();
   const router = useRouter();
   const ref = state.contract.input;
@@ -97,7 +98,7 @@ export default function VorabcheckPage() {
             dispatch({ type: "expertRequested", answerBy: r.answerBy });
           } catch {}
         }
-        router.push("/vertrag/ergebnis");
+        router.push("/vertrag/ergebnis", { transitionTypes: ["nav-forward"] });
         return;
       }
       setPayError(res.error);
@@ -261,5 +262,13 @@ export default function VorabcheckPage() {
         )}
       </div>
     </div>
+  );
+}
+
+export default function Route() {
+  return (
+    <PageTransition>
+      <VorabcheckPage />
+    </PageTransition>
   );
 }

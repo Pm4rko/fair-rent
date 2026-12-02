@@ -15,6 +15,7 @@ import { prices } from "@/services/types";
 import { setContractFile } from "@/state/contract-file";
 import { useFlow } from "@/state/FlowProvider";
 import type { ContractRef } from "@/state/flow";
+import { PageTransition } from "@/components/motion/PageTransition";
 
 const costs = [
   { title: "Gratis-Vorabcheck", text: "Zeigt, wie viele Klauseln auffällig sind", price: prices.vorabcheck, free: true },
@@ -28,7 +29,7 @@ const steps = [
   ["Details freischalten", "Erklärung & Musterbrief"],
 ];
 
-export default function VertragPage() {
+function VertragPage() {
   const { state, dispatch, ready } = useFlow();
   const router = useRouter();
 
@@ -41,7 +42,7 @@ export default function VertragPage() {
     const same = prev?.kind === "file" && input.kind === "file" && prev.name === input.name && prev.size === input.size;
     if (!same) dispatch({ type: "clearContract" });
     dispatch({ type: "setContractInput", input });
-    router.push("/vertrag/vorabcheck");
+    router.push("/vertrag/vorabcheck", { transitionTypes: ["nav-forward"] });
   }
 
   return (
@@ -114,5 +115,13 @@ export default function VertragPage() {
         </aside>
       </div>
     </div>
+  );
+}
+
+export default function Route() {
+  return (
+    <PageTransition>
+      <VertragPage />
+    </PageTransition>
   );
 }

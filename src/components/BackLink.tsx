@@ -11,6 +11,7 @@ export function BackLink({ href, children, historyBack }: Props) {
   return (
     <Link
       href={href}
+      transitionTypes={["nav-back"]}
       onClick={(e) => {
         if (historyBack && window.history.length > 1) {
           e.preventDefault();

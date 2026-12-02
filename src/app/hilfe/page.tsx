@@ -8,6 +8,7 @@ import { cn, press } from "@/components/ui/cn";
 import { columns, frame } from "@/components/layout";
 import { articles, type Article } from "@/content/articles";
 import { ExpertRow } from "./ExpertRow";
+import { PageTransition } from "@/components/motion/PageTransition";
 
 export const metadata = { title: "Mietrecht-Hilfe – FairRent" };
 
@@ -40,7 +41,7 @@ function TopicCard({ article: a }: { article: Article }) {
   );
 }
 
-export default function HilfePage() {
+function HilfePage() {
   return (
     <div className={frame}>
       <h1 className="t-h1">Mietrecht einfach erklärt</h1>
@@ -87,5 +88,13 @@ export default function HilfePage() {
         </aside>
       </div>
     </div>
+  );
+}
+
+export default function Route() {
+  return (
+    <PageTransition>
+      <HilfePage />
+    </PageTransition>
   );
 }

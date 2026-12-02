@@ -43,7 +43,7 @@ describe("contract checkout", () => {
     const request = vi.spyOn(services.expertReview, "request");
     render(<VorabcheckPage />, { wrapper: Wrapper });
     fireEvent.click(await screen.findByRole("button", { name: /bezahlen/ }));
-    await waitFor(() => expect(push).toHaveBeenCalledWith("/vertrag/ergebnis"));
+    await waitFor(() => expect(push).toHaveBeenCalledWith("/vertrag/ergebnis", { transitionTypes: ["nav-forward"] }));
     expect(pay).toHaveBeenCalledWith({ plan: "details-expert", method: "card", amountChf: 39 });
     expect(request).toHaveBeenCalledWith({ topic: "vertrag" });
     expect(stored().contract).toMatchObject({ paid: true, expertAnswerBy: "2026-11-11" });
@@ -90,7 +90,7 @@ describe("Begleitung", () => {
     render(<GesuchPage />, { wrapper: Wrapper });
     fireEvent.click(await screen.findByRole("radio", { name: /PostFinance/ }));
     fireEvent.click(screen.getByRole("button", { name: /Mit Begleitung einreichen/ }));
-    await waitFor(() => expect(push).toHaveBeenCalledWith("/anfechtung/bereit"));
+    await waitFor(() => expect(push).toHaveBeenCalledWith("/anfechtung/bereit", { transitionTypes: ["nav-forward"] }));
     expect(pay).toHaveBeenCalledWith({ plan: "begleitung", method: "postfinance", amountChf: 49 });
     expect(stored().challenge.begleitungPaid).toBe(true);
   });

@@ -15,11 +15,12 @@ import { paymentMethodLabel } from "@/components/contract/checkout";
 import { formatChfDash } from "@/domain/money";
 import { services } from "@/services";
 import { prices, type PaymentMethod } from "@/services/types";
+import { PageTransition } from "@/components/motion/PageTransition";
 
 const top = { back: "/anfechtung", step: 2, title: "Dein Gesuch an die Schlichtungsbehörde" };
 const methods: PaymentMethod[] = ["twint", "card", "postfinance", "invoice"];
 
-export default function GesuchPage() {
+function GesuchPage() {
   const { ready, state, dispatch, rent, today, canPrepare } = useChallenge();
   const router = useRouter();
   const [pay, setPay] = useState<"idle" | "busy" | "error">("idle");
@@ -48,7 +49,7 @@ export default function GesuchPage() {
   const setFiling = (filing: "self" | "begleitung") => dispatch({ type: "setFiling", filing });
   function download() {
     window.print();
-    router.push("/anfechtung/bereit");
+    router.push("/anfechtung/bereit", { transitionTypes: ["nav-forward"] });
   }
   // Begleitung: FairRent files the petition, so nothing is printed; payment must succeed first.
   async function payBegleitung() {
@@ -58,7 +59,7 @@ export default function GesuchPage() {
       if (r.status === "redirect") return window.location.assign(r.url);
       if (r.status !== "paid") return setPay("error");
       dispatch({ type: "begleitungPaid" });
-      router.push("/anfechtung/bereit");
+      router.push("/anfechtung/bereit", { transitionTypes: ["nav-forward"] });
     } catch {
       setPay("error");
     }
@@ -155,5 +156,13 @@ export default function GesuchPage() {
         </aside>
       </div>
     </Page>
+  );
+}
+
+export default function Route() {
+  return (
+    <PageTransition>
+      <GesuchPage />
+    </PageTransition>
   );
 }

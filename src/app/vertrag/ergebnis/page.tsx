@@ -23,10 +23,11 @@ import { services } from "@/services";
 import { prices, type Analysis } from "@/services/types";
 import { contractInput, setContractFile } from "@/state/contract-file";
 import { useFlow } from "@/state/FlowProvider";
+import { PageTransition } from "@/components/motion/PageTransition";
 
 const link = "inline-flex min-h-11 items-center gap-2 font-semibold text-green-ink underline underline-offset-2 hover:text-ink";
 
-export default function ErgebnisPage() {
+function ErgebnisPage() {
   const { state, dispatch, ready } = useFlow();
   const router = useRouter();
   const expert = useExpertDialog();
@@ -104,7 +105,7 @@ export default function ErgebnisPage() {
     setDeleting(true);
     setContractFile(null);
     dispatch({ type: "clearContract" });
-    router.push("/vertrag");
+    router.push("/vertrag", { transitionTypes: ["nav-back"] });
   }
 
   return (
@@ -206,5 +207,13 @@ export default function ErgebnisPage() {
         <LetterDialog text={selected.letter} open={letterOpen} onClose={() => setLetterOpen(false)} />
       )}
     </div>
+  );
+}
+
+export default function Route() {
+  return (
+    <PageTransition>
+      <ErgebnisPage />
+    </PageTransition>
   );
 }

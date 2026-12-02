@@ -18,6 +18,7 @@ import { formatChfDash } from "@/domain/money";
 import { daysLeftText, WEEKEND_HINT } from "@/domain/deadline/deadline";
 import { DemoDateHint } from "@/components/DemoDateHint";
 import { prices } from "@/services/types";
+import { PageTransition } from "@/components/motion/PageTransition";
 
 type Step = {
   key: string;
@@ -31,7 +32,7 @@ type Step = {
   extra?: ReactNode;
 };
 
-export default function NaechsteSchrittePage() {
+function NaechsteSchrittePage() {
   const { ready, deadline, rent, dispatch } = useChallenge();
   const { open } = useExpertDialog();
   const router = useRouter();
@@ -91,7 +92,7 @@ export default function NaechsteSchrittePage() {
       cta: "Begleitung wählen",
       onClick: () => {
         dispatch({ type: "setFiling", filing: "begleitung" });
-        router.push("/anfechtung");
+        router.push("/anfechtung", { transitionTypes: ["nav-forward"] });
       },
     },
   ];
@@ -191,5 +192,13 @@ export default function NaechsteSchrittePage() {
         </aside>
       </div>
     </Page>
+  );
+}
+
+export default function Route() {
+  return (
+    <PageTransition>
+      <NaechsteSchrittePage />
+    </PageTransition>
   );
 }
