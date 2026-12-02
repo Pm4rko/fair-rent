@@ -1,6 +1,8 @@
 "use client";
 import { useEffect, useState } from "react";
-import { FileText, Info } from "lucide-react";
+import { Check, FileText, Info } from "lucide-react";
+import { AnimatePresence, m } from "motion/react";
+import { HouseCompare } from "@/components/rent/HouseCompare";
 import { BackLink } from "@/components/BackLink";
 import { columnsGrid, frame } from "@/components/layout";
 import { Skeleton } from "@/components/Skeleton";
@@ -101,7 +103,7 @@ function Result({ rent }: { rent: RentInput }) {
         <h1 className="t-h1">{title}</h1>
         {badge}
       </div>
-      <p className="t-num-m mt-2 text-ink-2 lg:mt-3">
+      <p className="mt-2 text-[15px]/5 font-medium text-ink-2 lg:mt-3">
         <span className="lg:hidden">
           {rooms} Zi. · {where} · {formatChf(rent.netRent)} netto
         </span>
@@ -162,7 +164,8 @@ function Result({ rent }: { rent: RentInput }) {
       <div className={cn("mt-6 grid gap-5 lg:mt-8 lg:grid-rows-[auto_auto_auto_auto_1fr] lg:gap-x-16", columnsGrid)}>
         {/* DOM order is the phone order; desktop places the items explicitly. */}
         <Card className="lg:col-start-2 lg:row-start-2">
-          <p className="flex items-baseline gap-2">
+          <HouseCompare rent={rent.netRent} median={c.median} />
+          <p className="mt-5 flex items-baseline gap-2 border-t border-line pt-5">
             <span className="text-[38px]/[44px] font-bold tracking-[-0.02em] whitespace-nowrap lg:text-[40px]/[48px]">{formatChf(rent.netRent)}</span>
             <span className="t-body-s whitespace-nowrap text-muted">/ Monat netto</span>
           </p>
@@ -229,20 +232,32 @@ function Feedback() {
   const [answered, setAnswered] = useState(false);
   return (
     <div aria-live="polite" className="flex min-h-12 items-center">
+      <AnimatePresence mode="wait" initial={false}>
       {answered ? (
         // Focus moves here because the pressed button disappears; -1: focusable by script only.
-        <p ref={(el) => el?.focus()} tabIndex={-1} className="t-body-s text-ink-2 outline-none">
+        <m.p
+          key="thanks"
+          ref={(el: HTMLParagraphElement | null) => el?.focus()}
+          tabIndex={-1}
+          className="t-body-s inline-flex items-center gap-2 text-ink-2 outline-none"
+          initial={{ opacity: 0, y: 6 }}
+          animate={{ opacity: 1, y: 0 }}
+        >
+          <span className="grid size-6 place-items-center rounded-full bg-green-soft text-forest" aria-hidden>
+            <Check size={14} strokeWidth={3} />
+          </span>
           Danke für deine Rückmeldung!
-        </p>
+        </m.p>
       ) : (
-        <div className="flex w-full items-center justify-between gap-3 lg:justify-start">
+        <m.div key="ask" exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.15 }} className="flex w-full items-center justify-between gap-3 lg:justify-start">
           <p className="t-body-s text-ink-2">War das verständlich?</p>
           <div className="flex gap-2.5">
             <Button variant="secondary" size="m" onClick={() => setAnswered(true)}>Ja</Button>
             <Button variant="secondary" size="m" onClick={() => setAnswered(true)}>Nein</Button>
           </div>
-        </div>
+        </m.div>
       )}
+      </AnimatePresence>
     </div>
   );
 }

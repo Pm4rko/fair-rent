@@ -1,4 +1,6 @@
 "use client";
+import { m } from "motion/react";
+import { spring } from "@/components/motion/springs";
 import { useLayoutEffect, useRef, useState } from "react";
 import { formatChf } from "@/domain/money";
 import type { Comparison } from "@/domain/rent/compare";
@@ -107,21 +109,26 @@ function Svg({ c, rent, w, own }: { c: Comparison; rent: number; w: number; own:
       {bins.map((b, i) => {
         const bh = Math.max(2, (b.count / max) * barsH);
         return (
-          <rect
+          // Bars grow from the baseline, left to right; under reduced motion they are simply there.
+          <m.rect
             key={b.from}
             x={x(b.from) + gap / 2}
             y={base - bh}
             width={Math.max(1, x(b.to) - x(b.from) - gap)}
             height={bh}
             rx={3}
-            className={i === own ? "fill-ink" : "fill-line-strong"}
+            className={i === own ? "fill-amber stroke-forest stroke-[1.5px]" : "fill-line-strong"}
+            style={{ originY: 1, transformBox: "fill-box" }}
+            initial={{ scaleY: 0 }}
+            animate={{ scaleY: 1 }}
+            transition={{ ...spring, delay: 0.1 + i * 0.02 }}
           />
         );
       })}
       <line x1={0} x2={w} y1={base + 0.5} y2={base + 0.5} className="stroke-line" />
 
       <line x1={mx} x2={mx} y1={titleY - 12} y2={base} className="stroke-green" strokeWidth={2} />
-      <line x1={rx} x2={rx} y1={pillY + pillH} y2={base} className="stroke-ink" strokeWidth={2} />
+      <line x1={rx} x2={rx} y1={pillY + pillH} y2={base} className="stroke-forest" strokeWidth={2} />
 
       <g className={`fill-green ${halo}`} textAnchor={labelLeft ? "end" : "start"}>
         <text x={labelLeft ? lx + labelW : lx} y={titleY} className="text-[13px] font-semibold">
@@ -132,7 +139,7 @@ function Svg({ c, rent, w, own }: { c: Comparison; rent: number; w: number; own:
         </text>
       </g>
 
-      <rect x={px} y={pillY} width={pillW} height={pillH} rx={8} className="fill-ink" />
+      <rect x={px} y={pillY} width={pillW} height={pillH} rx={8} className="fill-forest" />
       <text x={px + pillW / 2} y={pillY + 17.5} textAnchor="middle" className="fill-paper text-[13px] font-semibold">
         {pill}
       </text>
