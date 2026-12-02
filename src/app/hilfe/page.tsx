@@ -21,7 +21,7 @@ function TopicCard({ article: a }: { article: Article }) {
   const featured = a.slug === "anfangsmiete";
   const card = (
     <Card highlight={featured ? "warn" : undefined} className="flex h-full flex-col gap-3">
-      <IconTile icon={a.icon} tone={featured ? "mark" : "surface"} />
+      <IconTile icon={a.icon} tone={featured ? "amber" : "surface"} />
       <span className="flex flex-col gap-1">
         <span className="text-base/6 font-semibold text-ink">{a.title}</span>
         {a.status === "live" ? (

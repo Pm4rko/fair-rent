@@ -51,7 +51,7 @@ export function UploadZone({ onFile }: { onFile: (f: { name: string; size: numbe
         onDrop={onDrop}
         className={cn(
           "flex flex-col items-center rounded-card border-2 border-dashed px-5 py-8 text-center transition-colors lg:py-12",
-          over ? "border-ink bg-mark-soft" : error ? "border-bad bg-paper" : "border-line-strong bg-paper",
+          over ? "border-ink bg-green-soft" : error ? "border-bad bg-paper" : "border-line-strong bg-paper",
         )}
       >
         <IconTile icon={Upload} size={48} />

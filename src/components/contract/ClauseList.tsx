@@ -32,7 +32,7 @@ export function ClauseList({ clauses, selectedId, onSelect }: Props) {
               <span className={cn("w-1 shrink-0 self-stretch rounded-full", bar[c.status])} aria-hidden />
               <span className="flex min-w-0 flex-1 flex-col gap-2">
                 <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                  <span className="t-label-mono text-ink-2">
+                  <span className="t-meta">
                     {c.paragraph}&nbsp;&nbsp;{c.title}
                   </span>
                   <Badge tone={statusBadge[c.status].tone}>{statusBadge[c.status].label}</Badge>
@@ -44,7 +44,7 @@ export function ClauseList({ clauses, selectedId, onSelect }: Props) {
           );
           const cls = cn(
             "flex w-full gap-4 rounded-[16px] border px-4 py-4 text-left lg:px-5",
-            selected ? "border-[1.5px] border-ink bg-mark-soft" : "border-line bg-paper",
+            selected ? "border-[1.5px] border-ink bg-green-soft" : "border-line bg-paper",
           );
           return (
             <li key={c.id}>

@@ -1,49 +1,51 @@
 @import "tailwindcss";
 
+/* Brand palette from the FairRent logo (cream ground, forest, green, amber). Amber is a fill, never text. */
 :root {
-  --ink: #121614;
-  --ink-2: #2b312e;
-  --muted: #525c57;
-  --line: #dde2de;
-  --line-strong: #b9c2bd;
-  --bg: #f6f7f5;
-  --surface: #eef1ee;
-  --paper: #ffffff;
-  --mark: #d8f55a;
-  --mark-soft: #f2fbcb;
-  --petrol: #0d5c63;
-  --petrol-soft: #e3efef;
-  --ok: #1b7a3a;
-  --ok-soft: #e4f2e8;
-  --warn: #8f4e00;
-  --warn-soft: #fcefd9;
+  --bg: #f7f4ec;
+  --paper: #fffdf8;
+  --surface: #efeadf;
+  --line: #e4decf;
+  --line-strong: #cbc3af;
+  --ink: #0c2e28;
+  --ink-2: #34504a;
+  --muted: #5b6b65;
+  --forest: #0a3f36;
+  --green: #0e7c66;
+  --green-ink: #0b6655; /* green for small text: >=5.7:1 on every light ground */
+  --green-soft: #dceee7;
+  --amber: #f2a922;
+  --amber-soft: #fcefcf;
+  --warn: #8a5300;
   --bad: #b0261c;
   --bad-soft: #fae5e2;
-  --shadow-card: 0 1px 2px rgb(18 22 20 / 0.04), 0 8px 24px rgb(18 22 20 / 0.06);
-  --shadow-float: 0 16px 48px rgb(18 22 20 / 0.14);
+  --shadow-card: 0 1px 2px rgb(12 46 40 / 0.05), 0 8px 24px rgb(12 46 40 / 0.06);
+  --shadow-float: 0 18px 48px rgb(12 46 40 / 0.16);
 }
 
 @theme inline {
+  --color-bg: var(--bg);
+  --color-paper: var(--paper);
+  --color-surface: var(--surface);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
   --color-ink: var(--ink);
   --color-ink-2: var(--ink-2);
   --color-muted: var(--muted);
-  --color-line: var(--line);
-  --color-line-strong: var(--line-strong);
-  --color-bg: var(--bg);
-  --color-surface: var(--surface);
-  --color-paper: var(--paper);
-  --color-mark: var(--mark);
-  --color-mark-soft: var(--mark-soft);
-  --color-petrol: var(--petrol);
-  --color-petrol-soft: var(--petrol-soft);
-  --color-ok: var(--ok);
-  --color-ok-soft: var(--ok-soft);
+  --color-forest: var(--forest);
+  --color-green: var(--green);
+  --color-green-ink: var(--green-ink);
+  --color-green-soft: var(--green-soft);
+  --color-amber: var(--amber);
+  --color-amber-soft: var(--amber-soft);
+  /* Status aliases: green = good, amber = attention, red = problem. */
+  --color-ok: var(--green-ink);
+  --color-ok-soft: var(--green-soft);
   --color-warn: var(--warn);
-  --color-warn-soft: var(--warn-soft);
+  --color-warn-soft: var(--amber-soft);
   --color-bad: var(--bad);
   --color-bad-soft: var(--bad-soft);
   --font-sans: var(--font-schibsted), system-ui, sans-serif;
-  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
   --radius-input: 12px;
   --radius-button: 14px;
   --radius-card: 20px;
@@ -58,14 +60,30 @@ html { scroll-padding: 72px 0 96px; }
   html { scroll-padding: 88px 0 16px; }
 }
 
+html {
+  caret-color: var(--green);
+  accent-color: var(--green);
+  -webkit-tap-highlight-color: transparent;
+}
+
 body {
   background: var(--bg);
   color: var(--ink);
   font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3 { text-wrap: balance; }
+p { text-wrap: pretty; }
+a { text-underline-offset: 3px; }
+
+::selection {
+  background: var(--green-soft);
+  color: var(--ink);
 }
 
 :focus-visible {
-  outline: 2px solid var(--petrol);
+  outline: 2px solid var(--green);
   outline-offset: 2px;
 }
 
@@ -79,16 +97,12 @@ body {
 .t-body-s { font-size: 14px; line-height: 20px; font-weight: 400; }
 .t-caption { font-size: 13px; line-height: 18px; font-weight: 500; }
 .t-button { font-size: 16px; line-height: 20px; font-weight: 600; }
-.t-label-mono {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  line-height: 16px;
-  font-weight: 500;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-}
-.t-number-mono { font-family: var(--font-mono); font-size: 15px; line-height: 20px; font-weight: 500; }
-.t-number-l { font-size: 36px; line-height: 40px; font-weight: 700; letter-spacing: -0.02em; }
+/* Numbers: tabular figures in the UI face (no monospace costume). */
+.t-num { font-variant-numeric: tabular-nums; font-feature-settings: "tnum"; }
+.t-num-m { font-size: 15px; line-height: 20px; font-weight: 500; font-variant-numeric: tabular-nums; font-feature-settings: "tnum"; }
+/* Small label for a document name or clause number; never an eyebrow above a heading. */
+.t-meta { font-size: 14px; line-height: 20px; font-weight: 600; color: var(--ink-2); }
+.t-number-l { font-size: 36px; line-height: 40px; font-weight: 700; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
 
 @media (min-width: 1024px) {
   .t-display { font-size: 64px; line-height: 68px; letter-spacing: -0.03em; }
@@ -101,7 +115,7 @@ body {
 
 /* Translucent bars (top nav, tab bar); solid paper when the user asks for less transparency. */
 .glass {
-  background: rgb(255 255 255 / 0.86);
+  background: rgb(247 244 236 / 0.82);
   -webkit-backdrop-filter: blur(24px);
   backdrop-filter: blur(24px);
 }

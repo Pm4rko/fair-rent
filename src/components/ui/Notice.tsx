@@ -2,7 +2,7 @@ import { AlertTriangle, CheckCircle2, Info, ShieldCheck } from "lucide-react";
 import type { ReactNode } from "react";
 
 const tones = {
-  info: { box: "bg-petrol-soft", accent: "text-petrol", Icon: Info },
+  info: { box: "bg-green-soft", accent: "text-green-ink", Icon: Info },
   vertrauen: { box: "bg-surface", accent: "text-ink", Icon: ShieldCheck },
   demo: { box: "bg-warn-soft", accent: "text-warn", Icon: AlertTriangle },
   erfolg: { box: "bg-ok-soft", accent: "text-ok", Icon: CheckCircle2 },

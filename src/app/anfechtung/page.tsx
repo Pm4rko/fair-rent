@@ -16,11 +16,11 @@ const facts = [
   { Icon: CircleCheck, cls: "text-ok", title: "Für dich kostenlos", text: "Das Schlichtungsverfahren kostet nichts (Art. 113 ZPO)." },
   {
     Icon: ShieldCheck,
-    cls: "text-petrol",
+    cls: "text-green-ink",
     title: "Schutz vor Kündigung",
     text: "Eine Kündigung wegen der Anfechtung ist während des Verfahrens anfechtbar – und bis 3 Jahre danach, wenn du weitgehend recht bekommen hast oder ihr euch geeinigt habt (Art. 271a OR).",
   },
-  { Icon: Info, cls: "text-petrol", title: "Miete weiter bezahlen", text: "Bis zum Entscheid zahlst du die vereinbarte Miete." },
+  { Icon: Info, cls: "text-green-ink", title: "Miete weiter bezahlen", text: "Bis zum Entscheid zahlst du die vereinbarte Miete." },
 ];
 
 export default function AnfechtungPage() {
@@ -141,7 +141,7 @@ export default function AnfechtungPage() {
             <button
               type="button"
               onClick={() => open("anfechtung")}
-              className="inline-flex min-h-11 items-center gap-2 text-sm/5 font-semibold text-petrol underline underline-offset-4"
+              className="inline-flex min-h-11 items-center gap-2 text-sm/5 font-semibold text-green-ink underline underline-offset-4"
             >
               <Users size={18} aria-hidden />
               Lieber zuerst beraten lassen

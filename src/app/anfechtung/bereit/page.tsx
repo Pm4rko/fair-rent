@@ -155,7 +155,7 @@ export default function BereitPage() {
             </Button>
             <Link
               href="/"
-              className="inline-flex min-h-11 items-center gap-2 self-start text-sm/5 font-semibold text-petrol underline underline-offset-4 lg:ml-2 lg:self-center"
+              className="inline-flex min-h-11 items-center gap-2 self-start text-sm/5 font-semibold text-green-ink underline underline-offset-4 lg:ml-2 lg:self-center"
             >
               <Home size={18} aria-hidden />
               Zur Startseite

@@ -210,17 +210,17 @@ export default function VorabcheckPage() {
                   <dl className="t-body-s rounded-[14px] border border-line lg:mt-4">
                     <div className="flex justify-between gap-4 border-b border-line px-4 py-3.5">
                       <dt>Details freischalten ({flagged} {flagged === 1 ? "Fund" : "Funde"})</dt>
-                      <dd className="t-number-mono">{formatChfDash(prices.details)}</dd>
+                      <dd className="t-num-m">{formatChfDash(prices.details)}</dd>
                     </div>
                     {plan === "details-expert" && (
                       <div className="flex justify-between gap-4 border-b border-line px-4 py-3.5">
                         <dt>Bestätigung durch Fachperson</dt>
-                        <dd className="t-number-mono">{formatChfDash(prices.expertAddon)}</dd>
+                        <dd className="t-num-m">{formatChfDash(prices.expertAddon)}</dd>
                       </div>
                     )}
                     <div className="flex justify-between gap-4 border-b border-line px-4 py-3.5">
                       <dt>Gratis-Vorabcheck</dt>
-                      <dd className="t-number-mono">{formatChfDash(prices.vorabcheck)}</dd>
+                      <dd className="t-num-m">{formatChfDash(prices.vorabcheck)}</dd>
                     </div>
                     <div className="flex justify-between gap-4 px-4 py-4 text-base/6 font-semibold text-ink">
                       <dt>Total inkl. MWST</dt>

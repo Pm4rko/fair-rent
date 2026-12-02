@@ -4,7 +4,7 @@ export function Stepper({ step, total, label }: Props) {
   return (
     <div className="flex flex-col gap-3">
       {/* visible text repeats what the progressbar announces, so it is hidden from screen readers */}
-      <p className="t-label-mono text-ink-2" aria-hidden>
+      <p className="t-meta" aria-hidden>
         Schritt {step} von {total} · {label}
       </p>
       <div

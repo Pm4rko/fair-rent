@@ -1,6 +1,6 @@
 import type { LucideIcon } from "lucide-react";
 
-const tones = { surface: "bg-surface text-ink", mark: "bg-mark text-ink", warn: "bg-warn-soft text-warn" };
+const tones = { surface: "bg-surface text-ink", amber: "bg-amber text-forest", warn: "bg-warn-soft text-warn" };
 
 type Props = { icon: LucideIcon; tone?: keyof typeof tones; size?: 44 | 48 };
 

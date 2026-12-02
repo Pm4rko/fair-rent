@@ -120,10 +120,10 @@ function Svg({ c, rent, w, own }: { c: Comparison; rent: number; w: number; own:
       })}
       <line x1={0} x2={w} y1={base + 0.5} y2={base + 0.5} className="stroke-line" />
 
-      <line x1={mx} x2={mx} y1={titleY - 12} y2={base} className="stroke-petrol" strokeWidth={2} />
+      <line x1={mx} x2={mx} y1={titleY - 12} y2={base} className="stroke-green" strokeWidth={2} />
       <line x1={rx} x2={rx} y1={pillY + pillH} y2={base} className="stroke-ink" strokeWidth={2} />
 
-      <g className={`fill-petrol ${halo}`} textAnchor={labelLeft ? "end" : "start"}>
+      <g className={`fill-green ${halo}`} textAnchor={labelLeft ? "end" : "start"}>
         <text x={labelLeft ? lx + labelW : lx} y={titleY} className="text-[13px] font-semibold">
           {mitte}
         </text>
@@ -139,7 +139,7 @@ function Svg({ c, rent, w, own }: { c: Comparison; rent: number; w: number; own:
 
       {bins.map((b, i) =>
         i % step === 0 ? (
-          <text key={b.from} x={clamp(x(b.from), 0, w - tickW)} y={base + 20} className="fill-muted font-mono text-[12px]">
+          <text key={b.from} x={clamp(x(b.from), 0, w - tickW)} y={base + 20} className="fill-muted t-num text-[12px]">
             {tick(b.from)}
           </text>
         ) : null,

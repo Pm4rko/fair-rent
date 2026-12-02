@@ -35,15 +35,15 @@ export default function VergleichPage() {
               Auf der ersten Seite deines Mietvertrags. Die Nettomiete ist die Miete ohne Nebenkosten.
             </p>
             <figure className="mt-4 rounded-[16px] border border-line bg-paper p-3.5">
-              <figcaption className="t-label-mono px-0.5 text-muted">Mietvertrag · Seite 1</figcaption>
+              <figcaption className="t-meta px-0.5">Mietvertrag · Seite 1</figcaption>
               <dl className="mt-2 flex flex-col">
                 {contract.map((r) => (
                   <div
                     key={r.label}
-                    className={`flex items-center justify-between rounded-[8px] px-2.5 py-2.5 ${r.mark ? "bg-mark font-semibold" : ""}`}
+                    className={`flex items-center justify-between rounded-[8px] px-2.5 py-2.5 ${r.mark ? "bg-amber-soft font-semibold" : ""}`}
                   >
                     <dt className="text-sm/5 text-ink">{r.label}</dt>
-                    <dd className="font-mono text-[15px]/5 text-ink">{r.value}</dd>
+                    <dd className="t-num text-[15px]/5 text-ink">{r.value}</dd>
                   </div>
                 ))}
               </dl>

@@ -17,7 +17,7 @@ export function PetitionPreview({ rent, previousRent, hardship, today, className
           [Deine Adresse], {rent.plz} {rent.place}
         </p>
         <p className="sm:max-w-[240px]">
-          <span className="t-label-mono block text-ink-2">Einschreiben</span>
+          <span className="t-meta block">Einschreiben</span>
           {p.authority}
         </p>
       </div>

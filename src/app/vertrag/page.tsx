@@ -57,7 +57,7 @@ export default function VertragPage() {
         <div className="flex flex-col gap-6">
           <UploadZone onFile={({ name, size }) => start({ kind: "file", name, size })} />
 
-          <div className="flex flex-col gap-4 rounded-card bg-mark-soft p-5 lg:flex-row lg:items-center lg:gap-6 lg:py-4 lg:pr-5">
+          <div className="flex flex-col gap-4 rounded-card bg-green-soft p-5 lg:flex-row lg:items-center lg:gap-6 lg:py-4 lg:pr-5">
             <p className="t-body flex-1 text-ink">
               Kein Vertrag zur Hand? Teste<span className="max-lg:hidden"> FairRent</span> mit einem erfundenen Beispielvertrag.
             </p>

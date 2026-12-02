@@ -24,7 +24,7 @@ import { prices, type Analysis } from "@/services/types";
 import { contractInput, setContractFile } from "@/state/contract-file";
 import { useFlow } from "@/state/FlowProvider";
 
-const link = "inline-flex min-h-11 items-center gap-2 font-semibold text-petrol underline underline-offset-2 hover:text-ink";
+const link = "inline-flex min-h-11 items-center gap-2 font-semibold text-green-ink underline underline-offset-2 hover:text-ink";
 
 export default function ErgebnisPage() {
   const { state, dispatch, ready } = useFlow();
@@ -132,7 +132,7 @@ export default function ErgebnisPage() {
             <h2 id="clauses-title" className="t-h2 lg:hidden">
               Weitere Klauseln
             </h2>
-            <p className="t-label-mono text-ink-2 max-lg:hidden">{a.fileName}</p>
+            <p className="t-meta max-lg:hidden">{a.fileName}</p>
             <ClauseList clauses={a.clauses} selectedId={selected?.id ?? null} onSelect={select} />
           </section>
 

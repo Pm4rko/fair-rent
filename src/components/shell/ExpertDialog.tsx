@@ -79,7 +79,7 @@ function ExpertForm({ topic, onCancel }: { topic: Topic; onCancel: () => void })
           <ul className="flex flex-col gap-3">
             {facts.map((f) => (
               <li key={f} className="flex gap-3">
-                <CircleCheck size={20} className="mt-0.5 shrink-0 text-petrol" aria-hidden />
+                <CircleCheck size={20} className="mt-0.5 shrink-0 text-green-ink" aria-hidden />
                 {f}
               </li>
             ))}

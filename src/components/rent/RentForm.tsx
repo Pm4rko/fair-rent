@@ -118,7 +118,7 @@ function FullForm({ initial, initialErrors }: { initial: RentFormValues; initial
           <button
             type="button"
             onClick={() => setHelpOpen(true)}
-            className="inline-flex h-11 items-center gap-2 self-start text-[15px]/5 font-medium text-petrol underline underline-offset-4 hover:decoration-2"
+            className="inline-flex h-11 items-center gap-2 self-start text-[15px]/5 font-medium text-green-ink underline underline-offset-4 hover:decoration-2"
           >
             <CircleHelp size={18} strokeWidth={2} aria-hidden />
             Wo finde ich die Nettomiete?

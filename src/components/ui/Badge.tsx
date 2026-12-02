@@ -5,7 +5,7 @@ const tones = {
   ok: { cls: "bg-ok-soft text-ok", Icon: CheckCircle2 },
   warn: { cls: "bg-warn-soft text-warn", Icon: AlertTriangle },
   bad: { cls: "bg-bad-soft text-bad", Icon: XCircle },
-  info: { cls: "bg-petrol-soft text-petrol", Icon: Info },
+  info: { cls: "bg-green-soft text-green-ink", Icon: Info },
   frist: { cls: "bg-warn-soft text-warn", Icon: Clock },
 };
 

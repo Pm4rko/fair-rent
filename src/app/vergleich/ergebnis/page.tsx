@@ -99,7 +99,7 @@ function Result({ rent }: { rent: RentInput }) {
         <h1 className="t-h1">{title}</h1>
         {badge}
       </div>
-      <p className="t-number-mono mt-2 text-ink-2 lg:mt-3">
+      <p className="t-num-m mt-2 text-ink-2 lg:mt-3">
         <span className="lg:hidden">
           {rooms} Zi. · {where} · {formatChf(rent.netRent)} netto
         </span>
@@ -194,7 +194,7 @@ function Result({ rent }: { rent: RentInput }) {
           <button
             type="button"
             onClick={() => setMitteOpen(true)}
-            className="mt-4 inline-flex h-11 items-center gap-2 text-[15px]/5 font-medium text-petrol underline underline-offset-4 hover:decoration-2"
+            className="mt-4 inline-flex h-11 items-center gap-2 text-[15px]/5 font-medium text-green-ink underline underline-offset-4 hover:decoration-2"
           >
             <Info size={18} strokeWidth={2} aria-hidden />
             So berechnen wir das
@@ -218,7 +218,7 @@ function Row({ label, value, strong }: { label: string; value: string; strong?: 
   return (
     <div className="flex items-center justify-between gap-4 border-b border-line px-4 py-3.5 last:border-b-0">
       <dt className={strong ? "text-base/6 font-semibold text-ink" : "text-sm/5 text-ink-2"}>{label}</dt>
-      <dd className={strong ? "text-base/6 font-semibold whitespace-nowrap text-ink" : "font-mono text-[15px]/5 whitespace-nowrap text-ink"}>{value}</dd>
+      <dd className={strong ? "text-base/6 font-semibold whitespace-nowrap text-ink" : "t-num-m whitespace-nowrap text-ink"}>{value}</dd>
     </div>
   );
 }

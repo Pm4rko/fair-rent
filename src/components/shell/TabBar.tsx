@@ -26,7 +26,7 @@ export function TabBar() {
                 )}
               >
                 <span
-                  className={cn("grid h-8 w-14 place-items-center rounded-full", active && "bg-mark")}
+                  className={cn("grid h-8 w-14 place-items-center rounded-full", active && "bg-green-soft text-forest")}
                   aria-hidden
                 >
                   <Icon size={22} strokeWidth={active ? 2.25 : 1.75} />

@@ -52,8 +52,8 @@ export default async function ArtikelPage({ params }: Props) {
           <aside className="flex flex-col gap-5">
             <h2 className="sr-only">Gesetz</h2>
             {a.law.map((l) => (
-              <div key={l.article} className="rounded-[12px] bg-petrol-soft p-4">
-                <p className="flex items-center gap-2 font-mono text-[15px]/5 font-medium text-petrol">
+              <div key={l.article} className="rounded-[12px] bg-green-soft p-4">
+                <p className="flex items-center gap-2 text-[15px]/5 font-semibold text-forest">
                   <Scale size={18} aria-hidden />
                   {l.article}
                 </p>

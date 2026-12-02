@@ -3,7 +3,7 @@ import { ArrowRight } from "lucide-react";
 import type { ComponentProps } from "react";
 import { cn, press } from "./cn";
 
-type Common = { variant: "primary" | "secondary" | "ghost" | "lime"; size?: "l" | "m"; arrow?: boolean };
+type Common = { variant: "primary" | "secondary" | "ghost"; size?: "l" | "m"; arrow?: boolean };
 // With `href` it renders a Link and takes link props (aria-*, data-*, onClick …); button-only props like `disabled` are a type error.
 type Props =
   | (Common & Omit<ComponentProps<typeof Link>, "href"> & { href: string })
@@ -13,7 +13,6 @@ const variants = {
   primary: "bg-ink text-paper hover:bg-ink-2",
   secondary: "bg-paper text-ink border border-line-strong hover:border-ink",
   ghost: "text-ink hover:bg-surface",
-  lime: "bg-mark text-ink hover:brightness-95",
 };
 
 export function Button({ variant, size = "l", arrow, className, children, ...rest }: Props) {

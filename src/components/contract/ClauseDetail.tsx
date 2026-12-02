@@ -13,7 +13,7 @@ export function ClauseDetail({ clause, source, onLetter }: Props) {
   return (
     <article aria-labelledby={`clause-${clause.id}`} className="flex flex-col">
       <div className="flex items-center justify-between gap-3">
-        <p className="t-label-mono text-ink-2">
+        <p className="t-meta">
           {clause.paragraph}&nbsp;&nbsp;{clause.title}
         </p>
         <Badge tone={badge.tone}>{badge.label}</Badge>
@@ -30,8 +30,8 @@ export function ClauseDetail({ clause, source, onLetter }: Props) {
       )}
 
       {clause.law && (
-        <div className="mt-4 rounded-[14px] bg-petrol-soft px-4 py-3.5">
-          <p className="flex items-center gap-2 font-mono text-[15px]/5 font-medium text-petrol">
+        <div className="mt-4 rounded-[14px] bg-green-soft px-4 py-3.5">
+          <p className="flex items-center gap-2 text-[15px]/5 font-semibold text-forest">
             <Scale size={18} aria-hidden />
             {clause.law.article}
           </p>

@@ -30,7 +30,7 @@ export default function StartPage() {
         <div>
           <h1 id="hero" className="t-display">
             Ist deine Miete{" "}
-            <span className="inline-block rounded-[12px] bg-mark px-2.5 lg:rounded-[14px] lg:px-3.5">fair?</span>
+            <span className="inline-block rounded-[12px] bg-amber px-2.5 lg:rounded-[14px] lg:px-3.5">fair?</span>
           </h1>
           <p className="mt-4 text-base/6 text-ink-2 lg:mt-8 lg:max-w-[600px] lg:text-lg/7">
             <span className="lg:hidden">
@@ -183,7 +183,7 @@ function TaskCard({ href, icon, title, short, text, meta, highlight, className }
         className,
       )}
     >
-      <IconTile icon={icon} size={48} tone={highlight ? "mark" : "surface"} />
+      <IconTile icon={icon} size={48} tone={highlight ? "amber" : "surface"} />
       <span className="flex min-w-0 flex-1 flex-col gap-1 lg:mt-5 lg:flex-none lg:gap-2">
         <span className="t-h3">{title}</span>
         <span className="t-body-s text-ink-2 lg:hidden">{short ?? text}</span>

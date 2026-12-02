@@ -114,12 +114,12 @@ export default function GesuchPage() {
             <dl className="divide-y divide-line rounded-[16px] border border-line">
               <div className="flex justify-between gap-4 px-4 py-3.5">
                 <dt className="t-body-s text-ink-2">Schlichtungsverfahren</dt>
-                <dd className="t-number-mono">{formatChfDash(0)}</dd>
+                <dd className="t-num-m">{formatChfDash(0)}</dd>
               </div>
               {begleitung && (
                 <div className="flex justify-between gap-4 px-4 py-3.5">
                   <dt className="t-body-s text-ink-2">Begleitung FairRent</dt>
-                  <dd className="t-number-mono">{formatChfDash(prices.begleitung)}</dd>
+                  <dd className="t-num-m">{formatChfDash(prices.begleitung)}</dd>
                 </div>
               )}
               <div className="flex justify-between gap-4 px-4 py-3.5 text-base/6 font-semibold">

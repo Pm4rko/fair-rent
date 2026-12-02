@@ -136,7 +136,7 @@ export function ChallengeFacts() {
               ref={editRef}
               type="button"
               onClick={() => setEditing(true)}
-              className="-my-3 min-h-11 px-1 text-sm/5 font-semibold text-petrol underline underline-offset-4"
+              className="-my-3 min-h-11 px-1 text-sm/5 font-semibold text-green-ink underline underline-offset-4"
             >
               Ändern
             </button>
@@ -157,11 +157,11 @@ export function ChallengeFacts() {
             <dl className="divide-y divide-line rounded-[16px] border border-line">
               <div className={rowCls}>
                 <dt className="t-body-s text-ink-2">Mietbeginn (Einzug)</dt>
-                <dd className="t-number-mono">{formatDateCh(rent.handover)}</dd>
+                <dd className="t-num-m">{formatDateCh(rent.handover)}</dd>
               </div>
               <div className={rowCls}>
                 <dt className="t-body-s text-ink-2">Nettomiete heute</dt>
-                <dd className="t-number-mono">{formatChfDash(rent.netRent)}</dd>
+                <dd className="t-num-m">{formatChfDash(rent.netRent)}</dd>
               </div>
             </dl>
   

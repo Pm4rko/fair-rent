@@ -130,7 +130,7 @@ export default function NaechsteSchrittePage() {
                   <span
                     className={cn(
                       "grid size-9 shrink-0 place-items-center rounded-full text-[15px]/5 font-semibold",
-                      s.highlight ? "bg-mark" : "bg-surface",
+                      s.highlight ? "bg-amber" : "bg-surface",
                     )}
                     aria-hidden
                   >
@@ -140,7 +140,7 @@ export default function NaechsteSchrittePage() {
                     <h2 className="t-h3">{s.title}</h2>
                     {s.extra}
                     <p className="t-body-s mt-1.5 text-ink-2">{s.text}</p>
-                    <p className="mt-2 font-mono text-xs/4 text-muted">{s.meta}</p>
+                    <p className="mt-2 t-num text-xs/4 text-muted">{s.meta}</p>
                   </div>
                 </div>
                 <Button
@@ -163,7 +163,7 @@ export default function NaechsteSchrittePage() {
             <h2 id="beratung-title" className="t-h3">
               Beratung in deiner Nähe
             </h2>
-            <p className="t-label-mono mt-2 text-ink-2">
+            <p className="t-meta mt-2">
               {rent ? `Region ${rent.plz} ${rent.place} · ` : ""}Beispiele
             </p>
             <ul className="mt-5 flex flex-col gap-3">

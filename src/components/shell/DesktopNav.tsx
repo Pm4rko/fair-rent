@@ -35,7 +35,7 @@ export function DesktopNav() {
                       )}
                     >
                       {key === "anfechten" && (
-                        <span className="size-2 rounded-full bg-mark ring-[1.5px] ring-ink/70" aria-hidden />
+                        <span className="size-2 rounded-full bg-amber ring-[1.5px] ring-forest/40" aria-hidden />
                       )}
                       {label}
                     </Link>
