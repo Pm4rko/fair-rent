@@ -142,7 +142,7 @@ describe("IconTile", () => {
         <IconTile icon={Clock} tone="green" />
       </>,
     );
-    expect(container.children[0]).toHaveClass("bg-yellow-deep");
+    expect(container.children[0]).toHaveClass("bg-yellow");
     expect(container.children[1]).toHaveClass("bg-green-soft");
   });
 });

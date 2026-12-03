@@ -12,7 +12,7 @@ export function AccountButton({ compact = false }: { compact?: boolean }) {
   const label = signedIn ? "Mein FairRent" : "Anmelden";
   if (compact)
     return (
-      <Link href={href} aria-label={label} className="tap grid size-11 place-items-center rounded-full bg-surface text-forest hover:bg-line">
+      <Link href={href} aria-label={label} className="tap grid size-11 place-items-center rounded-full bg-surface text-ink hover:bg-line">
         <UserRound size={20} strokeWidth={2} aria-hidden />
       </Link>
     );

@@ -86,9 +86,9 @@ export function CantonMap({ comparisons, selected, onSelect, community }: Props)
               />
             );
           })}
-          {/* Outlines on top: the selected canton in forest, the keyboard-focused one in green. */}
+          {/* Outlines on top: the selected canton in ink, the keyboard-focused one in green. */}
           {selected && (
-            <path d={shape(selected).d} fill="none" stroke="var(--forest)" strokeWidth={3} vectorEffect="non-scaling-stroke" pointerEvents="none" />
+            <path d={shape(selected).d} fill="none" stroke="var(--ink)" strokeWidth={3} vectorEffect="non-scaling-stroke" pointerEvents="none" />
           )}
           {focused && focused !== selected && (
             <path d={shape(focused).d} fill="none" stroke="var(--green-ink)" strokeWidth={3} strokeDasharray="6 4" vectorEffect="non-scaling-stroke" pointerEvents="none" />

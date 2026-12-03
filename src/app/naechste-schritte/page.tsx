@@ -60,7 +60,7 @@ function NaechsteSchrittePage() {
         <span className="lg:hidden">
           <Badge tone="frist">{daysLeftText(deadline.daysLeft)}</Badge>
         </span>
-        {deadline.endsOnWeekend && <p className="text-sm/5 font-semibold text-warn">{WEEKEND_HINT}</p>}
+        {deadline.endsOnWeekend && <p className="text-sm/5 font-semibold text-ink">{WEEKEND_HINT}</p>}
         <DemoDateHint />
       </div>
     ) : expired ? (
@@ -133,7 +133,7 @@ function NaechsteSchrittePage() {
                   <span
                     className={cn(
                       "grid size-9 shrink-0 place-items-center rounded-full text-[15px]/5 font-semibold",
-                      s.highlight ? "bg-yellow-deep" : "bg-surface",
+                      s.highlight ? "bg-yellow" : "bg-surface",
                     )}
                     aria-hidden
                   >

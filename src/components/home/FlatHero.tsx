@@ -41,7 +41,7 @@ export function FlatHero({ children }: { children: ReactNode }) {
   }, []);
 
   return (
-    <section aria-labelledby="hero" className="relative bg-forest text-bg">
+    <section aria-labelledby="hero" className="relative bg-green text-ink">
       <div ref={track} className="relative lg:h-[300vh] motion-reduce:lg:h-auto">
         <div ref={stage} aria-hidden className="relative aspect-[4/3] overflow-hidden sm:aspect-[16/10] lg:sticky lg:top-[72px] lg:aspect-auto lg:h-[calc(100svh-72px)]">
           <div ref={shift} className="group absolute inset-0 lg:translate-x-[20%]">
@@ -58,9 +58,9 @@ export function FlatHero({ children }: { children: ReactNode }) {
         {CAPTIONS.map((c) => (
           <div key={c.title} className={`absolute inset-x-0 hidden lg:block motion-reduce:lg:hidden ${c.at}`}>
             <div className="mx-auto max-w-[1344px] px-8">
-              <p className="max-w-[380px] rounded-card bg-forest p-7 shadow-float">
-                <span className="t-h3 block text-yellow">{c.title}</span>
-                <span className="mt-2 block text-lg/7 text-bg/85">{c.text}</span>
+              <p className="max-w-[380px] rounded-card bg-yellow p-7 shadow-float">
+                <span className="t-h3 block">{c.title}</span>
+                <span className="mt-2 block text-lg/7">{c.text}</span>
               </p>
             </div>
           </div>

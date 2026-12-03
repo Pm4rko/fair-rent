@@ -51,7 +51,7 @@ export function ClauseList({ clauses, selectedId, onSelect }: Props) {
           );
           const cls = cn(
             "flex w-full gap-4 rounded-[16px] border px-4 py-4 text-left lg:px-5",
-            selected ? "border-forest bg-green-soft ring-1 ring-forest" : "border-line bg-paper",
+            selected ? "border-ink bg-green-soft ring-1 ring-ink" : "border-line bg-paper",
           );
           return (
             <li key={c.id}>

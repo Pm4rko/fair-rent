@@ -2,10 +2,10 @@ import { AlertTriangle, CheckCircle2, Info, ShieldCheck } from "lucide-react";
 import type { ReactNode } from "react";
 
 const tones = {
-  info: { box: "bg-surface", accent: "text-forest", Icon: Info },
+  info: { box: "bg-surface", accent: "text-ink", Icon: Info },
   vertrauen: { box: "bg-surface", accent: "text-ink", Icon: ShieldCheck },
-  demo: { box: "bg-warn-soft", accent: "text-warn", Icon: AlertTriangle },
-  erfolg: { box: "bg-green-soft", accent: "text-forest", Icon: CheckCircle2 },
+  demo: { box: "bg-yellow", accent: "text-ink", Icon: AlertTriangle },
+  erfolg: { box: "bg-green-soft", accent: "text-ink", Icon: CheckCircle2 },
   // neutral advice (e.g. «Eher kein Grund»): not a warning and not a test-mode notice
   hinweis: { box: "bg-surface", accent: "text-ink", Icon: Info },
 };

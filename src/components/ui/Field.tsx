@@ -24,7 +24,7 @@ export function Field({ label, hint, error, ok, id, className, ...rest }: Props)
           aria-describedby={describedBy}
           className={cn(
             "t-body h-[52px] w-full rounded-input border bg-paper px-4 text-ink placeholder:text-muted",
-            "transition-[border-color,box-shadow] duration-150 hover:border-forest focus:border-green-ink",
+            "transition-[border-color,box-shadow] duration-150 hover:border-ink focus:border-green-ink",
             error ? "border-bad" : "border-edge",
             showOk && "pr-12",
           )}
@@ -72,7 +72,7 @@ export function SelectField({ label, error, id, className, children, ...rest }: 
         className={cn(
           "t-body h-[52px] w-full appearance-none rounded-input border bg-paper bg-no-repeat px-4 pr-10 text-ink",
           "bg-[length:16px] bg-[position:right_14px_center] bg-[url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230c2e28' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E\")]",
-          "transition-[border-color,box-shadow] duration-150 hover:border-forest focus:border-green-ink",
+          "transition-[border-color,box-shadow] duration-150 hover:border-ink focus:border-green-ink",
           error ? "border-bad" : "border-edge",
         )}
         {...rest}

@@ -4,98 +4,135 @@ import type { ReactNode } from "react";
 import { FlatHero } from "@/components/home/FlatHero";
 import { RentExplorer } from "@/components/home/RentExplorer";
 import { QuickRentForm } from "@/components/rent/RentForm";
+import { TrafficScale } from "@/components/rent/TrafficScale";
 import { PageTransition } from "@/components/motion/PageTransition";
-import { Badge } from "@/components/ui/Badge";
 import { cn } from "@/components/ui/cn";
 import { articles } from "@/content/articles";
 
 const wrap = "mx-auto w-full max-w-[1344px] px-4 lg:px-8";
-const tile = "rounded-card border border-line bg-paper";
 
 export default function StartPage() {
   return (
     <PageTransition>
       <FlatHero>
-        <h1 id="hero" className="text-[44px]/[44px] font-bold tracking-[-0.035em] lg:text-[80px]/[76px]">
-          Ist deine Miete <span className="text-yellow">fair?</span>
+        <h1 id="hero" className="text-[44px]/[48px] font-bold tracking-[-0.035em] lg:text-[80px]/[80px]">
+          Ist deine Miete{" "}
+          {/* a highlighter stroke over the lower part of the word only, so it never covers the line above */}
+          <mark className="bg-[linear-gradient(transparent_22%,var(--yellow)_22%,var(--yellow)_92%,transparent_92%)] px-[0.06em] text-ink">fair?</mark>
         </h1>
-        <p className="mt-5 max-w-[440px] text-lg/7 text-bg/80">
-          Vergleiche deine Nettomiete mit dem Durchschnitt in deinem Kanton. Gratis und ohne Anmeldung.
-        </p>
-        <div className="mt-8 rounded-card bg-paper p-5 text-ink shadow-float lg:p-6">
+        <p className="mt-5 max-w-[440px] text-lg/7">Vergleiche deine Nettomiete mit dem Durchschnitt in deinem Kanton. Gratis und ohne Anmeldung.</p>
+        <div className="mt-8 rounded-card bg-paper p-5 shadow-float lg:p-6">
           <QuickRentForm />
         </div>
       </FlatHero>
 
-      <div className={cn(wrap, "py-12 lg:py-20")}>
-        <section aria-labelledby="mieten" className={cn(tile, "p-5 lg:p-10")}>
-          <h2 id="mieten" className="t-h2">
+      {/* The story: three places where tenants lose money, each with the fix right next to it. */}
+      <section aria-labelledby="story" className={cn(wrap, "py-16 lg:py-28")}>
+        <h2 id="story" className="max-w-[16ch] text-[34px]/[38px] font-bold tracking-[-0.03em] lg:text-[56px]/[58px]">
+          Wo es oft hakt – und wie du es löst.
+        </h2>
+        <div className="mt-12 flex flex-col gap-16 lg:mt-20 lg:gap-28">
+          <Story
+            eyebrow="Die Miete"
+            title="Zu hoch? Das sieht man ihr nicht an."
+            problem="Mieten unterscheiden sich stark von Kanton zu Kanton. Ohne Vergleich weisst du nicht, ob deine üblich ist."
+            fix="Wir legen deine Nettomiete neben den Durchschnitt deines Kantons und zeigen dir auf einer Ampel, wo du stehst."
+            href="#mieten"
+            cta="Was Wohnungen kosten"
+            tint="bg-green-soft"
+            visual={
+              <div className="w-full rounded-card bg-paper p-5 shadow-hover lg:p-7" aria-hidden>
+                <p className="t-meta">Beispiel · 3 Zimmer, Kanton Zürich</p>
+                <TrafficScale rent={2150} avg={1732} className="mt-4" />
+              </div>
+            }
+          />
+          <Story
+            eyebrow="Der Vertrag"
+            title="Manche Klauseln gelten nicht, auch wenn du unterschrieben hast."
+            problem="Ein Mietvertrag kann Bestimmungen enthalten, die vor dem Mietrecht nicht standhalten. Wer sie nicht kennt, hält sich trotzdem daran."
+            fix="Lade deinen Vertrag hoch: Wir markieren auffällige Klauseln und erklären sie in einfacher Sprache. Der Vorabcheck ist gratis."
+            href="/vertrag"
+            cta="Vertrag prüfen"
+            tint="bg-yellow-soft"
+            visual={<ContractGraphic />}
+            flip
+          />
+          <Story
+            eyebrow="Die Frist"
+            title="Nach dem Einzug bleiben dir 30 Tage."
+            problem="Eine missbräuchliche Anfangsmiete kannst du innert 30 Tagen nach Übernahme der Wohnung anfechten (Art. 270 OR). Danach ist es zu spät."
+            fix="Wir prüfen mit dir, ob sich eine Anfechtung lohnt, und bereiten das Gesuch an die Schlichtungsbehörde vor. Das Verfahren dort ist kostenlos."
+            href="/anfechtung"
+            cta="Anfangsmiete anfechten"
+            tint="bg-green-soft"
+            visual={<DeadlineGraphic />}
+          />
+        </div>
+      </section>
+
+      <section aria-labelledby="mieten-titel" id="mieten" className="scroll-mt-24 bg-surface py-16 lg:py-24">
+        <div className={wrap}>
+          <h2 id="mieten-titel" className="text-[34px]/[38px] font-bold tracking-[-0.03em] lg:text-[56px]/[58px]">
             Was Wohnungen kosten
           </h2>
-          <div className="mt-6 lg:mt-8">
+          <p className="mt-3 max-w-[56ch] text-lg/7 text-ink-2">Durchschnittliche Nettomiete nach Kanton. Wähle die Zimmerzahl und öffne einen Kanton für alle Zahlen.</p>
+          <div className="mt-8 rounded-card bg-paper p-5 lg:mt-12 lg:p-10">
             <RentExplorer />
           </div>
-        </section>
+        </div>
+      </section>
 
-        <section aria-labelledby="aufgaben" className="mt-12 lg:mt-20">
-          <h2 id="aufgaben" className="t-h2">
-            Was möchtest du tun?
-          </h2>
-          <ul className="mt-6 grid gap-4 md:grid-cols-2 lg:mt-8 lg:grid-cols-3 lg:gap-5">
-            <Tile href="/vertrag" title="Vertrag prüfen" text="Wir markieren auffällige Klauseln und erklären sie in einfacher Sprache." graphic={<ContractGraphic />}>
-              <span className="t-body-s text-muted">Vorabcheck gratis</span>
-            </Tile>
-            <Tile href="/anfechtung" title="Anfangsmiete anfechten" text="Neu eingezogen und die Miete ist zu hoch? Prüfe, ob sich eine Anfechtung lohnt." graphic={<DeadlineGraphic />}>
-              <Badge tone="frist">Frist: 30 Tage nach Einzug</Badge>
-            </Tile>
-            <li className={cn(tile, "flex flex-col p-6 md:col-span-2 lg:col-span-1 lg:p-7")}>
-              <h3 className="t-h3">Mietrecht einfach erklärt</h3>
-              <ul className="mt-4 flex flex-col divide-y divide-line border-t border-line">
-                {articles.map((a) =>
-                  a.status === "live" ? (
-                    <li key={a.slug}>
-                      <Link href={`/hilfe/${a.slug}`} className="group flex min-h-14 items-center justify-between gap-3 py-3 hover:text-forest">
-                        <span>
-                          <span className="block font-semibold">{a.title}</span>
-                          <span className="t-body-s text-ink-2">{a.teaser}</span>
-                        </span>
-                        <ArrowRight size={18} className="nudge shrink-0 text-forest" aria-hidden />
-                      </Link>
-                    </li>
-                  ) : (
-                    <li key={a.slug} className="flex min-h-11 items-center justify-between py-2 text-muted">
-                      {a.title}
-                      <span className="t-caption">folgt</span>
-                    </li>
-                  ),
-                )}
-              </ul>
-            </li>
-          </ul>
-        </section>
-      </div>
+      <section aria-labelledby="wissen" className={cn(wrap, "py-16 lg:py-24")}>
+        <h2 id="wissen" className="t-h2">
+          Mietrecht einfach erklärt
+        </h2>
+        <ul className="mt-6 grid gap-x-10 border-t border-line md:grid-cols-2 lg:mt-8">
+          {articles.map((a) =>
+            a.status === "live" ? (
+              <li key={a.slug} className="border-b border-line">
+                <Link href={`/hilfe/${a.slug}`} className="group flex min-h-16 items-center justify-between gap-3 py-4">
+                  <span>
+                    <span className="block font-semibold">{a.title}</span>
+                    <span className="t-body-s text-ink-2">{a.teaser}</span>
+                  </span>
+                  <ArrowRight size={18} className="nudge shrink-0" aria-hidden />
+                </Link>
+              </li>
+            ) : (
+              <li key={a.slug} className="flex min-h-16 items-center justify-between border-b border-line py-4 text-muted">
+                {a.title}
+                <span className="t-caption">folgt</span>
+              </li>
+            ),
+          )}
+        </ul>
+      </section>
     </PageTransition>
   );
 }
 
-type TileProps = { href: string; title: string; text: string; graphic: ReactNode; children: ReactNode };
+type StoryProps = { eyebrow: string; title: string; problem: string; fix: string; href: string; cta: string; tint: string; visual: ReactNode; flip?: boolean };
 
-/** A large linked tile: illustration on top, title and one sentence below; the whole tile is the link. */
-function Tile({ href, title, text, graphic, children }: TileProps) {
+/** One problem and its fix: words on one side, a large picture on the other; every second row is mirrored on desktop. */
+function Story({ eyebrow, title, problem, fix, href, cta, tint, visual, flip }: StoryProps) {
   return (
-    <li>
-      <Link href={href} className={cn(tile, "lift group flex h-full flex-col overflow-hidden")}>
-        <div className="grid h-52 place-items-center bg-surface lg:h-60">{graphic}</div>
-        <div className="flex flex-1 flex-col gap-2 p-6 lg:p-7">
-          <span className="flex items-center justify-between gap-3">
-            <h3 className="t-h3">{title}</h3>
-            <ArrowRight size={20} className="nudge shrink-0 text-forest" aria-hidden />
-          </span>
-          <p className="t-body-s text-ink-2">{text}</p>
-          <span className="mt-auto pt-3">{children}</span>
+    <article className="grid items-center gap-8 lg:grid-cols-2 lg:gap-20">
+      <div className={cn("flex min-h-[300px] items-center justify-center rounded-[28px] p-6 lg:min-h-[440px] lg:p-12", tint, flip && "lg:order-2")}>{visual}</div>
+      <div>
+        <p className="t-meta">{eyebrow}</p>
+        <h3 className="mt-2 text-[28px]/[32px] font-bold tracking-[-0.025em] lg:text-[40px]/[44px]">{title}</h3>
+        <p className="mt-4 text-lg/7 text-ink-2">{problem}</p>
+        <div className="mt-6 border-l-4 border-green pl-5">
+          <p className="font-bold">So löst du es</p>
+          <p className="mt-1 text-lg/7">{fix}</p>
         </div>
-      </Link>
-    </li>
+        <Link href={href} className="group mt-6 inline-flex min-h-11 items-center gap-2 text-lg/7 font-bold text-green-ink">
+          <span className="word-draw">{cta}</span>
+          <ArrowRight size={20} className="nudge" aria-hidden />
+        </Link>
+      </div>
+    </article>
   );
 }
 
@@ -103,16 +140,16 @@ function Tile({ href, title, text, graphic, children }: TileProps) {
 function ContractGraphic() {
   const lines = [70, 92, 84, 0, 64, 90, 78, 0, 88, 58];
   return (
-    <svg viewBox="0 0 200 160" className="h-[85%] w-auto" aria-hidden>
+    <svg viewBox="0 0 200 170" className="h-auto w-full max-w-[360px]" aria-hidden>
       <rect x="44" y="14" width="112" height="146" rx="6" fill="var(--paper)" stroke="var(--line-strong)" />
-      <rect x="58" y="28" width="44" height="7" rx="2" fill="var(--forest)" />
-      <rect x="54" y="78" width="92" height="22" rx="4" fill="var(--yellow-soft)" />
-      <rect x="54" y="118" width="92" height="12" rx="4" fill="var(--yellow-soft)" />
+      <rect x="58" y="28" width="44" height="7" rx="2" fill="var(--ink)" />
+      <rect x="54" y="78" width="92" height="22" rx="4" fill="var(--yellow)" />
+      <rect x="54" y="118" width="92" height="12" rx="4" fill="var(--yellow)" />
       {lines.map((w, i) => (w ? <rect key={i} x="58" y={46 + i * 10} width={w * 0.9} height="4" rx="2" fill="var(--line-strong)" /> : null))}
-      <circle cx="160" cy="89" r="11" fill="var(--yellow-deep)" />
-      <path d="M160 83v7m0 4v.5" stroke="var(--forest)" strokeWidth="2.5" strokeLinecap="round" />
-      <circle cx="160" cy="124" r="9" fill="var(--green)" />
-      <path d="m156 124 3 3 5-6" fill="none" stroke="var(--paper)" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+      <circle cx="162" cy="89" r="11" fill="var(--yellow)" stroke="var(--ink)" strokeWidth="2" />
+      <path d="M162 83v7m0 4v.5" stroke="var(--ink)" strokeWidth="2.5" strokeLinecap="round" />
+      <circle cx="162" cy="124" r="10" fill="var(--green)" />
+      <path d="m157.5 124 3 3 5.5-6" fill="none" stroke="var(--ink)" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
 }
@@ -120,20 +157,18 @@ function ContractGraphic() {
 /** A month from move-in day: the 30 days you have to challenge the initial rent, the last one marked. */
 function DeadlineGraphic() {
   return (
-    <svg viewBox="0 0 220 160" className="h-[85%] w-auto" aria-hidden>
+    <svg viewBox="0 0 220 160" className="h-auto w-full max-w-[400px]" aria-hidden>
       <rect x="10" y="8" width="200" height="148" rx="10" fill="var(--paper)" stroke="var(--line-strong)" />
-      <rect x="10" y="8" width="200" height="26" rx="10" fill="var(--forest)" />
-      <rect x="10" y="24" width="200" height="10" fill="var(--forest)" />
+      <path d="M10 18a10 10 0 0 1 10-10h180a10 10 0 0 1 10 10v16H10z" fill="var(--ink)" />
       {Array.from({ length: 35 }, (_, i) => {
         const day = i - 1; // the month starts on a Tuesday: move-in is day 1
         const x = 22 + (i % 7) * 27;
         const y = 44 + Math.floor(i / 7) * 22;
         if (day < 1 || day > 31) return null;
-        const inside = day <= 30;
         return day === 30 ? (
-          <circle key={i} cx={x + 8} cy={y + 7} r="10" fill="var(--yellow-deep)" />
+          <circle key={i} cx={x + 8} cy={y + 7} r="10" fill="var(--yellow)" stroke="var(--ink)" strokeWidth="2" />
         ) : (
-          <rect key={i} x={x} y={y} width="16" height="14" rx="3" fill={day === 1 ? "var(--green)" : inside ? "var(--green-soft)" : "var(--surface)"} />
+          <rect key={i} x={x} y={y} width="16" height="14" rx="3" fill={day === 1 ? "var(--green)" : day < 30 ? "var(--green-soft)" : "var(--surface)"} />
         );
       })}
     </svg>

@@ -8,8 +8,8 @@ export function Card({ as: Tag = "div", highlight, interactive, className, child
     <Tag
       className={cn(
         "rounded-card border border-line bg-paper p-5 lg:p-7",
-        highlight === "warn" && "border-yellow-deep",
-        highlight === "ink" && "border-forest",
+        highlight === "warn" && "border-yellow bg-yellow-soft",
+        highlight === "ink" && "border-ink",
         interactive && lift,
         className,
       )}

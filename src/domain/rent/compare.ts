@@ -3,11 +3,13 @@ import { CANTONS, type CantonCode } from "./cantons";
 
 export type Rating = "ueblich" | "eher-hoch" | "deutlich-hoeher";
 
-/** Thresholds of the traffic light: up to +10 % usual, up to +25 % rather high, above that clearly higher.
- *  A tiny tolerance keeps a rent of exactly +10 % / +25 % on the lower side despite floating point. */
+/** Thresholds of the traffic light, as a share above the average: up to +10 % usual, up to +25 % rather high, above that clearly higher. */
+export const LIMITS = { ueblich: 0.1, eherHoch: 0.25 } as const;
+
+/** A tiny tolerance keeps a rent of exactly +10 % / +25 % on the lower side despite floating point. */
 export function rateRatio(ratio: number): Rating {
   const eps = 1e-9;
-  return ratio <= 0.1 + eps ? "ueblich" : ratio <= 0.25 + eps ? "eher-hoch" : "deutlich-hoeher";
+  return ratio <= LIMITS.ueblich + eps ? "ueblich" : ratio <= LIMITS.eherHoch + eps ? "eher-hoch" : "deutlich-hoeher";
 }
 
 export type CantonComparison = {

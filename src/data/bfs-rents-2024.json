@@ -9,6 +9,38 @@
   "5",
   "6+"
  ],
+ "swiss": {
+  "1": {
+   "avg": 902,
+   "ci": 9,
+   "uncertain": false
+  },
+  "2": {
+   "avg": 1217,
+   "ci": 6,
+   "uncertain": false
+  },
+  "3": {
+   "avg": 1446,
+   "ci": 5,
+   "uncertain": false
+  },
+  "4": {
+   "avg": 1708,
+   "ci": 6,
+   "uncertain": false
+  },
+  "5": {
+   "avg": 2068,
+   "ci": 14,
+   "uncertain": false
+  },
+  "6+": {
+   "avg": 2578,
+   "ci": 48,
+   "uncertain": false
+  }
+ },
  "cantons": {
   "ZH": {
    "1": {

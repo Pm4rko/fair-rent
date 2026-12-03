@@ -2,10 +2,10 @@ import { ratingLabel, type CantonComparison, type Rating } from "@/domain/rent/c
 import { cantonName } from "@/domain/rent/cantons";
 import { formatChf } from "@/domain/money";
 
-/** Map fills: lighter tints of the status colours so white borders stay readable; no rating → hatched pattern. */
+/** Map fills: the two brand colours for usual and rather high, a red tint for clearly higher; no rating → hatched pattern. */
 export function fillFor(rating: Rating | null, noDataId: string): string {
-  if (rating === "ueblich") return "color-mix(in srgb, var(--green) 62%, white)";
-  if (rating === "eher-hoch") return "var(--yellow-deep)";
+  if (rating === "ueblich") return "var(--green)";
+  if (rating === "eher-hoch") return "var(--yellow)";
   if (rating === "deutlich-hoeher") return "color-mix(in srgb, var(--bad) 78%, white)";
   return `url(#${noDataId})`;
 }

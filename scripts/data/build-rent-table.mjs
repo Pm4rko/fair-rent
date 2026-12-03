@@ -46,12 +46,15 @@ function cell(v, ci, bracketed) {
 const [{ data: rows }] = await readXlsxFile(SRC, { sheet: "2024" });
 const bracketed = bracketedCells(SRC, "2024");
 const cantons = {};
+let swiss = null;
 for (const [i, r] of rows.entries()) {
-  const code = NAMES[String(r[0] ?? "").trim()];
-  if (!code) continue;
+  const name = String(r[0] ?? "").trim();
   // Columns: name, total avg, total ci, then (avg, ci) for 1, 2, 3, 4, 5, 6+.
-  cantons[code] = Object.fromEntries(CLASSES.map((k, j) => [k, cell(r[3 + j * 2], r[4 + j * 2], bracketed.has(`${column(3 + j * 2)}${i + 1}`))]));
+  const values = () => Object.fromEntries(CLASSES.map((k, j) => [k, cell(r[3 + j * 2], r[4 + j * 2], bracketed.has(`${column(3 + j * 2)}${i + 1}`))]));
+  if (name === "Schweiz") swiss = values();
+  else if (NAMES[name]) cantons[NAMES[name]] = values();
 }
+if (!swiss) throw new Error("no row «Schweiz»");
 if (Object.keys(cantons).length !== 26) throw new Error(`expected 26 cantons, got ${Object.keys(cantons).length}`);
-writeFileSync(OUT, JSON.stringify({ year: 2024, source: "BFS, Strukturerhebung 2024, T 09.03.03.01", classes: CLASSES, cantons }, null, 1) + "\n");
+writeFileSync(OUT, JSON.stringify({ year: 2024, source: "BFS, Strukturerhebung 2024, T 09.03.03.01", classes: CLASSES, swiss, cantons }, null, 1) + "\n");
 console.log(`wrote ${OUT}`);

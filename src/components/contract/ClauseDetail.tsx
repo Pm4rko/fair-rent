@@ -31,7 +31,7 @@ export function ClauseDetail({ clause, source, onLetter }: Props) {
 
       {clause.law && (
         <div className="mt-4 rounded-[14px] bg-green-soft px-4 py-3.5">
-          <p className="flex items-center gap-2 text-[15px]/5 font-semibold text-forest">
+          <p className="flex items-center gap-2 text-[15px]/5 font-semibold text-ink">
             <Scale size={18} aria-hidden />
             {clause.law.article}
           </p>

@@ -16,7 +16,7 @@ export function Option({ name, value, checked, onChange, title, description, pri
     <label
       className={
         "flex cursor-pointer items-start gap-3.5 tap rounded-[16px] bg-paper px-5 py-4 ring-1 ring-line-strong ring-inset " +
-        "hover:ring-forest hover:bg-green-soft/25 has-checked:bg-green-soft/40 has-checked:ring-2 has-checked:ring-forest"
+        "hover:ring-ink hover:bg-green-soft/25 has-checked:bg-green-soft/40 has-checked:ring-2 has-checked:ring-ink"
       }
     >
       <input
@@ -27,7 +27,7 @@ export function Option({ name, value, checked, onChange, title, description, pri
         onChange={onChange}
         className={
           "mt-0.5 size-[22px] shrink-0 cursor-pointer appearance-none rounded-full border-2 border-edge bg-paper " +
-          "transition-[border-width,border-color] duration-100 checked:border-[7px] checked:border-forest"
+          "transition-[border-width,border-color] duration-100 checked:border-[7px] checked:border-ink"
         }
       />
       <span className="flex min-w-0 flex-1 flex-col gap-0.5">

@@ -30,7 +30,7 @@ export default async function MieteTeilen() {
           <ul className="mt-8 grid gap-5 sm:grid-cols-3">
             {points.map(({ Icon, title, text }) => (
               <li key={title} className="flex flex-col gap-2">
-                <Icon size={22} className="text-forest" aria-hidden />
+                <Icon size={22} className="text-ink" aria-hidden />
                 <p className="text-base/6 font-semibold text-ink">{title}</p>
                 <p className="t-body-s text-ink-2">{text}</p>
               </li>

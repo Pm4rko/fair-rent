@@ -19,7 +19,7 @@ export function CantonList({ comparisons, selected, onSelect }: Props) {
       : [...comparisons].sort((a, b) => (b.diffPct ?? -Infinity) - (a.diffPct ?? -Infinity));
   const header = (key: Sort, label: string) => (
     <th scope="col" aria-sort={sort === key ? (key === "kanton" ? "ascending" : "descending") : "none"} className="px-3 py-2 text-left font-semibold">
-      <button type="button" onClick={() => setSort(key)} className="tap -mx-1 rounded-[8px] px-1 py-1 hover:text-forest">
+      <button type="button" onClick={() => setSort(key)} className="tap -mx-1 rounded-[8px] px-1 py-1 hover:text-ink">
         {label}
       </button>
     </th>
@@ -43,7 +43,7 @@ export function CantonList({ comparisons, selected, onSelect }: Props) {
                   type="button"
                   aria-pressed={selected === c.canton}
                   onClick={() => onSelect(c.canton)}
-                  className="tap min-h-11 text-left text-ink hover:text-forest"
+                  className="tap min-h-11 text-left text-ink hover:text-ink"
                 >
                   {cantonName(c.canton)}
                 </button>

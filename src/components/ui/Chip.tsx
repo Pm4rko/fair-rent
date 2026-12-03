@@ -18,7 +18,7 @@ export function Chip({ selected, className, children, ...rest }: Props) {
       aria-pressed={selected}
       className={cn(
         "t-button inline-flex h-11 min-w-11 items-center justify-center gap-1.5 rounded-full border px-4",
-                selected ? "border-forest bg-green-soft text-forest" : "border-edge bg-paper text-ink hover:border-forest hover:bg-green-soft/40",
+                selected ? "border-ink bg-green-soft text-ink" : "border-edge bg-paper text-ink hover:border-ink hover:bg-green-soft/40",
         press,
         className,
       )}

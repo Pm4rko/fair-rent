@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { Check, ChevronDown, FileText, Info } from "lucide-react";
 import { SelectField } from "@/components/ui/Field";
 import { AnimatePresence, m } from "motion/react";
-import { HouseCompare } from "@/components/rent/HouseCompare";
+import { TrafficScale } from "@/components/rent/TrafficScale";
 import { CantonMap, type Community } from "@/components/rent/CantonMap";
 import { CantonList } from "@/components/rent/CantonList";
 import { BackLink } from "@/components/BackLink";
@@ -122,7 +122,39 @@ function Result({ rent }: { rent: RentInput }) {
         </div>
       )}
 
-      <div className={cn("mt-6 grid grid-cols-[minmax(0,1fr)] gap-5 lg:mt-8 lg:gap-x-16", columnsGrid)}>
+      <Card as="section" aria-label="Dein Ergebnis" className="mt-6 lg:mt-8">
+        {rated ? (
+          <>
+            <h2 className="t-h3">So liegt deine Miete im Vergleich</h2>
+            <TrafficScale rent={rent.netRent} avg={rated.avg!} className="mt-6 lg:mt-8" />
+            <dl className="mt-8 grid overflow-hidden rounded-[16px] border border-line sm:grid-cols-3">
+              <Stat label="Durchschnitt im Kanton" value={formatChf(rated.avg!)} />
+              <Stat label="Unterschied pro Monat" value={signedChf(rated.diffChf!)} />
+              <Stat label="Unterschied pro Jahr" value={signedChf(rated.diffChf! * 12)} strong />
+            </dl>
+            <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <p className="t-body-s text-ink-2">{HONEST}</p>
+              <Button variant="primary" arrow magnetic href="/naechste-schritte" className="shrink-0">
+                Nächste Schritte ansehen
+              </Button>
+            </div>
+          </>
+        ) : mine ? (
+          <Notice tone="hinweis" title="Kein verlässlicher Wert">
+            Für {rooms} Zimmer im Kanton {cantonName(mine.canton)} veröffentlicht das BFS keinen verlässlichen Wert. Die Karte zeigt
+            dir die Nachbarkantone; eine Fachperson kann deine Miete trotzdem einschätzen.
+          </Notice>
+        ) : (
+          <div className="flex flex-col gap-2">
+            <h2 className="t-h3">Dein Ergebnis</h2>
+            <p className="t-body text-ink-2">
+              Wähle unten auf der Karte deinen Kanton. Dann siehst du hier auf einer Ampel, wie deine Miete zum Durchschnitt steht – und wie viel du pro Monat und pro Jahr mehr oder weniger zahlst.
+            </p>
+          </div>
+        )}
+      </Card>
+
+      <div className={cn("mt-5 grid grid-cols-[minmax(0,1fr)] gap-5 lg:gap-x-16", columnsGrid)}>
         <Card as="section" aria-labelledby="karte-title" className="lg:row-span-3 lg:self-start">
           <div className="flex flex-col gap-1">
             <h2 id="karte-title" className="t-h3">
@@ -150,8 +182,9 @@ function Result({ rent }: { rent: RentInput }) {
           <div className="mt-5">
             <CantonMap comparisons={comparisons} selected={rent.canton} community={community} onSelect={(c) => dispatch({ type: "setCanton", canton: c })} />
           </div>
-          <p className="t-body-s mt-5 text-ink-2">{HONEST}</p>
-          <p className="t-caption mt-1 text-muted">Quelle: {services.rentData.describe()} · Kantonsgrenzen: © swisstopo</p>
+          {/* The caveat sits with the verdict once there is one; until then the map is the comparison. */}
+          {!rated && <p className="t-body-s mt-5 text-ink-2">{HONEST}</p>}
+          <p className="t-caption mt-2 text-muted">Quelle: {services.rentData.describe()} · Kantonsgrenzen: © swisstopo</p>
           <details className="group mt-4 border-t border-line pt-3">
             <summary className="tap flex min-h-11 cursor-pointer list-none items-center gap-2 text-[15px]/5 font-semibold text-ink">
               <ChevronDown size={18} className="transition-transform duration-150 group-open:rotate-180" aria-hidden />
@@ -171,35 +204,6 @@ function Result({ rent }: { rent: RentInput }) {
           </button>
         </Card>
 
-        <Card as="section" aria-label="Dein Ergebnis">
-          {rated ? (
-            <>
-              <HouseCompare rent={rent.netRent} median={rated.avg!} />
-              <dl className="mt-5 overflow-hidden rounded-[16px] border border-line">
-                <Row label="Durchschnitt im Kanton" value={formatChf(rated.avg!)} />
-                <Row label="Unterschied pro Monat" value={signedChf(rated.diffChf!)} />
-                <Row label="Unterschied pro Jahr" value={signedChf(rated.diffChf! * 12).replace("+ ", "")} strong />
-              </dl>
-              <Button variant="primary" arrow magnetic href="/naechste-schritte" className="mt-4 w-full">
-                Nächste Schritte ansehen
-              </Button>
-              <p className="t-body-s mt-4 hidden text-ink-2 lg:block">Der Vergleich ist kostenlos – du zahlst nichts.</p>
-            </>
-          ) : mine ? (
-            <Notice tone="hinweis" title="Kein verlässlicher Wert">
-              Für {rooms} Zimmer im Kanton {cantonName(mine.canton)} veröffentlicht das BFS keinen verlässlichen Wert. Die Karte zeigt
-              dir die Nachbarkantone; eine Fachperson kann deine Miete trotzdem einschätzen.
-            </Notice>
-          ) : (
-            <div className="flex flex-col gap-2">
-              <h2 className="t-h3">Dein Ergebnis</h2>
-              <p className="t-body text-ink-2">
-                Wähle auf der Karte deinen Kanton. Dann siehst du hier, wie viel du im Vergleich zahlst – pro Monat und pro Jahr.
-              </p>
-            </div>
-          )}
-        </Card>
-
         <ListRow icon={FileText} title="Mietvertrag prüfen lassen" subtitle="Auffällige Klauseln finden · Vorabcheck gratis" href="/vertrag" />
         <Feedback />
       </div>
@@ -208,11 +212,11 @@ function Result({ rent }: { rent: RentInput }) {
   );
 }
 
-function Row({ label, value, strong }: { label: string; value: string; strong?: boolean }) {
+function Stat({ label, value, strong }: { label: string; value: string; strong?: boolean }) {
   return (
-    <div className="flex items-center justify-between gap-4 border-b border-line px-4 py-3.5 last:border-b-0">
-      <dt className={strong ? "text-base/6 font-semibold text-ink" : "text-sm/5 text-ink-2"}>{label}</dt>
-      <dd className={strong ? "text-base/6 font-semibold whitespace-nowrap text-ink" : "t-num-m whitespace-nowrap text-ink"}>{value}</dd>
+    <div className={cn("flex flex-col gap-1 border-b border-line px-5 py-4 last:border-b-0 sm:border-r sm:border-b-0 sm:last:border-r-0", strong && "bg-yellow")}>
+      <dt className="t-body-s text-ink-2">{label}</dt>
+      <dd className="t-num text-[22px]/7 font-bold whitespace-nowrap text-ink">{value}</dd>
     </div>
   );
 }
@@ -232,7 +236,7 @@ function Feedback() {
           initial={{ opacity: 0, y: 6 }}
           animate={{ opacity: 1, y: 0 }}
         >
-          <span className="grid size-6 place-items-center rounded-full bg-green-soft text-forest" aria-hidden>
+          <span className="grid size-6 place-items-center rounded-full bg-green-soft text-ink" aria-hidden>
             <Check size={14} strokeWidth={3} />
           </span>
           Danke für deine Rückmeldung!

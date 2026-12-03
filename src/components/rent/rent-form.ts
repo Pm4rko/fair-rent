@@ -7,14 +7,15 @@ import { isCantonCode } from "@/domain/rent/cantons";
 export type RentFormValues = { location: string; rooms: string; netRent: string; handover: string; canton: string };
 export type RentFormErrors = Partial<Record<keyof RentFormValues, string>>;
 
-/** Keys the start page uses to hand over incomplete input to /vergleich. */
-export const QUERY = { rooms: "zimmer", netRent: "miete" } as const;
-type Prefill = Pick<RentFormValues, "rooms" | "netRent">;
+/** Keys the start page and the canton pages use to hand input over to /vergleich. */
+export const QUERY = { rooms: "zimmer", netRent: "miete", canton: "kanton" } as const;
+type Prefill = Pick<RentFormValues, "rooms" | "netRent" | "canton">;
+const PREFILL = ["rooms", "netRent", "canton"] as const;
 
 /** URL fragment, not query: the fragment never reaches the server or its logs. "" when nothing was typed. */
-export function prefillHash(v: Prefill): string {
+export function prefillHash(v: Partial<Prefill>): string {
   const q = new URLSearchParams();
-  for (const k of ["rooms", "netRent"] as const) if (v[k].trim()) q.set(QUERY[k], v[k].trim());
+  for (const k of PREFILL) if (v[k]?.trim()) q.set(QUERY[k], v[k].trim());
   return q.size ? `#${q}` : "";
 }
 
@@ -22,9 +23,9 @@ export function prefillHash(v: Prefill): string {
 export function readPrefill(hash: string): Partial<Prefill> {
   const q = new URLSearchParams(hash.replace(/^#/, ""));
   const out: Partial<Prefill> = {};
-  for (const k of ["rooms", "netRent"] as const) {
+  for (const k of PREFILL) {
     const v = q.get(QUERY[k])?.slice(0, 100);
-    if (v) out[k] = v;
+    if (v && (k !== "canton" || isCantonCode(v))) out[k] = v;
   }
   return out;
 }

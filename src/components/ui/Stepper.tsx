@@ -30,7 +30,7 @@ export function Stepper({ steps, current }: Props) {
                 <li className="relative h-0.5 min-w-5 flex-1 overflow-hidden lg:w-10 lg:flex-none rounded-full bg-line-strong/70">
                   {n <= current && (
                     <m.span
-                      className="absolute inset-0 origin-left rounded-full bg-forest"
+                      className="absolute inset-0 origin-left rounded-full bg-ink"
                       initial={{ scaleX: n === current ? 0 : 1 }}
                       animate={{ scaleX: 1 }}
                       transition={{ type: "spring", bounce: 0, duration: 0.6, delay: 0.15 }}
@@ -42,8 +42,8 @@ export function Stepper({ steps, current }: Props) {
                 <span
                   className={cn(
                     "grid size-6 place-items-center rounded-full text-[12px] font-semibold",
-                    state === "done" && "bg-forest text-paper",
-                    state === "current" && "bg-paper text-forest ring-2 ring-green-ink",
+                    state === "done" && "bg-ink text-paper",
+                    state === "current" && "bg-paper text-ink ring-2 ring-green-ink",
                     state === "upcoming" && "bg-paper text-muted ring-1 ring-line-strong",
                   )}
                 >

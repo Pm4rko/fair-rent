@@ -37,9 +37,11 @@ export function RentForm() {
   if (!ready || hash === null) return <div className="h-[640px] motion-safe:animate-pulse rounded-card bg-paper" aria-hidden />;
   const query: Partial<RentFormValues> = readPrefill(hash);
   const fromQuery = KEYS.some((k) => query[k]);
-  const initial = fromQuery
+  const base = fromQuery
     ? { ...EMPTY, ...query, rooms: (query.rooms ?? "").replace(",", ".") }
     : state.rent ? fromRent(state.rent) : EMPTY;
+  // A canton page links here with only the canton: it is kept for the result, whatever else is prefilled.
+  const initial = query.canton ? { ...base, canton: query.canton } : base;
   const check = validateRentForm(initial);
   // Only complain about what was actually typed on the start page, not about fields it does not have.
   const errors: RentFormErrors = {};

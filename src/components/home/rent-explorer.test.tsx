@@ -1,20 +1,26 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
-import { RentExplorer } from "./RentExplorer";
+
+const push = vi.fn();
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push }) }));
+const { RentExplorer } = await import("./RentExplorer");
 
 describe("RentExplorer", () => {
-  it("starts on Zürich, 3 rooms, with the BFS value", () => {
+  it("shows 3 rooms first, and every canton links to its own page", () => {
     render(<RentExplorer />);
-    expect(screen.getByLabelText("Kanton")).toHaveValue("ZH");
-    expect(screen.getByRole("button", { name: /^3 Zimmer/ })).toHaveAttribute("aria-pressed", "true");
-    expect(screen.getByText("CHF 1'732")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "3 Zi." })).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByRole("link", { name: "Zürich: CHF 1'732" })).toHaveAttribute("href", "/mieten/zh");
   });
 
-  it("a bar picks the room count, the list picks the canton", () => {
+  it("the room switch recolours the map with that class", () => {
     render(<RentExplorer />);
-    fireEvent.click(screen.getByRole("button", { name: /^1 Zimmer/ }));
-    fireEvent.change(screen.getByLabelText("Kanton"), { target: { value: "BE" } });
-    expect(screen.getByText("CHF 805")).toBeInTheDocument();
-    expect(screen.getByRole("img", { name: /Nettomiete für 1 Zimmer je Kanton/ })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "1 Zi." }));
+    expect(screen.getByRole("link", { name: "Bern: CHF 805" })).toBeInTheDocument();
+  });
+
+  it("clicking a canton opens its page in the app, not with a full reload", () => {
+    render(<RentExplorer />);
+    fireEvent.click(screen.getByRole("link", { name: /^Genf:/ }));
+    expect(push).toHaveBeenCalledWith("/mieten/ge", expect.anything());
   });
 });

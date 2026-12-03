@@ -1,10 +1,10 @@
 @import "tailwindcss";
 
-/* Brand palette (one hue family, OKLCH 150°): brand green #2bad50 and brand yellow #fff59d.
-   Roles keep every pairing at WCAG AA: green and yellow are fills, never text on white;
-   text and focus use green-ink; brand yellow sits on forest (11.9:1) or as a soft highlight;
-   yellow-deep is the same hue darkened for marks that sit on white. Structure comes from hairlines,
-   not shadows; shadows are kept for surfaces that float (dialogs, the hero form). */
+/* Two brand colours carry the whole UI: green #2bad50 and yellow #fff59d, on white, with ink for text.
+   Everything else is a tint or shade of those (green-soft, yellow-soft, green-ink) or neutral; red only means «problem».
+   Pairings that pass WCAG AA: ink on green 5.5:1, ink on yellow 15:1, green-ink on white 5.7:1.
+   Green and yellow are never text on white (2.9:1 and 1.1:1). Structure comes from hairlines, not shadows;
+   shadows are kept for surfaces that float (dialogs, the hero form). */
 :root {
   --bg: #ffffff;
   --paper: #ffffff;
@@ -15,19 +15,16 @@
   --ink: #152619;
   --ink-2: #3c4c3f;
   --muted: #5b675d;
-  --forest: #0d371a;
   --green: #2bad50; /* brand fill: 2.9:1 on white, so never text or a lone focus ring */
   --green-ink: #1d7635; /* green for text, links, focus: 5.7:1 on white */
   --green-soft: #dff8e1;
-  --yellow: #fff59d; /* brand yellow: on forest or as a highlight fill */
-  --yellow-deep: #efd127; /* marks on white (map selection, your-rent house, deadline dot) */
+  --yellow: #fff59d; /* brand yellow: a fill under ink text or marks, or on ink */
   --yellow-soft: #fef9cb;
   --logo-overlap: #a3d276; /* optical mix of green and yellow where the two houses overlap */
-  --warn: #7b5600;
   --bad: #b0261c;
   --bad-soft: #fae5e2;
-  --shadow-float: 0 2px 4px rgb(13 55 26 / 0.06), 0 18px 44px rgb(13 55 26 / 0.14);
-  --shadow-hover: 0 10px 24px rgb(13 55 26 / 0.08);
+  --shadow-float: 0 2px 4px rgb(21 38 25 / 0.06), 0 18px 44px rgb(21 38 25 / 0.14);
+  --shadow-hover: 0 10px 24px rgb(21 38 25 / 0.08);
   /* Motion: one UI curve, one entrance curve; hover in 150, out 120, press 90 (taste motion layer). */
   --ease-ui: cubic-bezier(0.2, 0.8, 0.2, 1);
   --ease-enter: cubic-bezier(0.22, 1, 0.36, 1);
@@ -46,21 +43,17 @@
   --color-ink: var(--ink);
   --color-ink-2: var(--ink-2);
   --color-muted: var(--muted);
-  --color-forest: var(--forest);
   --color-green: var(--green);
   --color-green-ink: var(--green-ink);
   --color-green-soft: var(--green-soft);
   --color-yellow: var(--yellow);
-  --color-yellow-deep: var(--yellow-deep);
   --color-yellow-soft: var(--yellow-soft);
   /* Status aliases: green = good, yellow = attention, red = problem. */
   --color-ok: var(--green-ink);
   --color-ok-soft: var(--green-soft);
-  --color-warn: var(--warn);
-  --color-warn-soft: var(--yellow-soft);
   --color-bad: var(--bad);
   --color-bad-soft: var(--bad-soft);
-  --font-sans: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --font-sans: var(--font-heros), "Helvetica Neue", Helvetica, Arial, sans-serif;
   --radius-input: 12px;
   --radius-button: 14px;
   --radius-card: 18px;
@@ -190,7 +183,7 @@ a { text-underline-offset: 3px; }
   transition: background-size var(--t-out) var(--ease-ui);
 }
 .link-draw:hover .ld { background-position: 0 100%, 0 100%; background-size: 100% 1px, 100% 1px; transition-duration: var(--t-in); }
-.link-draw:hover { color: var(--forest); }
+.link-draw:hover { color: var(--ink); }
 
 /* Words without a resting line (main nav, footer): the line draws on hover only. */
 .word-draw {
@@ -227,7 +220,7 @@ a { text-underline-offset: 3px; }
 .sheet:not([open]) { translate: 0 100%; }
 @starting-style { .sheet[open] { translate: 0 100%; } }
 .sheet::backdrop {
-  background: rgb(13 55 26 / 0.4);
+  background: rgb(21 38 25 / 0.4);
   transition: opacity 260ms ease-out, overlay 360ms allow-discrete, display 360ms allow-discrete;
 }
 .sheet:not([open])::backdrop { opacity: 0; }

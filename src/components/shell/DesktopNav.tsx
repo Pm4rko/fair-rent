@@ -34,7 +34,7 @@ export function DesktopNav() {
                         "relative inline-flex h-11 items-center px-3.5 text-[15px]/5 transition-colors duration-150",
                         // Current page: a 2 px bar under the word. Others: the word darkens and a line draws under it.
                         active
-                          ? "font-semibold text-forest after:absolute after:inset-x-3.5 after:bottom-1 after:h-0.5 after:rounded-full after:bg-forest"
+                          ? "font-semibold text-ink after:absolute after:inset-x-3.5 after:bottom-1 after:h-0.5 after:rounded-full after:bg-ink"
                           : "text-ink-2 hover:text-ink",
                       )}
                     >
@@ -59,7 +59,7 @@ export function DesktopNav() {
             type="button"
             aria-label="Fachperson fragen"
             onClick={() => open()}
-            className="tap grid size-11 place-items-center rounded-full bg-surface text-forest hover:bg-line"
+            className="tap grid size-11 place-items-center rounded-full bg-surface text-ink hover:bg-line"
           >
             <Users size={20} strokeWidth={2} aria-hidden />
           </button>
