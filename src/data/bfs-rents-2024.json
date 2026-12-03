@@ -1,0 +1,842 @@
+{
+ "year": 2024,
+ "source": "BFS, Strukturerhebung 2024, T 09.03.03.01",
+ "classes": [
+  "1",
+  "2",
+  "3",
+  "4",
+  "5",
+  "6+"
+ ],
+ "cantons": {
+  "ZH": {
+   "1": {
+    "avg": 1108,
+    "ci": 23,
+    "uncertain": false
+   },
+   "2": {
+    "avg": 1510,
+    "ci": 16,
+    "uncertain": false
+   },
+   "3": {
+    "avg": 1732,
+    "ci": 13,
+    "uncertain": false
+   },
+   "4": {
+    "avg": 2016,
+    "ci": 16,
+    "uncertain": false
+   },
+   "5": {
+    "avg": 2446,
+    "ci": 42,
+    "uncertain": false
+   },
+   "6+": {
+    "avg": 3236,
+    "ci": 138,
+    "uncertain": false
+   }
+  },
+  "BE": {
+   "1": {
+    "avg": 805,
+    "ci": 26,
+    "uncertain": false
+   },
+   "2": {
+    "avg": 1078,
+    "ci": 15,
+    "uncertain": false
+   },
+   "3": {
+    "avg": 1288,
+    "ci": 12,
+    "uncertain": false
+   },
+   "4": {
+    "avg": 1536,
+    "ci": 15,
+    "uncertain": false
+   },
+   "5": {
+    "avg": 1812,
+    "ci": 36,
+    "uncertain": false
+   },
+   "6+": {
+    "avg": 2095,
+    "ci": 109,
+    "uncertain": false
+   }
+  },
+  "LU": {
+   "1": {
+    "avg": 890,
+    "ci": 30,
+    "uncertain": false
+   },
+   "2": {
+    "avg": 1202,
+    "ci": 18,
+    "uncertain": false
+   },
+   "3": {
+    "avg": 1448,
+    "ci": 15,
+    "uncertain": false
+   },
+   "4": {
+    "avg": 1655,
+    "ci": 15,
+    "uncertain": false
+   },
+   "5": {
+    "avg": 2020,
+    "ci": 37,
+    "uncertain": false
+   },
+   "6+": {
+    "avg": 2334,
+    "ci": 117,
+    "uncertain": false
+   }
+  },
+  "UR": {
+   "1": {
+    "avg": 709,
+    "ci": 169,
+    "uncertain": true
+   },
+   "2": {
+    "avg": 988,
+    "ci": 102,
+    "uncertain": true
+   },
+   "3": {
+    "avg": 1203,
+    "ci": 76,
+    "uncertain": false
+   },
+   "4": {
+    "avg": 1335,
+    "ci": 65,
+    "uncertain": false
+   },
+   "5": {
+    "avg": 1505,
+    "ci": 118,
+    "uncertain": false
+   },
+   "6+": {
+    "avg": 1600,
+    "ci": 230,
+    "uncertain": true
+   }
+  },
+  "SZ": {
+   "1": {
+    "avg": 850,
+    "ci": 97,
+    "uncertain": false
+   },
+   "2": {
+    "avg": 1270,
+    "ci": 53,
+    "uncertain": false
+   },
+   "3": {
+    "avg": 1655,
+    "ci": 47,
+    "uncertain": false
+   },
+   "4": {
+    "avg": 1927,
+    "ci": 46,
+    "uncertain": false
+   },
+   "5": {
+    "avg": 2295,
+    "ci": 111,
+    "uncertain": false
+   },
+   "6+": {
+    "avg": 2781,
+    "ci": 245,
+    "uncertain": true
+   }
+  },
+  "OW": {
+   "1": {
+    "avg": 739,
+    "ci": 84,
+    "uncertain": true
+   },
+   "2": {
+    "avg": 1151,
+    "ci": 82,
+    "uncertain": false
+   },
+   "3": {
+    "avg": 1406,
+    "ci": 79,
+    "uncertain": false
+   },
+   "4": {
+    "avg": 1644,
+    "ci": 78,
+    "uncertain": false
+   },
+   "5": {
+    "avg": 2156,
+    "ci": 193,
+    "uncertain": true
+   },
+   "6+": {
+    "avg": 2000,
+    "ci": 296,
+    "uncertain": true
+   }
+  },
+  "NW": {
+   "1": {
+    "avg": 796,
+    "ci": 83,
+    "uncertain": true
+   },
+   "2": {
+    "avg": 1189,
+    "ci": 76,
+    "uncertain": false
+   },
+   "3": {
+    "avg": 1547,
+    "ci": 72,
+    "uncertain": false
+   },
+   "4": {
+    "avg": 1821,
+    "ci": 67,
+    "uncertain": false
+   },
+   "5": {
+    "avg": 2159,
+    "ci": 145,
+    "uncertain": false
+   },
+   "6+": {
+    "avg": 2122,
+    "ci": 307,
+    "uncertain": true
+   }
+  },
+  "GL": {
+   "1": {
+    "avg": 706,
+    "ci": 179,
+    "uncertain": true
+   },
+   "2": {
+    "avg": 1030,
+    "ci": 76,
+    "uncertain": false
+   },
+   "3": {
+    "avg": 1242,
+    "ci": 65,
+    "uncertain": false
+   },
+   "4": {
+    "avg": 1476,
+    "ci": 89,
+    "uncertain": false
+   },
+   "5": {
+    "avg": 1669,
+    "ci": 152,
+    "uncertain": true
+   },
+   "6+": {
+    "avg": 1625,
+    "ci": 320,
+    "uncertain": true
+   }
+  },
+  "ZG": {
+   "1": {
+    "avg": 1029,
+    "ci": 60,
+    "uncertain": false
+   },
+   "2": {
+    "avg": 1579,
+    "ci": 40,
+    "uncertain": false
+   },
+   "3": {
+    "avg": 1875,
+    "ci": 33,
+    "uncertain": false
+   },
+   "4": {
+    "avg": 2270,
+    "ci": 34,
+    "uncertain": false
+   },
+   "5": {
+    "avg": 2770,
+    "ci": 78,
+    "uncertain": false
+   },
+   "6+": {
+    "avg": 3428,
+    "ci": 296,
+    "uncertain": false
+   }
+  },
+  "FR": {
+   "1": {
+    "avg": 758,
+    "ci": 29,
+    "uncertain": false
+   },
+   "2": {
+    "avg": 1074,
+    "ci": 21,
+    "uncertain": false
+   },
+   "3": {
+    "avg": 1299,
+    "ci": 19,
+    "uncertain": false
+   },
+   "4": {
+    "avg": 1539,
+    "ci": 24,
+    "uncertain": false
+   },
+   "5": {
+    "avg": 1867,
+    "ci": 67,
+    "uncertain": false
+   },
+   "6+": {
+    "avg": 2262,
+    "ci": 145,
+    "uncertain": false
+   }
+  },
+  "SO": {
+   "1": {
+    "avg": 776,
+    "ci": 50,
+    "uncertain": false
+   },
+   "2": {
+    "avg": 1041,
+    "ci": 28,
+    "uncertain": false
+   },
+   "3": {
+    "avg": 1228,
+    "ci": 21,
+    "uncertain": false
+   },
+   "4": {
+    "avg": 1463,
+    "ci": 27,
+    "uncertain": false
+   },
+   "5": {
+    "avg": 1844,
+    "ci": 70,
+    "uncertain": false
+   },
+   "6+": {
+    "avg": 2059,
+    "ci": 158,
+    "uncertain": true
+   }
+  },
+  "BS": {
+   "1": {
+    "avg": 907,
+    "ci": 42,
+    "uncertain": false
+   },
+   "2": {
+    "avg": 1201,
+    "ci": 26,
+    "uncertain": false
+   },
+   "3": {
+    "avg": 1445,
+    "ci": 24,
+    "uncertain": false
+   },
+   "4": {
+    "avg": 1891,
+    "ci": 48,
+    "uncertain": false
+   },
+   "5": {
+    "avg": 2463,
+    "ci": 146,
+    "uncertain": false
+   },
+   "6+": {
+    "avg": 3174,
+    "ci": 269,
+    "uncertain": false
+   }
+  },
+  "BL": {
+   "1": {
+    "avg": 845,
+    "ci": 64,
+    "uncertain": false
+   },
+   "2": {
+    "avg": 1219,
+    "ci": 32,
+    "uncertain": false
+   },
+   "3": {
+    "avg": 1469,
+    "ci": 24,
+    "uncertain": false
+   },
+   "4": {
+    "avg": 1760,
+    "ci": 33,
+    "uncertain": false
+   },
+   "5": {
+    "avg": 2195,
+    "ci": 91,
+    "uncertain": false
+   },
+   "6+": {
+    "avg": 2699,
+    "ci": 235,
+    "uncertain": false
+   }
+  },
+  "SH": {
+   "1": {
+    "avg": 836,
+    "ci": 97,
+    "uncertain": true
+   },
+   "2": {
+    "avg": 1095,
+    "ci": 49,
+    "uncertain": false
+   },
+   "3": {
+    "avg": 1211,
+    "ci": 40,
+    "uncertain": false
+   },
+   "4": {
+    "avg": 1422,
+    "ci": 47,
+    "uncertain": false
+   },
+   "5": {
+    "avg": 1788,
+    "ci": 133,
+    "uncertain": false
+   },
+   "6+": {
+    "avg": 2007,
+    "ci": 197,
+    "uncertain": true
+   }
+  },
+  "AR": {
+   "1": {
+    "avg": 794,
+    "ci": 133,
+    "uncertain": true
+   },
+   "2": {
+    "avg": 968,
+    "ci": 63,
+    "uncertain": false
+   },
+   "3": {
+    "avg": 1266,
+    "ci": 70,
+    "uncertain": false
+   },
+   "4": {
+    "avg": 1432,
+    "ci": 71,
+    "uncertain": false
+   },
+   "5": {
+    "avg": 1750,
+    "ci": 132,
+    "uncertain": false
+   },
+   "6+": {
+    "avg": 1914,
+    "ci": 216,
+    "uncertain": true
+   }
+  },
+  "AI": {
+   "1": null,
+   "2": {
+    "avg": 1032,
+    "ci": 117,
+    "uncertain": true
+   },
+   "3": {
+    "avg": 1230,
+    "ci": 128,
+    "uncertain": true
+   },
+   "4": {
+    "avg": 1672,
+    "ci": 161,
+    "uncertain": true
+   },
+   "5": {
+    "avg": 2008,
+    "ci": 319,
+    "uncertain": true
+   },
+   "6+": {
+    "avg": 2139,
+    "ci": 156,
+    "uncertain": true
+   }
+  },
+  "SG": {
+   "1": {
+    "avg": 747,
+    "ci": 29,
+    "uncertain": false
+   },
+   "2": {
+    "avg": 1075,
+    "ci": 21,
+    "uncertain": false
+   },
+   "3": {
+    "avg": 1312,
+    "ci": 18,
+    "uncertain": false
+   },
+   "4": {
+    "avg": 1503,
+    "ci": 19,
+    "uncertain": false
+   },
+   "5": {
+    "avg": 1770,
+    "ci": 44,
+    "uncertain": false
+   },
+   "6+": {
+    "avg": 2062,
+    "ci": 107,
+    "uncertain": false
+   }
+  },
+  "GR": {
+   "1": {
+    "avg": 741,
+    "ci": 41,
+    "uncertain": false
+   },
+   "2": {
+    "avg": 1117,
+    "ci": 34,
+    "uncertain": false
+   },
+   "3": {
+    "avg": 1382,
+    "ci": 36,
+    "uncertain": false
+   },
+   "4": {
+    "avg": 1603,
+    "ci": 37,
+    "uncertain": false
+   },
+   "5": {
+    "avg": 1830,
+    "ci": 78,
+    "uncertain": false
+   },
+   "6+": {
+    "avg": 1966,
+    "ci": 187,
+    "uncertain": true
+   }
+  },
+  "AG": {
+   "1": {
+    "avg": 866,
+    "ci": 25,
+    "uncertain": false
+   },
+   "2": {
+    "avg": 1208,
+    "ci": 14,
+    "uncertain": false
+   },
+   "3": {
+    "avg": 1440,
+    "ci": 11,
+    "uncertain": false
+   },
+   "4": {
+    "avg": 1691,
+    "ci": 13,
+    "uncertain": false
+   },
+   "5": {
+    "avg": 1986,
+    "ci": 31,
+    "uncertain": false
+   },
+   "6+": {
+    "avg": 2274,
+    "ci": 74,
+    "uncertain": false
+   }
+  },
+  "TG": {
+   "1": {
+    "avg": 813,
+    "ci": 48,
+    "uncertain": false
+   },
+   "2": {
+    "avg": 1115,
+    "ci": 33,
+    "uncertain": false
+   },
+   "3": {
+    "avg": 1308,
+    "ci": 24,
+    "uncertain": false
+   },
+   "4": {
+    "avg": 1543,
+    "ci": 28,
+    "uncertain": false
+   },
+   "5": {
+    "avg": 1755,
+    "ci": 61,
+    "uncertain": false
+   },
+   "6+": {
+    "avg": 2094,
+    "ci": 137,
+    "uncertain": false
+   }
+  },
+  "TI": {
+   "1": {
+    "avg": 797,
+    "ci": 24,
+    "uncertain": false
+   },
+   "2": {
+    "avg": 1043,
+    "ci": 14,
+    "uncertain": false
+   },
+   "3": {
+    "avg": 1249,
+    "ci": 13,
+    "uncertain": false
+   },
+   "4": {
+    "avg": 1472,
+    "ci": 18,
+    "uncertain": false
+   },
+   "5": {
+    "avg": 1830,
+    "ci": 68,
+    "uncertain": false
+   },
+   "6+": {
+    "avg": 2254,
+    "ci": 191,
+    "uncertain": false
+   }
+  },
+  "VD": {
+   "1": {
+    "avg": 896,
+    "ci": 15,
+    "uncertain": false
+   },
+   "2": {
+    "avg": 1198,
+    "ci": 12,
+    "uncertain": false
+   },
+   "3": {
+    "avg": 1477,
+    "ci": 11,
+    "uncertain": false
+   },
+   "4": {
+    "avg": 1807,
+    "ci": 17,
+    "uncertain": false
+   },
+   "5": {
+    "avg": 2266,
+    "ci": 46,
+    "uncertain": false
+   },
+   "6+": {
+    "avg": 2762,
+    "ci": 126,
+    "uncertain": false
+   }
+  },
+  "VS": {
+   "1": {
+    "avg": 740,
+    "ci": 29,
+    "uncertain": false
+   },
+   "2": {
+    "avg": 1028,
+    "ci": 23,
+    "uncertain": false
+   },
+   "3": {
+    "avg": 1260,
+    "ci": 21,
+    "uncertain": false
+   },
+   "4": {
+    "avg": 1459,
+    "ci": 25,
+    "uncertain": false
+   },
+   "5": {
+    "avg": 1745,
+    "ci": 71,
+    "uncertain": false
+   },
+   "6+": {
+    "avg": 1862,
+    "ci": 171,
+    "uncertain": true
+   }
+  },
+  "NE": {
+   "1": {
+    "avg": 676,
+    "ci": 30,
+    "uncertain": false
+   },
+   "2": {
+    "avg": 888,
+    "ci": 20,
+    "uncertain": false
+   },
+   "3": {
+    "avg": 1024,
+    "ci": 15,
+    "uncertain": false
+   },
+   "4": {
+    "avg": 1303,
+    "ci": 22,
+    "uncertain": false
+   },
+   "5": {
+    "avg": 1613,
+    "ci": 55,
+    "uncertain": false
+   },
+   "6+": {
+    "avg": 2149,
+    "ci": 170,
+    "uncertain": false
+   }
+  },
+  "GE": {
+   "1": {
+    "avg": 995,
+    "ci": 26,
+    "uncertain": false
+   },
+   "2": {
+    "avg": 1218,
+    "ci": 22,
+    "uncertain": false
+   },
+   "3": {
+    "avg": 1483,
+    "ci": 20,
+    "uncertain": false
+   },
+   "4": {
+    "avg": 1744,
+    "ci": 22,
+    "uncertain": false
+   },
+   "5": {
+    "avg": 2097,
+    "ci": 39,
+    "uncertain": false
+   },
+   "6+": {
+    "avg": 3158,
+    "ci": 176,
+    "uncertain": false
+   }
+  },
+  "JU": {
+   "1": {
+    "avg": 590,
+    "ci": 98,
+    "uncertain": true
+   },
+   "2": {
+    "avg": 864,
+    "ci": 56,
+    "uncertain": false
+   },
+   "3": {
+    "avg": 926,
+    "ci": 33,
+    "uncertain": false
+   },
+   "4": {
+    "avg": 1128,
+    "ci": 40,
+    "uncertain": false
+   },
+   "5": {
+    "avg": 1249,
+    "ci": 102,
+    "uncertain": false
+   },
+   "6+": {
+    "avg": 1890,
+    "ci": 363,
+    "uncertain": true
+   }
+  }
+ }
+}

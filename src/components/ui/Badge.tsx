@@ -2,10 +2,10 @@ import { AlertTriangle, CheckCircle2, Clock, Info, XCircle } from "lucide-react"
 import type { ReactNode } from "react";
 
 const tones = {
-  ok: { cls: "bg-ok-soft text-ok", Icon: CheckCircle2 },
+  ok: { cls: "bg-green-soft text-forest", Icon: CheckCircle2 },
   warn: { cls: "bg-warn-soft text-warn", Icon: AlertTriangle },
   bad: { cls: "bg-bad-soft text-bad", Icon: XCircle },
-  info: { cls: "bg-petrol-soft text-petrol", Icon: Info },
+  info: { cls: "bg-green-soft text-forest", Icon: Info },
   frist: { cls: "bg-warn-soft text-warn", Icon: Clock },
 };
 

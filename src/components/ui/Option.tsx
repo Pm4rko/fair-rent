@@ -15,8 +15,8 @@ export function Option({ name, value, checked, onChange, title, description, pri
     // inset ring instead of border, so the 1 -> 2 px change does not shift the layout
     <label
       className={
-        "flex cursor-pointer items-start gap-3.5 rounded-[16px] bg-paper px-5 py-4 ring-1 ring-line-strong ring-inset " +
-        "transition-shadow duration-100 hover:ring-ink has-checked:ring-2 has-checked:ring-ink"
+        "flex cursor-pointer items-start gap-3.5 tap rounded-[16px] bg-paper px-5 py-4 ring-1 ring-line-strong ring-inset " +
+        "hover:ring-forest hover:bg-green-soft/25 has-checked:bg-green-soft/40 has-checked:ring-2 has-checked:ring-forest"
       }
     >
       <input
@@ -26,8 +26,8 @@ export function Option({ name, value, checked, onChange, title, description, pri
         checked={checked}
         onChange={onChange}
         className={
-          "mt-0.5 size-[22px] shrink-0 cursor-pointer appearance-none rounded-full border-2 border-line-strong bg-paper " +
-          "transition-[border-width,border-color] duration-100 checked:border-[7px] checked:border-ink"
+          "mt-0.5 size-[22px] shrink-0 cursor-pointer appearance-none rounded-full border-2 border-edge bg-paper " +
+          "transition-[border-width,border-color] duration-100 checked:border-[7px] checked:border-forest"
         }
       />
       <span className="flex min-w-0 flex-1 flex-col gap-0.5">

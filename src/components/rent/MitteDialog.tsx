@@ -2,16 +2,13 @@
 import { Check } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Dialog } from "@/components/ui/Dialog";
-import { services } from "@/services";
 
-// The demo compares by region and rooms only, so the PNG's «ähnlicher Fläche» is left out.
 const points = [
-  "Vergleich mit Wohnungen in derselben Region und gleicher Zimmerzahl (± ½ Zimmer).",
-  "Die «Mitte» (Fachwort: Median): Die Hälfte zahlt weniger, die andere Hälfte mehr.",
-  services.rentData.isSimulated
-    ? "Daten: Beispieldaten im Testmodus – keine echten Mietpreise."
-    : "Daten: öffentliche Mietpreisstatistiken und Inserate.",
-  "Eine Orientierung, kein rechtlicher Beweis.",
+  "Wir vergleichen deine Nettomiete mit dem Durchschnitt für die gleiche Zimmerzahl in jedem Kanton.",
+  "Daten: Bundesamt für Statistik (BFS), Strukturerhebung 2024 – monatlicher Nettomietzins aller bewohnten Miet- und Genossenschaftswohnungen.",
+  "Halbe Zimmer liegen zwischen zwei Klassen: 3½ Zimmer = Mittel aus 3 und 4 Zimmern, «5+» = Mittel aus 5 und 6 oder mehr.",
+  "Bis 10 % über dem Durchschnitt gilt als üblich, bis 25 % als eher hoch, darüber als deutlich höher.",
+  "Neue Mietverträge liegen meist über diesen Durchschnitten. Der Vergleich ist eine Orientierung, kein rechtlicher Beweis.",
 ];
 
 export function MitteDialog({ open, onClose }: { open: boolean; onClose: () => void }) {

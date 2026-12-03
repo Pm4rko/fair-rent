@@ -1,7 +1,16 @@
 import { isIsoDate, type IsoDate } from "@/domain/date";
 import type { PaymentMethod, Plan } from "@/services/types";
+import { isCantonCode, type CantonCode } from "@/domain/rent/cantons";
 
-export type RentInput = { plz: string; place: string; rooms: number; netRent: number; handover: IsoDate | null };
+/** The comparison needs only rooms and net rent; the canton comes from the map; PLZ and place only for the petition. */
+export type RentInput = {
+  rooms: number;
+  netRent: number;
+  handover: IsoDate | null;
+  canton: CantonCode | null;
+  plz: string | null;
+  place: string | null;
+};
 /** Serialisable pointer to the contract; the File itself is held by state/contract-file.ts. */
 export type ContractRef = { kind: "sample" } | { kind: "file"; name: string; size: number };
 export type FlowState = {
@@ -23,6 +32,7 @@ export const initialFlowState: FlowState = {
 
 export type FlowAction =
   | { type: "setRent"; rent: RentInput }
+  | { type: "setCanton"; canton: CantonCode }
   | { type: "setChallengeFacts"; previousRent: number | null; hardship: boolean | null }
   | { type: "setContractInput"; input: ContractRef }
   | { type: "setPlan"; plan: Plan }
@@ -33,11 +43,13 @@ export type FlowAction =
   | { type: "setFiling"; filing: "self" | "begleitung" }
   | { type: "reminderSet" }
   | { type: "begleitungPaid" }
-  | { type: "reset" };
+  | { type: "reset" }
+  | { type: "replace"; state: FlowState };
 
 export function flowReducer(s: FlowState, a: FlowAction): FlowState {
   switch (a.type) {
     case "setRent": return { ...s, rent: a.rent };
+    case "setCanton": return s.rent ? { ...s, rent: { ...s.rent, canton: a.canton } } : s;
     case "setChallengeFacts": return { ...s, previousRent: a.previousRent, hardship: a.hardship };
     case "setContractInput": return { ...s, contract: { ...s.contract, input: a.input } };
     case "setPlan": return { ...s, contract: { ...s.contract, plan: a.plan } };
@@ -49,6 +61,7 @@ export function flowReducer(s: FlowState, a: FlowAction): FlowState {
     case "reminderSet": return { ...s, challenge: { ...s.challenge, reminderSet: true } };
     case "begleitungPaid": return { ...s, challenge: { ...s.challenge, begleitungPaid: true } };
     case "reset": return initialFlowState;
+    case "replace": return a.state;
   }
 }
 
@@ -60,6 +73,10 @@ export const MAX_PLACE = 100;
 const MAX_FILE_NAME = 255;
 
 export const hasRentInput = (s: FlowState): s is FlowState & { rent: RentInput } => s.rent !== null;
+/** The petition needs the flat's PLZ and place. */
+export const hasAddress = (r: RentInput): r is RentInput & { plz: string; place: string } => !!r.plz && !!r.place;
+/** Zürich rules (Formularpflicht, Schlichtungsbehörde text): known from the canton, or from an 80xx PLZ. */
+export const isZurich = (r: RentInput): boolean => r.canton === "ZH" || (r.plz?.startsWith("80") ?? false);
 
 type Obj = Record<string, unknown>;
 const isObj = (v: unknown): v is Obj => typeof v === "object" && v !== null && !Array.isArray(v);
@@ -70,10 +87,14 @@ const boolOrNull = (v: unknown) => v === null || typeof v === "boolean";
 const PLANS = ["details", "details-expert"];
 const METHODS = ["twint", "card", "postfinance", "invoice"];
 
+// Older sessions (v1) stored plz/place and no canton; missing fields are read as null.
+const optional = (v: unknown, ok: (x: unknown) => boolean) => v === undefined || v === null || ok(v);
 function validRent(r: unknown): boolean {
   return (
-    isObj(r) && typeof r.plz === "string" && /^[1-9]\d{3}$/.test(r.plz) &&
-    typeof r.place === "string" && r.place.length <= MAX_PLACE &&
+    isObj(r) &&
+    optional(r.plz, (x) => typeof x === "string" && /^[1-9]\d{3}$/.test(x)) &&
+    optional(r.place, (x) => typeof x === "string" && x.length <= MAX_PLACE) &&
+    optional(r.canton, (x) => typeof x === "string" && isCantonCode(x)) &&
     num(r.rooms, 1, 5.5) && Number.isInteger(r.rooms * 2) &&
     num(r.netRent, 0, MAX_RENT, true) &&
     (r.handover === null || (typeof r.handover === "string" && isIsoDate(r.handover)))
@@ -95,12 +116,26 @@ function isFlowState(v: unknown): v is FlowState {
   );
 }
 
+function normalise(s: FlowState): FlowState {
+  if (!s.rent) return s;
+  const r = s.rent as Partial<RentInput> & Pick<RentInput, "rooms" | "netRent" | "handover">;
+  return { ...s, rent: { rooms: r.rooms, netRent: r.netRent, handover: r.handover, canton: r.canton ?? null, plz: r.plz ?? null, place: r.place ?? null } };
+}
+
+/** The trust boundary as a function: the parsed state, or null for anything the forms could not have produced. */
+export function parseFlow(raw: string): FlowState | null {
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    return isFlowState(parsed) ? normalise(parsed) : null;
+  } catch {
+    return null;
+  }
+}
+
 export function loadFlow(storage: Pick<Storage, "getItem"> | null): FlowState {
   try {
     const raw = storage?.getItem(STORAGE_KEY);
-    if (!raw) return initialFlowState;
-    const parsed: unknown = JSON.parse(raw);
-    return isFlowState(parsed) ? parsed : initialFlowState;
+    return (raw && parseFlow(raw)) || initialFlowState;
   } catch {
     return initialFlowState;
   }

@@ -11,6 +11,7 @@ import { Notice } from "@/components/ui/Notice";
 import { cn } from "@/components/ui/cn";
 import { EXPERT_ANSWER_TIME, useExpertDialog } from "@/components/shell/ExpertDialog";
 import { ClauseDetail } from "@/components/contract/ClauseDetail";
+import { AnimatePresence, m } from "motion/react";
 import { ClauseList } from "@/components/contract/ClauseList";
 import { LetterDialog } from "@/components/contract/LetterDialog";
 import { EmptyState } from "@/components/EmptyState";
@@ -23,10 +24,11 @@ import { services } from "@/services";
 import { prices, type Analysis } from "@/services/types";
 import { contractInput, setContractFile } from "@/state/contract-file";
 import { useFlow } from "@/state/FlowProvider";
+import { PageTransition } from "@/components/motion/PageTransition";
 
-const link = "inline-flex min-h-11 items-center gap-2 font-semibold text-petrol underline underline-offset-2 hover:text-ink";
+const link = "inline-flex min-h-11 items-center gap-2 font-semibold text-green-ink link-draw";
 
-export default function ErgebnisPage() {
+function ErgebnisPage() {
   const { state, dispatch, ready } = useFlow();
   const router = useRouter();
   const expert = useExpertDialog();
@@ -104,12 +106,12 @@ export default function ErgebnisPage() {
     setDeleting(true);
     setContractFile(null);
     dispatch({ type: "clearContract" });
-    router.push("/vertrag");
+    router.push("/vertrag", { transitionTypes: ["nav-back"] });
   }
 
   return (
     <div className={frame}>
-      <StepHeader back="/vertrag" step={3} label="Ergebnis" />
+      <StepHeader back="/vertrag" step={3} />
       <div className="mt-6 flex flex-col gap-3 lg:mt-8 lg:flex-row lg:flex-wrap lg:items-center lg:gap-x-5">
         <h1 className="t-h1">Wir haben {a.totalClauses} Klauseln geprüft</h1>
         <div className="flex flex-wrap gap-2">
@@ -132,7 +134,7 @@ export default function ErgebnisPage() {
             <h2 id="clauses-title" className="t-h2 lg:hidden">
               Weitere Klauseln
             </h2>
-            <p className="t-label-mono text-ink-2 max-lg:hidden">{a.fileName}</p>
+            <p className="t-meta max-lg:hidden">{a.fileName}</p>
             <ClauseList clauses={a.clauses} selectedId={selected?.id ?? null} onSelect={select} />
           </section>
 
@@ -151,7 +153,7 @@ export default function ErgebnisPage() {
             </div>
             <button type="button" onClick={deleteNow} className={cn(link, "t-body-s self-start lg:self-center")}>
               <Trash2 size={18} aria-hidden />
-              Jetzt löschen
+              <span className="ld">Jetzt löschen</span>
             </button>
           </Card>
         </div>
@@ -159,8 +161,13 @@ export default function ErgebnisPage() {
         <div className="flex flex-col gap-5 max-lg:contents lg:sticky lg:top-24">
           {selected && (
             <div ref={detailRef} className="scroll-mt-20 max-lg:order-1">
-              <Card className="max-lg:border-[1.5px] max-lg:border-ink">
-                <ClauseDetail clause={selected} source={a.source} onLetter={() => setLetterOpen(true)} />
+              <Card className="max-lg:border-[1.5px] max-lg:border-forest">
+                {/* Switching clauses crossfades the detail with a small rise instead of a hard swap. */}
+                <AnimatePresence mode="wait" initial={false}>
+                  <m.div key={selected.id} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -4 }} transition={{ duration: 0.18 }}>
+                    <ClauseDetail clause={selected} source={a.source} onLetter={() => setLetterOpen(true)} />
+                  </m.div>
+                </AnimatePresence>
               </Card>
             </div>
           )}
@@ -197,7 +204,7 @@ export default function ErgebnisPage() {
           </div>
           <Link href="/naechste-schritte" className={cn(link, "self-start max-lg:order-5")}>
             <ArrowRight size={18} aria-hidden />
-            Alle nächsten Schritte ansehen
+            <span className="ld">Alle nächsten Schritte ansehen</span>
           </Link>
         </div>
       </div>
@@ -206,5 +213,13 @@ export default function ErgebnisPage() {
         <LetterDialog text={selected.letter} open={letterOpen} onClose={() => setLetterOpen(false)} />
       )}
     </div>
+  );
+}
+
+export default function Route() {
+  return (
+    <PageTransition>
+      <ErgebnisPage />
+    </PageTransition>
   );
 }

@@ -6,6 +6,8 @@ import { Page, PageTop } from "@/components/challenge/PageTop";
 import { Skeleton } from "@/components/Skeleton";
 import { columns } from "@/components/layout";
 import { useChallenge } from "@/components/challenge/useChallenge";
+import { isZurich } from "@/state/flow";
+import { cantonName } from "@/domain/rent/cantons";
 import { EXPERT_ANSWER_TIME, useExpertDialog } from "@/components/shell/ExpertDialog";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
@@ -18,6 +20,7 @@ import { formatChfDash } from "@/domain/money";
 import { daysLeftText, WEEKEND_HINT } from "@/domain/deadline/deadline";
 import { DemoDateHint } from "@/components/DemoDateHint";
 import { prices } from "@/services/types";
+import { PageTransition } from "@/components/motion/PageTransition";
 
 type Step = {
   key: string;
@@ -31,7 +34,7 @@ type Step = {
   extra?: ReactNode;
 };
 
-export default function NaechsteSchrittePage() {
+function NaechsteSchrittePage() {
   const { ready, deadline, rent, dispatch } = useChallenge();
   const { open } = useExpertDialog();
   const router = useRouter();
@@ -91,13 +94,13 @@ export default function NaechsteSchrittePage() {
       cta: "Begleitung wählen",
       onClick: () => {
         dispatch({ type: "setFiling", filing: "begleitung" });
-        router.push("/anfechtung");
+        router.push("/anfechtung", { transitionTypes: ["nav-forward"] });
       },
     },
   ];
   // Expired deadline: the challenge is no longer the most urgent step, so it moves to the end.
   const steps = expired ? [...others, challenge] : [challenge, ...others];
-  const zh = rent?.plz.startsWith("80") ?? false;
+  const zh = rent ? isZurich(rent) : false;
 
   return (
     <Page>
@@ -130,7 +133,7 @@ export default function NaechsteSchrittePage() {
                   <span
                     className={cn(
                       "grid size-9 shrink-0 place-items-center rounded-full text-[15px]/5 font-semibold",
-                      s.highlight ? "bg-mark" : "bg-surface",
+                      s.highlight ? "bg-amber" : "bg-surface",
                     )}
                     aria-hidden
                   >
@@ -140,7 +143,7 @@ export default function NaechsteSchrittePage() {
                     <h2 className="t-h3">{s.title}</h2>
                     {s.extra}
                     <p className="t-body-s mt-1.5 text-ink-2">{s.text}</p>
-                    <p className="mt-2 font-mono text-xs/4 text-muted">{s.meta}</p>
+                    <p className="mt-2 text-xs/4 text-muted">{s.meta}</p>
                   </div>
                 </div>
                 <Button
@@ -163,8 +166,8 @@ export default function NaechsteSchrittePage() {
             <h2 id="beratung-title" className="t-h3">
               Beratung in deiner Nähe
             </h2>
-            <p className="t-label-mono mt-2 text-ink-2">
-              {rent ? `Region ${rent.plz} ${rent.place} · ` : ""}Beispiele
+            <p className="t-meta mt-2">
+              {rent?.canton ? `Kanton ${cantonName(rent.canton)} · ` : rent?.plz ? `Region ${rent.plz} ${rent.place ?? ""} · ` : ""}Beispiele
             </p>
             <ul className="mt-5 flex flex-col gap-3">
               <li>
@@ -191,5 +194,13 @@ export default function NaechsteSchrittePage() {
         </aside>
       </div>
     </Page>
+  );
+}
+
+export default function Route() {
+  return (
+    <PageTransition>
+      <NaechsteSchrittePage />
+    </PageTransition>
   );
 }

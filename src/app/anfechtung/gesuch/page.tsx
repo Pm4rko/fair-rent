@@ -7,6 +7,7 @@ import { Skeleton } from "@/components/Skeleton";
 import { columns } from "@/components/layout";
 import { PetitionPreview } from "@/components/challenge/PetitionPreview";
 import { useChallenge } from "@/components/challenge/useChallenge";
+import { hasAddress, isZurich } from "@/state/flow";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Notice } from "@/components/ui/Notice";
@@ -15,11 +16,12 @@ import { paymentMethodLabel } from "@/components/contract/checkout";
 import { formatChfDash } from "@/domain/money";
 import { services } from "@/services";
 import { prices, type PaymentMethod } from "@/services/types";
+import { PageTransition } from "@/components/motion/PageTransition";
 
-const top = { back: "/anfechtung", step: 2, stepLabel: "Gesuch", title: "Dein Gesuch an die Schlichtungsbehörde" };
+const top = { back: "/anfechtung", step: 2, title: "Dein Gesuch an die Schlichtungsbehörde" };
 const methods: PaymentMethod[] = ["twint", "card", "postfinance", "invoice"];
 
-export default function GesuchPage() {
+function GesuchPage() {
   const { ready, state, dispatch, rent, today, canPrepare } = useChallenge();
   const router = useRouter();
   const [pay, setPay] = useState<"idle" | "busy" | "error">("idle");
@@ -29,7 +31,7 @@ export default function GesuchPage() {
       <Skeleton />
     );
   // The petition states that the 30-day deadline is met, so it is only offered while the deadline runs.
-  if (!rent?.handover || !canPrepare)
+  if (!rent?.handover || !hasAddress(rent) || !canPrepare)
     return (
       <Page>
         <PageTop {...top} />
@@ -48,7 +50,7 @@ export default function GesuchPage() {
   const setFiling = (filing: "self" | "begleitung") => dispatch({ type: "setFiling", filing });
   function download() {
     window.print();
-    router.push("/anfechtung/bereit");
+    router.push("/anfechtung/bereit", { transitionTypes: ["nav-forward"] });
   }
   // Begleitung: FairRent files the petition, so nothing is printed; payment must succeed first.
   async function payBegleitung() {
@@ -58,7 +60,7 @@ export default function GesuchPage() {
       if (r.status === "redirect") return window.location.assign(r.url);
       if (r.status !== "paid") return setPay("error");
       dispatch({ type: "begleitungPaid" });
-      router.push("/anfechtung/bereit");
+      router.push("/anfechtung/bereit", { transitionTypes: ["nav-forward"] });
     } catch {
       setPay("error");
     }
@@ -76,7 +78,7 @@ export default function GesuchPage() {
           <Notice tone="info">
             Viele Schlichtungsbehörden haben ein eigenes Formular. Du kannst die Angaben aus diesem Gesuch dort übernehmen –
             der Inhalt bleibt gleich.
-            {!rent.plz.startsWith("80") && " Bitte prüfe, welche Schlichtungsbehörde für deinen Ort zuständig ist."}
+            {!isZurich(rent) && " Bitte prüfe, welche Schlichtungsbehörde für deinen Ort zuständig ist."}
           </Notice>
         </div>
 
@@ -114,12 +116,12 @@ export default function GesuchPage() {
             <dl className="divide-y divide-line rounded-[16px] border border-line">
               <div className="flex justify-between gap-4 px-4 py-3.5">
                 <dt className="t-body-s text-ink-2">Schlichtungsverfahren</dt>
-                <dd className="t-number-mono">{formatChfDash(0)}</dd>
+                <dd className="t-num-m">{formatChfDash(0)}</dd>
               </div>
               {begleitung && (
                 <div className="flex justify-between gap-4 px-4 py-3.5">
                   <dt className="t-body-s text-ink-2">Begleitung FairRent</dt>
-                  <dd className="t-number-mono">{formatChfDash(prices.begleitung)}</dd>
+                  <dd className="t-num-m">{formatChfDash(prices.begleitung)}</dd>
                 </div>
               )}
               <div className="flex justify-between gap-4 px-4 py-3.5 text-base/6 font-semibold">
@@ -131,7 +133,7 @@ export default function GesuchPage() {
             {begleitung && paid ? (
               <>
                 <Notice tone="erfolg">Begleitung bezahlt – wir übernehmen den Versand.</Notice>
-                <Button variant="primary" arrow href="/anfechtung/bereit" className="w-full">
+                <Button variant="primary" arrow href="/anfechtung/bereit" transitionTypes={["nav-forward"]} className="w-full">
                   Weiter
                 </Button>
               </>
@@ -155,5 +157,13 @@ export default function GesuchPage() {
         </aside>
       </div>
     </Page>
+  );
+}
+
+export default function Route() {
+  return (
+    <PageTransition>
+      <GesuchPage />
+    </PageTransition>
   );
 }

@@ -1,9 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { ChevronRight } from "lucide-react";
+import { AlertTriangle, CheckCircle2, ChevronRight, XCircle } from "lucide-react";
+import { IconTile } from "@/components/ui/IconTile";
 import { Badge } from "@/components/ui/Badge";
-import { cn, press } from "@/components/ui/cn";
+import { cn, lift, press } from "@/components/ui/cn";
 import type { Clause, ClauseStatus } from "@/domain/contract/types";
 
 export const statusBadge: Record<ClauseStatus, { tone: "ok" | "warn" | "bad"; label: string }> = {
@@ -11,7 +12,11 @@ export const statusBadge: Record<ClauseStatus, { tone: "ok" | "warn" | "bad"; la
   pruefen: { tone: "warn", label: "Prüfen" },
   auffaellig: { tone: "bad", label: "Auffällig" },
 };
-const bar: Record<ClauseStatus, string> = { ok: "bg-ok", pruefen: "bg-warn", auffaellig: "bg-bad" };
+const statusIcon = {
+  ok: { icon: CheckCircle2, tone: "green" },
+  pruefen: { icon: AlertTriangle, tone: "warn" },
+  auffaellig: { icon: XCircle, tone: "bad" },
+} as const;
 
 type Props = { clauses: Clause[]; selectedId: string | null; onSelect: (id: string) => void };
 
@@ -29,22 +34,24 @@ export function ClauseList({ clauses, selectedId, onSelect }: Props) {
           const selectable = c.status !== "ok";
           const body = (
             <>
-              <span className={cn("w-1 shrink-0 self-stretch rounded-full", bar[c.status])} aria-hidden />
+              <IconTile icon={statusIcon[c.status].icon} tone={statusIcon[c.status].tone} size={36} />
               <span className="flex min-w-0 flex-1 flex-col gap-2">
                 <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                  <span className="t-label-mono text-ink-2">
-                    {c.paragraph}&nbsp;&nbsp;{c.title}
+                  <span className="t-meta">
+                    {c.paragraph} · {c.title}
                   </span>
                   <Badge tone={statusBadge[c.status].tone}>{statusBadge[c.status].label}</Badge>
                 </span>
                 <span className="t-body text-ink">{c.text}</span>
               </span>
-              {selectable && !selected && <ChevronRight size={20} className="mt-1 shrink-0 text-ink-2" aria-hidden />}
+              {selectable && !selected && (
+                <ChevronRight size={20} className="nudge mt-2 shrink-0 text-ink-2" aria-hidden />
+              )}
             </>
           );
           const cls = cn(
             "flex w-full gap-4 rounded-[16px] border px-4 py-4 text-left lg:px-5",
-            selected ? "border-[1.5px] border-ink bg-mark-soft" : "border-line bg-paper",
+            selected ? "border-forest bg-green-soft ring-1 ring-forest" : "border-line bg-paper",
           );
           return (
             <li key={c.id}>
@@ -53,7 +60,7 @@ export function ClauseList({ clauses, selectedId, onSelect }: Props) {
                   type="button"
                   aria-pressed={selected}
                   onClick={() => onSelect(c.id)}
-                  className={cn(cls, press, !selected && "hover:border-line-strong")}
+                  className={cn(cls, selected ? press : cn("group", lift))}
                 >
                   {body}
                 </button>
@@ -69,9 +76,9 @@ export function ClauseList({ clauses, selectedId, onSelect }: Props) {
           type="button"
           aria-expanded={all}
           onClick={() => setAll(!all)}
-          className="t-body-s -my-1 min-h-11 self-start text-ink-2 underline-offset-2 hover:underline"
+          className="t-body-s -my-1 min-h-11 self-start text-ink-2 hover:text-ink"
         >
-          {all ? "Nur auffällige Klauseln zeigen" : `… ${hidden} weitere unauffällige Klauseln`}
+          <span className="word-draw">{all ? "Nur auffällige Klauseln zeigen" : `… ${hidden} weitere unauffällige Klauseln`}</span>
         </button>
       )}
     </div>

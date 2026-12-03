@@ -3,13 +3,13 @@ import type { IsoDate } from "@/domain/date";
 import type { RentInput } from "@/state/flow";
 import { cn } from "@/components/ui/cn";
 
-type Props = { rent: RentInput & { handover: IsoDate }; previousRent: number | null; hardship: boolean | null; today: IsoDate; className?: string };
+type Props = { rent: RentInput & { handover: IsoDate; plz: string; place: string }; previousRent: number | null; hardship: boolean | null; today: IsoDate; className?: string };
 
 /** The petition letter; `data-print` makes it the only thing print.css lets through. */
 export function PetitionPreview({ rent, previousRent, hardship, today, className }: Props) {
   const p = buildPetition({ ...rent, previousRent, hardship, today });
   return (
-    <article data-print aria-label="Gesuch" className={cn("rounded-card bg-paper p-6 shadow-card lg:px-10 lg:py-12", className)}>
+    <article data-print aria-label="Gesuch" className={cn("rounded-card border border-line bg-paper p-6 lg:px-10 lg:py-12", className)}>
       <div className="t-body-s flex flex-col gap-5 text-ink-2 sm:flex-row sm:justify-between sm:gap-10">
         <p>
           [Dein Name]
@@ -17,7 +17,7 @@ export function PetitionPreview({ rent, previousRent, hardship, today, className
           [Deine Adresse], {rent.plz} {rent.place}
         </p>
         <p className="sm:max-w-[240px]">
-          <span className="t-label-mono block text-ink-2">Einschreiben</span>
+          <span className="t-meta block">Einschreiben</span>
           {p.authority}
         </p>
       </div>

@@ -1,12 +1,14 @@
-import { findComparables } from "@/domain/rent/demo-listings";
+import { compareAllCantons, type CantonComparison } from "@/domain/rent/compare";
+import { BFS_SOURCE } from "@/domain/rent/bfs";
 import type { RentDataSource } from "./types";
 
-export class DemoRentData implements RentDataSource {
-  readonly isSimulated = true;
-  async comparables(q: { plz: string; rooms: number }): Promise<number[]> {
-    return findComparables(q.plz, q.rooms);
+/** Official BFS averages (Strukturerhebung 2024) by canton and rooms: real data, no simulation. */
+export class BfsRentData implements RentDataSource {
+  readonly isSimulated = false;
+  compare(netRent: number, rooms: number): CantonComparison[] {
+    return compareAllCantons(netRent, rooms);
   }
   describe(): string {
-    return "Beispieldaten";
+    return BFS_SOURCE;
   }
 }

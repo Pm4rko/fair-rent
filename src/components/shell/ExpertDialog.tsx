@@ -79,7 +79,7 @@ function ExpertForm({ topic, onCancel }: { topic: Topic; onCancel: () => void })
           <ul className="flex flex-col gap-3">
             {facts.map((f) => (
               <li key={f} className="flex gap-3">
-                <CircleCheck size={20} className="mt-0.5 shrink-0 text-petrol" aria-hidden />
+                <CircleCheck size={20} className="mt-0.5 shrink-0 text-green-ink" aria-hidden />
                 {f}
               </li>
             ))}
@@ -93,7 +93,7 @@ function ExpertForm({ topic, onCancel }: { topic: Topic; onCancel: () => void })
               rows={3}
               value={message}
               onChange={(e) => setMessage(e.target.value)}
-              className="t-body w-full resize-y rounded-input border border-line-strong bg-paper px-4 py-3 text-ink transition-colors duration-100 hover:border-ink focus:border-ink"
+              className="t-body w-full resize-y rounded-input border border-edge bg-paper px-4 py-3 text-ink transition-colors duration-100 hover:border-forest focus:border-green"
             />
           </div>
           {services.expertReview.isSimulated && <Notice tone="demo">Testmodus – es wird nichts gesendet.</Notice>}

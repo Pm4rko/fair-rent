@@ -5,14 +5,15 @@ import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Chip } from "@/components/ui/Chip";
-import { Field } from "@/components/ui/Field";
+import { Field, SelectField } from "@/components/ui/Field";
 import { Notice } from "@/components/ui/Notice";
 import type { Assessment } from "@/domain/challenge/assess";
 import { daysLeftText, WEEKEND_HINT, type DeadlineInfo } from "@/domain/deadline/deadline";
 import { DemoDateHint } from "@/components/DemoDateHint";
 import { formatDateCh, type IsoDate } from "@/domain/date";
 import { formatChf, formatChfDash, parseChf } from "@/domain/money";
-import { MAX_RENT, type RentInput } from "@/state/flow";
+import { hasAddress, isZurich, MAX_RENT, type RentInput } from "@/state/flow";
+import { CANTONS, cantonName } from "@/domain/rent/cantons";
 import { validateRentForm, type RentFormErrors, type RentFormValues } from "@/components/rent/rent-form";
 import { useChallenge } from "./useChallenge";
 
@@ -21,7 +22,7 @@ export function DeadlineCard({ deadline, handover, onAdvice }: { deadline: Deadl
   const end = formatDateCh(deadline.deadline);
   if (deadline.status === "running")
     return (
-      <section aria-label="Frist" className="rounded-card border-[1.5px] border-warn/50 bg-warn-soft p-5 lg:p-6">
+      <section aria-label="Frist" className="rounded-card border-[1.5px] border-amber/70 bg-amber-soft p-5 lg:p-6">
         <p className="t-body-s inline-flex items-center gap-1.5 text-warn">
           <Clock size={16} strokeWidth={2} aria-hidden />
           {daysLeftText(deadline.daysLeft)}
@@ -94,7 +95,9 @@ const rowCls = "flex items-center justify-between gap-4 px-4 py-3.5";
 /** «Deine Angaben»: shows the facts or, without Mietbeginn/Nettomiete, the inline mini-form. */
 export function ChallengeFacts() {
   const { state, dispatch, rent, assessment } = useChallenge();
-  const [editing, setEditing] = useState(!rent?.handover);
+  // The petition needs Mietbeginn and the flat's address; open the form while either is missing.
+  const complete = !!rent?.handover && !!rent && hasAddress(rent);
+  const [editing, setEditing] = useState(!complete);
   const [prevText, setPrevText] = useState(state.previousRent ? formatChf(state.previousRent) : "");
   // Same limit as the flow loader, so a stored value never invalidates the session on reload.
   const parsePrev = (t: string) => {
@@ -136,32 +139,39 @@ export function ChallengeFacts() {
               ref={editRef}
               type="button"
               onClick={() => setEditing(true)}
-              className="-my-3 min-h-11 px-1 text-sm/5 font-semibold text-petrol underline underline-offset-4"
+              className="-my-3 min-h-11 px-1 text-sm/5 font-semibold text-green-ink link-draw"
             >
-              Ändern
+              <span className="ld">Ändern</span>
             </button>
           )}
         </div>
   
-        {editing || !rent?.handover ? (
+        {editing || !rent?.handover || !hasAddress(rent) ? (
           <RentMiniForm
             initial={rent}
             onSave={(r) => {
               dispatch({ type: "setRent", rent: r });
               closeForm();
             }}
-            onCancel={rent?.handover ? closeForm : undefined}
+            onCancel={complete ? closeForm : undefined}
           />
         ) : (
           <div className="mt-4 flex flex-col gap-5">
             <dl className="divide-y divide-line rounded-[16px] border border-line">
               <div className={rowCls}>
                 <dt className="t-body-s text-ink-2">Mietbeginn (Einzug)</dt>
-                <dd className="t-number-mono">{formatDateCh(rent.handover)}</dd>
+                <dd className="t-num-m">{formatDateCh(rent.handover)}</dd>
               </div>
               <div className={rowCls}>
                 <dt className="t-body-s text-ink-2">Nettomiete heute</dt>
-                <dd className="t-number-mono">{formatChfDash(rent.netRent)}</dd>
+                <dd className="t-num-m">{formatChfDash(rent.netRent)}</dd>
+              </div>
+              <div className={rowCls}>
+                <dt className="t-body-s text-ink-2">Wohnung</dt>
+                <dd className="t-num-m text-right">
+                  {rent.plz} {rent.place}
+                  {rent.canton && ` (${cantonName(rent.canton)})`}
+                </dd>
               </div>
             </dl>
   
@@ -191,7 +201,7 @@ export function ChallengeFacts() {
               <legend className="text-sm/5 font-semibold text-ink">Hast du die Wohnung aus einer Zwangslage gemietet?</legend>
               <p id={hardshipId} className="t-body-s -mt-1 text-muted">
                 Zum Beispiel wegen einer persönlichen Notlage oder weil es am Ort kaum freie Wohnungen gibt.
-                {rent.plz.startsWith("80") &&
+                {isZurich(rent) &&
                   " Im Kanton Zürich herrscht Wohnungsmangel – deshalb gilt dort die Formularpflicht."}
               </p>
               <div className="flex gap-2">
@@ -216,8 +226,9 @@ function RentMiniForm({ initial, onSave, onCancel }: FormProps) {
   const [values, setValues] = useState<RentFormValues>({
     handover: initial?.handover ?? "",
     netRent: initial ? String(initial.netRent) : "",
-    location: initial ? `${initial.plz} ${initial.place}`.trim() : "",
+    location: initial?.plz ? `${initial.plz} ${initial.place ?? ""}`.trim() : "",
     rooms: initial ? String(initial.rooms) : "",
+    canton: initial?.canton ?? "",
   });
   const [errors, setErrors] = useState<RentFormErrors>({});
   const set = (k: keyof RentFormValues) => (e: { target: { value: string } }) => setValues({ ...values, [k]: e.target.value });
@@ -228,14 +239,15 @@ function RentMiniForm({ initial, onSave, onCancel }: FormProps) {
     if (r.ok) return onSave(r.rent);
     setErrors(r.errors);
     // Fields in visual order; focus the first invalid one so keyboard and screen-reader users land on the error.
-    const first = (["handover", "netRent", "location", "rooms"] as const).find((k) => r.errors[k]);
+    const first = (["handover", "netRent", "rooms", "canton", "location"] as const).find((k) => r.errors[k]);
     document.getElementById(`${id}-${first}`)?.focus();
   }
 
   return (
     <form onSubmit={submit} noValidate className="mt-2 flex flex-col gap-5">
       <p className="t-body-s text-muted">
-        Für Frist und Gesuch brauchen wir diese Angaben. Sie bleiben nur in diesem Browser.
+        Für Frist und Gesuch brauchen wir diese Angaben, auch die Adresse der Wohnung: Das Gesuch geht an die
+        Schlichtungsbehörde dort. Die Angaben bleiben nur in diesem Browser.
       </p>
       <div className="grid gap-5 sm:grid-cols-2">
         <Field id={`${id}-handover`} label="Mietbeginn / Übergabe" type="date" value={values.handover} onChange={set("handover")} error={errors.handover} />
@@ -250,15 +262,6 @@ function RentMiniForm({ initial, onSave, onCancel }: FormProps) {
           error={errors.netRent}
         />
         <Field
-          id={`${id}-location`}
-          label="PLZ und Ort"
-          placeholder="z. B. 8004 Zürich"
-          autoComplete="off"
-          value={values.location}
-          onChange={set("location")}
-          error={errors.location}
-        />
-        <Field
           id={`${id}-rooms`}
           label="Zimmer"
           inputMode="decimal"
@@ -266,6 +269,24 @@ function RentMiniForm({ initial, onSave, onCancel }: FormProps) {
           value={values.rooms}
           onChange={set("rooms")}
           error={errors.rooms}
+        />
+        <SelectField id={`${id}-canton`} label="Kanton" value={values.canton} onChange={set("canton")} error={errors.canton}>
+          <option value="">Bitte wählen</option>
+          {CANTONS.map((c) => (
+            <option key={c.code} value={c.code}>
+              {c.name}
+            </option>
+          ))}
+        </SelectField>
+        <Field
+          className="sm:col-span-2"
+          id={`${id}-location`}
+          label="PLZ und Ort der Wohnung"
+          placeholder="z. B. 8004 Zürich"
+          autoComplete="off"
+          value={values.location}
+          onChange={set("location")}
+          error={errors.location}
         />
       </div>
       <div className="flex flex-col gap-2 sm:flex-row">

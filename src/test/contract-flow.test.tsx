@@ -33,7 +33,7 @@ describe("contract upload", () => {
     render(<VertragPage />, { wrapper: FlowProvider });
     upload(new File(["neuer"], "neu.pdf", { type: "application/pdf" }));
     expect(stored().contract).toEqual({ ...initialFlowState.contract, input: { kind: "file", name: "neu.pdf", size: 5 } });
-    expect(push).toHaveBeenCalledWith("/vertrag/vorabcheck");
+    expect(push).toHaveBeenCalledWith("/vertrag/vorabcheck", { transitionTypes: ["nav-forward"] });
   });
 
   it("re-uploading the same file after a reload keeps the payment", () => {

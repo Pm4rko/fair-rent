@@ -2,23 +2,24 @@ import type { ReactNode } from "react";
 import { BackLink } from "@/components/BackLink";
 import { frame } from "@/components/layout";
 import { Stepper } from "@/components/ui/Stepper";
+import { CHALLENGE_STEPS } from "@/components/flow-steps";
 
 /** Page frame of screens 07–10. */
 export function Page({ children }: { children: ReactNode }) {
   return <div className={frame}>{children}</div>;
 }
 
-type TopProps = { back: string; historyBack?: boolean; step?: number; stepLabel?: string; title: ReactNode; lead?: ReactNode; badge?: ReactNode };
-export function PageTop({ back, historyBack, step, stepLabel, title, lead, badge }: TopProps) {
+type TopProps = { back: string; historyBack?: boolean; step?: number; title: ReactNode; lead?: ReactNode; badge?: ReactNode };
+export function PageTop({ back, historyBack, step, title, lead, badge }: TopProps) {
   return (
     <div className="mb-6 flex flex-col gap-5 lg:mb-10 lg:gap-10">
       <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
         <BackLink href={back} historyBack={historyBack}>
           Zurück
         </BackLink>
-        {step && stepLabel && (
-          <div className="lg:w-80">
-            <Stepper step={step} total={3} label={stepLabel} />
+        {step && (
+          <div className="lg:shrink-0">
+            <Stepper steps={CHALLENGE_STEPS} current={step} />
           </div>
         )}
       </div>

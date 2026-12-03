@@ -15,6 +15,7 @@ import { prices } from "@/services/types";
 import { setContractFile } from "@/state/contract-file";
 import { useFlow } from "@/state/FlowProvider";
 import type { ContractRef } from "@/state/flow";
+import { PageTransition } from "@/components/motion/PageTransition";
 
 const costs = [
   { title: "Gratis-Vorabcheck", text: "Zeigt, wie viele Klauseln auffällig sind", price: prices.vorabcheck, free: true },
@@ -28,7 +29,7 @@ const steps = [
   ["Details freischalten", "Erklärung & Musterbrief"],
 ];
 
-export default function VertragPage() {
+function VertragPage() {
   const { state, dispatch, ready } = useFlow();
   const router = useRouter();
 
@@ -41,12 +42,12 @@ export default function VertragPage() {
     const same = prev?.kind === "file" && input.kind === "file" && prev.name === input.name && prev.size === input.size;
     if (!same) dispatch({ type: "clearContract" });
     dispatch({ type: "setContractInput", input });
-    router.push("/vertrag/vorabcheck");
+    router.push("/vertrag/vorabcheck", { transitionTypes: ["nav-forward"] });
   }
 
   return (
     <div className={frame}>
-      <StepHeader back="/" step={1} label="Hochladen" />
+      <StepHeader back="/" step={1} />
       <h1 className="t-h1 mt-6 lg:mt-8">Lass deinen Mietvertrag prüfen</h1>
       <p className="mt-2 text-base/6 lg:text-lg/7 max-w-[776px] text-ink-2 lg:mt-3">
         Wir markieren auffällige Klauseln und erklären sie in einfacher Sprache
@@ -57,7 +58,7 @@ export default function VertragPage() {
         <div className="flex flex-col gap-6">
           <UploadZone onFile={({ name, size }) => start({ kind: "file", name, size })} />
 
-          <div className="flex flex-col gap-4 rounded-card bg-mark-soft p-5 lg:flex-row lg:items-center lg:gap-6 lg:py-4 lg:pr-5">
+          <div className="flex flex-col gap-4 rounded-card bg-green-soft p-5 lg:flex-row lg:items-center lg:gap-6 lg:py-4 lg:pr-5">
             <p className="t-body flex-1 text-ink">
               Kein Vertrag zur Hand? Teste<span className="max-lg:hidden"> FairRent</span> mit einem erfundenen Beispielvertrag.
             </p>
@@ -69,7 +70,7 @@ export default function VertragPage() {
           <ol className="hidden gap-3 lg:grid lg:grid-cols-3">
             {steps.map(([title, text], i) => (
               <li key={title} className="flex items-center gap-3 rounded-[16px] border border-line bg-paper px-4 py-4">
-                <span className="t-caption grid size-7 shrink-0 place-items-center rounded-full bg-ink text-paper" aria-hidden>
+                <span className="t-caption grid size-7 shrink-0 place-items-center rounded-full bg-forest text-paper" aria-hidden>
                   {i + 1}
                 </span>
                 <span className="flex flex-col">
@@ -114,5 +115,13 @@ export default function VertragPage() {
         </aside>
       </div>
     </div>
+  );
+}
+
+export default function Route() {
+  return (
+    <PageTransition>
+      <VertragPage />
+    </PageTransition>
   );
 }

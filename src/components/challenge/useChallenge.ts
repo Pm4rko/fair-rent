@@ -3,6 +3,7 @@ import { assessChallenge } from "@/domain/challenge/assess";
 import { computeChallengeDeadline } from "@/domain/deadline/deadline";
 import { services } from "@/services";
 import { useFlow } from "@/state/FlowProvider";
+import { hasAddress } from "@/state/flow";
 
 /** Derived challenge facts shared by screens 07–10; everything is recomputed from the flow state. */
 export function useChallenge() {
@@ -13,6 +14,8 @@ export function useChallenge() {
   const assessment = rent
     ? assessChallenge({ netRent: rent.netRent, previousRent: state.previousRent, hardship: state.hardship })
     : null;
-  const canPrepare = deadline?.status === "running" && assessment !== null && assessment.verdict !== "eher-nicht";
+  // The petition is addressed to the authority of the flat's place, so it also needs PLZ and Ort.
+  const canPrepare =
+    deadline?.status === "running" && assessment !== null && assessment.verdict !== "eher-nicht" && rent !== null && hasAddress(rent);
   return { state, dispatch, ready, today, rent, deadline, assessment, canPrepare };
 }

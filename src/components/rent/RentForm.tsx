@@ -12,8 +12,9 @@ import type { RentInput } from "@/state/flow";
 import { NettomieteDialog } from "./NettomieteDialog";
 import { prefillHash, readPrefill, ROOM_OPTIONS, validateRentForm, type RentFormErrors, type RentFormValues } from "./rent-form";
 
-const EMPTY: RentFormValues = { location: "", rooms: "", netRent: "", handover: "" };
-const KEYS = ["location", "rooms", "netRent", "handover"] as const;
+const EMPTY: RentFormValues = { location: "", rooms: "", netRent: "", handover: "", canton: "" };
+// Fields of the comparison form, in visual order; location and canton belong to the petition mini-form.
+const KEYS = ["rooms", "netRent", "handover"] as const;
 
 // The fragment exists only in the browser: null on the server, the live hash on the client.
 const onHashChange = (cb: () => void) => {
@@ -22,7 +23,8 @@ const onHashChange = (cb: () => void) => {
 };
 
 const fromRent = (r: RentInput): RentFormValues => ({
-  location: `${r.plz} ${r.place}`.trim(),
+  location: "",
+  canton: r.canton ?? "",
   rooms: r.rooms === 5.5 ? "5+" : String(r.rooms),
   netRent: formatChf(r.netRent),
   handover: r.handover ?? "",
@@ -32,7 +34,7 @@ const fromRent = (r: RentInput): RentFormValues => ({
 export function RentForm() {
   const { state, ready } = useFlow();
   const hash = useSyncExternalStore(onHashChange, () => window.location.hash, () => null);
-  if (!ready || hash === null) return <div className="h-[640px] motion-safe:animate-pulse rounded-card bg-paper shadow-card" aria-hidden />;
+  if (!ready || hash === null) return <div className="h-[640px] motion-safe:animate-pulse rounded-card bg-paper" aria-hidden />;
   const query: Partial<RentFormValues> = readPrefill(hash);
   const fromQuery = KEYS.some((k) => query[k]);
   const initial = fromQuery
@@ -46,7 +48,7 @@ export function RentForm() {
 }
 
 function FullForm({ initial, initialErrors }: { initial: RentFormValues; initialErrors: RentFormErrors }) {
-  const { dispatch } = useFlow();
+  const { state, dispatch } = useFlow();
   const router = useRouter();
   const id = useId();
   const [v, setV] = useState(initial);
@@ -67,24 +69,15 @@ function FullForm({ initial, initialErrors }: { initial: RentFormValues; initial
       document.getElementById(`${id}-${first}`)?.focus();
       return;
     }
-    dispatch({ type: "setRent", rent: live.rent });
-    router.push("/vergleich/ergebnis");
+    // Keep the canton and an address already given for the petition: the same flat, new numbers.
+    const prev = state.rent;
+    dispatch({ type: "setRent", rent: { ...live.rent, canton: live.rent.canton ?? prev?.canton ?? null, plz: prev?.plz ?? null, place: prev?.place ?? null } });
+    router.push("/vergleich/ergebnis", { transitionTypes: ["nav-forward"] });
   }
 
   return (
     <Card>
       <form onSubmit={submit} noValidate className="flex flex-col gap-7">
-        <Field
-          id={`${id}-location`}
-          label="PLZ oder Ort"
-          placeholder="z. B. 8004 Zürich"
-          hint="Bleibt in deinem Browser – wird nicht an uns übertragen."
-          value={v.location}
-          onChange={(e) => set("location")(e.target.value)}
-          error={errors.location}
-          ok={ok("location")}
-        />
-
         <div role="group" aria-labelledby={`${id}-rooms-label`} aria-describedby={errors.rooms ? `${id}-rooms-error` : undefined} className="flex flex-col gap-2">
           <p id={`${id}-rooms-label`} className="text-sm/5 font-semibold text-ink">Anzahl Zimmer</p>
           <div className="flex flex-wrap gap-2">
@@ -118,10 +111,10 @@ function FullForm({ initial, initialErrors }: { initial: RentFormValues; initial
           <button
             type="button"
             onClick={() => setHelpOpen(true)}
-            className="inline-flex h-11 items-center gap-2 self-start text-[15px]/5 font-medium text-petrol underline underline-offset-4 hover:decoration-2"
+            className="inline-flex h-11 items-center gap-2 self-start text-[15px]/5 font-medium text-green-ink link-draw"
           >
             <CircleHelp size={18} strokeWidth={2} aria-hidden />
-            Wo finde ich die Nettomiete?
+            <span className="ld">Wo finde ich die Nettomiete?</span>
           </button>
         </div>
 
@@ -136,7 +129,7 @@ function FullForm({ initial, initialErrors }: { initial: RentFormValues; initial
           ok={ok("handover")}
         />
 
-        <Button type="submit" variant="primary" arrow className="w-full lg:w-auto lg:self-start">
+        <Button type="submit" variant="primary" arrow magnetic className="w-full lg:w-auto lg:self-start">
           Miete vergleichen
         </Button>
       </form>
@@ -149,28 +142,22 @@ function FullForm({ initial, initialErrors }: { initial: RentFormValues; initial
 export function QuickRentForm() {
   const { dispatch, ready } = useFlow();
   const router = useRouter();
-  const [v, setV] = useState({ location: "", rooms: "", netRent: "" });
+  const [v, setV] = useState({ rooms: "", netRent: "" });
 
   function submit(e: FormEvent) {
     e.preventDefault();
     if (!ready) return; // actions before hydration would be overwritten
-    const r = validateRentForm({ ...v, handover: "" });
+    const r = validateRentForm({ ...v, location: "", handover: "", canton: "" });
     if (r.ok) {
       dispatch({ type: "setRent", rent: r.rent });
-      router.push("/vergleich/ergebnis");
+      router.push("/vergleich/ergebnis", { transitionTypes: ["nav-forward"] });
       return;
     }
-    router.push(`/vergleich${prefillHash(v)}`);
+    router.push(`/vergleich${prefillHash(v)}`, { transitionTypes: ["nav-forward"] });
   }
 
   return (
     <form onSubmit={submit} noValidate className="flex flex-col gap-5">
-      <Field
-        label="PLZ oder Ort"
-        placeholder="z. B. 8004 Zürich"
-        value={v.location}
-        onChange={(e) => setV({ ...v, location: e.target.value })}
-      />
       <div className="grid grid-cols-2 gap-3">
         <Field
           label="Zimmer"
@@ -188,7 +175,7 @@ export function QuickRentForm() {
           onChange={(e) => setV({ ...v, netRent: e.target.value })}
         />
       </div>
-      <Button type="submit" variant="primary" arrow className="mt-1 w-full">
+      <Button type="submit" variant="primary" arrow magnetic className="mt-1 w-full">
         Miete vergleichen
       </Button>
     </form>

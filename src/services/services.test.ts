@@ -9,10 +9,12 @@ describe("services (demo)", () => {
     expect(services.clock.today()).toBe("2026-11-09");
   });
 
-  it("rentData returns comparables and is simulated", async () => {
-    const c = await services.rentData.comparables({ plz: "8004", rooms: 3.5 });
-    expect(c.length).toBe(146);
-    expect(services.rentData.describe()).toBe("Beispieldaten");
+  it("rentData uses the real BFS averages for all cantons", () => {
+    const c = services.rentData.compare(2150, 3.5);
+    expect(c).toHaveLength(26);
+    expect(c.find((x) => x.canton === "ZH")?.avg).toBe(1874);
+    expect(services.rentData.isSimulated).toBe(false);
+    expect(services.rentData.describe()).toBe("BFS, Strukturerhebung 2024");
   });
 
   it("precheck counts sample contract", async () => {
@@ -37,8 +39,8 @@ describe("services (demo)", () => {
     expect(await services.payment.pay({ plan: "details", method: "twint", amountChf: prices.details })).toEqual({ status: "paid" });
   });
 
-  it("every service is simulated, including the fixed demo clock", () => {
-    for (const s of Object.values(services)) expect(s.isSimulated).toBe(true);
+  it("every service except the BFS rent data is simulated, including the fixed demo clock", () => {
+    for (const [name, s] of Object.entries(services)) expect(s.isSimulated).toBe(name !== "rentData");
     expect(selectClock("2026-12-24").isSimulated).toBe(true);
     expect(selectClock("system").isSimulated).toBe(false);
   });

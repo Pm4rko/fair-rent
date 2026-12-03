@@ -9,6 +9,9 @@ import { Skeleton } from "@/components/Skeleton";
 import { columns } from "@/components/layout";
 import { PetitionPreview } from "@/components/challenge/PetitionPreview";
 import { useChallenge } from "@/components/challenge/useChallenge";
+import { hasAddress } from "@/state/flow";
+import { useSignedIn } from "@/lib/use-signed-in";
+import { setReminderAction } from "@/app/konto/actions";
 import { EXPERT_ANSWER_TIME, useExpertDialog } from "@/components/shell/ExpertDialog";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
@@ -19,19 +22,21 @@ import { cn } from "@/components/ui/cn";
 import { addDays, formatDateCh, type IsoDate } from "@/domain/date";
 import { WEEKEND_HINT } from "@/domain/deadline/deadline";
 import { services } from "@/services";
+import { PageTransition } from "@/components/motion/PageTransition";
 
-const top = { back: "/anfechtung/gesuch", step: 3, stepLabel: "Fertig", title: "Dein Gesuch ist bereit" };
+const top = { back: "/anfechtung/gesuch", step: 3, title: "Dein Gesuch ist bereit" };
 type Reminder = { status: "idle" | "busy" | "error" } | { status: "done"; dates: IsoDate[] };
 
-export default function BereitPage() {
+function BereitPage() {
   const { ready, state, dispatch, rent, today, deadline, canPrepare } = useChallenge();
   const { open } = useExpertDialog();
   const [reminder, setReminder] = useState<Reminder>({ status: "idle" });
+  const { signedIn } = useSignedIn();
   if (!ready)
     return (
       <Skeleton />
     );
-  if (!rent?.handover || !deadline || !canPrepare)
+  if (!rent?.handover || !hasAddress(rent) || !deadline || !canPrepare)
     return (
       <Page>
         <PageTop {...top} />
@@ -78,6 +83,8 @@ export default function BereitPage() {
     setReminder({ status: "busy" });
     try {
       const r = await services.reminders.schedule({ deadline: end });
+      // Signed in: the deadline is kept in the account so the reminder can go out by email.
+      if (signedIn) await setReminderAction(end);
       dispatch({ type: "reminderSet" });
       setReminder({ status: "done", dates: r.remindOn.filter((d) => d >= today) });
     } catch {
@@ -101,7 +108,7 @@ export default function BereitPage() {
                   <span
                     className={cn(
                       "grid size-9 shrink-0 place-items-center rounded-full text-[15px]/5 font-semibold",
-                      i === 0 ? "bg-ink text-paper" : "bg-surface text-ink",
+                      i === 0 ? "bg-forest text-paper" : "bg-surface text-ink",
                     )}
                     aria-hidden
                   >
@@ -133,6 +140,11 @@ export default function BereitPage() {
                       : `Die Frist endet am ${formatDateCh(end)} – reiche so bald wie möglich ein.`}
                 </Notice>
                 {services.reminders.isSimulated && <Notice tone="demo">Testmodus – es wird keine Erinnerung verschickt.</Notice>}
+                {!signedIn && (
+                  <Link href="/anmelden?zurueck=/anfechtung/bereit" className="link-draw inline-flex min-h-11 items-center self-start text-sm/5 font-semibold text-green-ink">
+                    <span className="ld">Mit einem Konto erinnern wir dich per E-Mail</span>
+                  </Link>
+                )}
               </>
             ) : (
               reminder.status === "error" && (
@@ -155,10 +167,10 @@ export default function BereitPage() {
             </Button>
             <Link
               href="/"
-              className="inline-flex min-h-11 items-center gap-2 self-start text-sm/5 font-semibold text-petrol underline underline-offset-4 lg:ml-2 lg:self-center"
+              className="inline-flex min-h-11 items-center gap-2 self-start text-sm/5 font-semibold text-green-ink link-draw lg:ml-2 lg:self-center"
             >
               <Home size={18} aria-hidden />
-              Zur Startseite
+              <span className="ld">Zur Startseite</span>
             </Link>
           </div>
         </div>
@@ -181,5 +193,13 @@ export default function BereitPage() {
         className="hidden print:block"
       />
     </Page>
+  );
+}
+
+export default function Route() {
+  return (
+    <PageTransition>
+      <BereitPage />
+    </PageTransition>
   );
 }

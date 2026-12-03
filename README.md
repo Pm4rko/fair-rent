@@ -1,18 +1,27 @@
 # FairRent – Web-App (Etappe 1)
 
-FairRent hilft Mieterinnen und Mietern in der Schweiz, ihre Miete einzuordnen und ihre Rechte wahrzunehmen. Etappe 1 ist ein klickbarer, voll funktionsfähiger Prototyp mit drei Abläufen:
+FairRent hilft Mieterinnen und Mietern in der Schweiz, ihre Miete einzuordnen und ihre Rechte wahrzunehmen. Die App hat drei Abläufe:
 
-1. **Miete vergleichen** (`/vergleich`) – Nettomiete mit ähnlichen Wohnungen vergleichen (Ampel «Üblich / Eher hoch / Deutlich höher»).
+1. **Miete vergleichen** (`/vergleich`) – Zimmerzahl und Nettomiete eingeben; eine Schweizer Karte zeigt für jeden Kanton, wie die Miete zum BFS-Durchschnitt steht (Ampel «Üblich / Eher hoch / Deutlich höher»).
 2. **Mietvertrag prüfen** (`/vertrag`) – Vertrag hochladen, Gratis-Vorabcheck, Details mit Erklärung, Gesetzesartikel und Musterbrief.
 3. **Anfangsmiete anfechten** (`/anfechtung`) – Frist nach Art. 270 OR berechnen, Voraussetzungen prüfen, Gesuch an die Schlichtungsbehörde vorbereiten und drucken.
 
-Dazu kommen «Nächste Schritte» (`/naechste-schritte`) und die «Mietrecht-Hilfe» (`/hilfe`).
+Dazu kommen «Nächste Schritte» (`/naechste-schritte`), die «Mietrecht-Hilfe» (`/hilfe`), Konten (`/anmelden`, `/registrieren`, `/konto`), «Miete teilen» (`/miete-teilen`) und die rechtlichen Seiten (`/datenschutz`, `/nutzungsbedingungen`, `/cookies`).
 
 > **FairRent ersetzt keine Rechtsberatung.**
 
 ## Voraussetzungen
 
 - Node.js 20.9 oder neuer, npm
+
+## Erster Start
+
+```bash
+npm install
+cp .env.example .env.local     # dann BETTER_AUTH_SECRET setzen, z. B. mit: openssl rand -base64 32
+npm run db:migrate             # legt data/fairrent.db mit allen Tabellen an
+npm run dev                    # http://localhost:3000
+```
 
 ## Befehle
 
@@ -24,7 +33,45 @@ npm run build    # Produktions-Build
 npm start        # Produktions-Build starten (nach npm run build)
 npm run lint     # ESLint
 npm run typecheck
+npm run db:migrate   # Datenbank-Migrationen aus drizzle/ anwenden
+npm run db:generate  # nach Änderungen an src/server/schema.ts eine neue Migration erzeugen
+npm run data:rents   # BFS-Tabelle aus data/raw/ neu in src/data/bfs-rents-2024.json umwandeln
+npm run data:map     # Kantonsgrenzen von swisstopo laden und src/data/cantons-map.json neu erzeugen
 ```
+
+## Umgebungsvariablen
+
+Vorlage: `.env.example`. Echte Werte gehören in `.env.local` (nicht versioniert) bzw. in die Einstellungen des Hosters.
+
+| Variable | Zweck |
+| --- | --- |
+| `BETTER_AUTH_SECRET` | Schlüssel für Sitzungen, mindestens 32 zufällige Zeichen. Ohne ihn meldet `npm run build` einen Fehler von Better Auth, der Build läuft aber durch; **in Produktion ist er Pflicht.** |
+| `BETTER_AUTH_URL` | Öffentliche Adresse der App, lokal `http://localhost:3000` |
+| `DATABASE_URL` | libSQL/SQLite. Standard `file:data/fairrent.db`; in Produktion ein libSQL-Server (z. B. Turso, Region EU) |
+| `DATABASE_AUTH_TOKEN` | Token für den libSQL-Server (lokal leer) |
+| `NEXT_PUBLIC_DEMO_TODAY` | Demo-Datum, siehe unten |
+| `NEXT_PUBLIC_PREVIEW` | `1` nur für die statische Vorschau, siehe unten |
+
+## Konten
+
+- **Anmeldung** mit E-Mail und Passwort (Better Auth, `src/server/auth.ts`). Passwort mindestens 10 Zeichen, Sitzung 30 Tage, Cookie `HttpOnly` und `SameSite=Lax`, höchstens 30 Anfragen pro Minute. Fehlermeldungen verraten nie, ob eine E-Mail-Adresse schon ein Konto hat.
+- **Was ein Konto speichert** (`src/server/schema.ts`): den Stand der Abläufe (damit er auf jedem Gerät weitergeht), die Fristerinnerung und das Jahr, in dem die Miete zuletzt geteilt wurde. Ohne Konto bleibt alles nur im Browser.
+- **Konto löschen** unter `/konto`: entfernt Konto, Sitzungen, gespeicherten Stand und Erinnerung. Geteilte Mieten bleiben, weil sie ohne Bezug zur Person gespeichert sind.
+- **E-Mails** (Bestätigung, Passwort zurücksetzen) laufen über den `mailer` in `src/server/auth.ts`. Solange er simuliert ist, wird nichts verschickt und die E-Mail-Bestätigung ist ausgeschaltet; im Entwicklungsmodus steht der Link im Terminal. Mit einem echten Mailer (`isSimulated = false`) wird die Bestätigung automatisch Pflicht.
+
+## Miete teilen
+
+Unter `/miete-teilen` teilen angemeldete Personen Kanton, Zimmerzahl, Nettomiete und das Jahr des Mietbeginns – ohne Bezug zum Konto (`src/server/community.ts`). Pro Person zählt eine Miete pro Jahr. Auf der Karte erscheint der Median erst ab 10 Mieten pro Kanton und Zimmerzahl.
+
+## Daten
+
+- **Mietpreise:** Bundesamt für Statistik, T 09.03.03.01, Strukturerhebung 2024: durchschnittliche Nettomiete aller bewohnten Miet- und Genossenschaftswohnungen nach Kanton und Zimmerzahl. Halbe Zimmer liegen zwischen zwei Klassen (3½ = Mittel aus 3 und 4). Werte, die das BFS nicht publiziert, zeigt die Karte grau und ohne Bewertung.
+- **Kantonsgrenzen:** swisstopo, swissBOUNDARIES3D, vereinfacht zu SVG-Pfaden.
+- Herkunft, Lizenz und Aufbereitung: [`data/raw/README.md`](data/raw/README.md). Beide Quellen sind Open Government Data mit Quellenangabe; sie steht im Footer und unter der Karte.
+
+## Statische Vorschau: `NEXT_PUBLIC_PREVIEW`
+
+Für eine Vorschau ohne Server (statischer Export) mit `NEXT_PUBLIC_PREVIEW=1` bauen. Anmelden, Registrieren, Passwort-Seiten und «Miete teilen» zeigen dann «In der Vorschau nicht verfügbar – lokal mit npm run dev testen.», und die App fragt nie nach einer Sitzung. Alles andere funktioniert wie gewohnt.
 
 ## Demo-Datum: `NEXT_PUBLIC_DEMO_TODAY`
 
@@ -46,20 +93,29 @@ Variablen mit `NEXT_PUBLIC_` werden beim Build eingebaut: nach einer Änderung d
 
 Solange das feste Demo-Datum gilt, ist auch die Uhr ein simulierter Dienst (`clock.isSimulated === true`): Neben jeder Frist steht dann «Beispieldatum: heute = 09.11.2026 – für deine echte Frist zählt das heutige Datum.» **Für Tests mit echten Mieterinnen und Mietern mit `NEXT_PUBLIC_DEMO_TODAY=system` bauen**, sonst rechnet die App Fristen mit dem Demo-Datum.
 
-## Was in Etappe 1 simuliert ist
+## Design & Bewegung
 
-Alle externen Dienste sind Demo-Implementierungen. Es wird nichts gesendet, nichts bezahlt und keine Datei ausgewertet oder gespeichert:
+- **Farben** aus dem Logo auf weissem Grund, als Tokens in `src/app/globals.css`: Weiss (Grund), Waldgrün `#0A3F36` (eine Farbfläche: Start-Hero und Footer, Haupt-Buttons), Grün `#0E7C66` (Flächen, Fokus), `#0B6655` (grüner Text), Amber `#F2A922` (nur Fläche: «fair?», Fristen – nie Text), kühles Grau-Grün `#F1F5F3` für ruhige Flächen. Struktur über Haarlinien statt Schatten. Bedeutung: Grün = gut/weiter, Amber = Achtung/Frist, Rot = Problem.
+- **Hover und Druck** (eine Sprache, `globals.css`): `btn-step` (Buttons 1 px hoch, Druck sinkt), `lift` (verlinkte Karten 2 px), `link-draw` + `.ld` (Linie zeichnet sich unter dem Text), `word-draw` (Navigation), `nudge` (Pfeile 3 px), `tap` (kleine Steuerelemente). 150 ms rein, 120 ms raus, 90 ms Druck. Magnetisch sind nur die drei Hauptaktionen (`magnetic`), max. 4 px.
+- **Logo**: `src/components/shell/BrandMark.tsx` (Zeichen, themenfähig) und `Logo.tsx` (mit Wortmarke). Originaldateien in `public/brand/`, App-Icons in `src/app/icon.svg` und `apple-icon.png`.
+- **Bewegung**: `src/components/motion/` – Federn (`springs.ts`), magnetische Haupt-Buttons (`Magnetic.tsx`, nur mit Maus), Seitenübergänge (`PageTransition.tsx`, React `<ViewTransition>`; vorwärts von rechts, «Zurück» von links). Jede neue Seite wird in `PageTransition` gehüllt.
+- **Reduzierte Bewegung**: Mit «Bewegung reduzieren» im System gibt es keine Verschiebungen, keinen Magnet-Effekt und keine Federn; Seitenwechsel werden zu kurzen Überblendungen, der Häuser-Vergleich steht sofort im Endzustand.
+
+## Was simuliert ist
+
+Echt sind die Vergleichsmieten (BFS), die Konten und «Miete teilen». Die übrigen externen Dienste sind Demo-Implementierungen: Es wird nichts gesendet, nichts bezahlt und keine Datei ausgewertet oder gespeichert.
 
 | Dienst | Demo-Verhalten |
 | --- | --- |
-| `rentData` (Vergleichsmieten) | fest erzeugte Beispielwohnungen (Demo: 146 Wohnungen für 3.5 Zimmer in 8004 Zürich) |
+| `rentData` (Vergleichsmieten) | **echt**: BFS-Durchschnitt je Kanton und Zimmerzahl (`BfsRentData`) |
 | `clock` (heutiges Datum) | festes Demo-Datum 09.11.2026 (siehe oben); mit `system` echt |
 | `contractAnalyzer` (KI-Analyse) | bekommt die gewählte Datei (`{ kind: 'file', file: File }`), liefert aber immer das Ergebnis des Beispielvertrags; bei eigener Datei klar beschriftet als «Beispielergebnis – deine Datei wurde im Testmodus nicht ausgewertet». Der Dateiinhalt wird nie gelesen, hochgeladen oder gespeichert. Die Datei liegt nur im Arbeitsspeicher des Tabs: nach einem Neuladen bittet die App, den Vertrag nochmals hochzuladen. |
 | `payment` (TWINT, Karte, PostFinance, Rechnung) | meldet sofort «bezahlt» (die Schnittstelle kennt auch `{ status: 'redirect', url }` für Zahlungen auf der Seite des Anbieters) |
 | `expertReview` (Fachperson) | wird nach der Zahlung von «Details + Fachperson» automatisch angefragt; meldet «angefragt» mit Antwortdatum (2 Werktage) |
-| `reminders` (Fristerinnerung) | berechnet nur die Erinnerungsdaten |
+| `reminders` (Fristerinnerung) | berechnet nur die Erinnerungsdaten; mit Konto wird die Frist gespeichert, eine E-Mail geht aber nicht raus |
+| `mailer` (E-Mails zu Konten) | verschickt nichts; im Entwicklungsmodus steht der Link im Terminal |
 
-Neben jeder Aktion, deren Dienst simuliert ist, erscheint ein Testmodus-Hinweis. Eingaben bleiben nur im Browser (`sessionStorage`) und sind nach dem Schliessen des Tabs weg. Angaben von der Startseite gehen über den URL-Teil nach `#` an `/vergleich` und erreichen deshalb nie den Server.
+Neben jeder Aktion, deren Dienst simuliert ist, erscheint ein Testmodus-Hinweis. Ohne Konto bleiben Eingaben nur im Browser (`sessionStorage`) und sind nach dem Schliessen des Tabs weg; mit Konto wird der Stand zusätzlich gespeichert. Angaben von der Startseite gehen über den URL-Teil nach `#` an `/vergleich` und erreichen deshalb nie den Server.
 
 ## Annahmen im Prototyp (vom Team zu prüfen)
 
@@ -94,15 +150,20 @@ Weitere Voraussetzungen für echte Nutzerdaten: [`docs/etappe-2-voraussetzungen.
 
 ```
 src/
-  app/          Seiten (Next.js App Router): /, /vergleich, /vertrag, /anfechtung, /naechste-schritte, /hilfe
-  components/   UI-Bausteine (ui/), App-Rahmen (shell/) und Teile der drei Abläufe (rent/, contract/, challenge/)
+  app/          Seiten (Next.js App Router) und Server-Routen (api/auth, api/community)
+  components/   UI-Bausteine (ui/), App-Rahmen (shell/), Konto (account/) und Teile der drei Abläufe (rent/, contract/, challenge/)
   content/      Texte der Mietrecht-Hilfe
-  domain/       reine Fachlogik ohne React: Geldbeträge, Daten, Mietvergleich, Frist, Anfechtung, Gesuch, Vertragsregeln
-  services/     Schnittstellen und Demo-Implementierungen der externen Dienste (Austauschstelle index.ts)
+  data/         aufbereitete BFS-Mieten und Kantonsgrenzen (JSON, von scripts/data erzeugt)
+  domain/       reine Fachlogik ohne React: Geldbeträge, Daten, Kantone, Mietvergleich, Frist, Anfechtung, Gesuch, Vertragsregeln
+  server/       nur auf dem Server: Datenbank, Schema, Anmeldung, Konto, Miete teilen
+  services/     Schnittstellen und Implementierungen der externen Dienste (Austauschstelle index.ts)
   state/        Ablauf-Zustand (FlowProvider, sessionStorage mit Rückfall auf Arbeitsspeicher)
-docs/           Spezifikation und Design-Vorlagen (PNG-Export aus Figma)
+data/raw/       Quelldateien mit Herkunft (README)
+drizzle/        Datenbank-Migrationen
+scripts/data/   Aufbereitung der BFS- und swisstopo-Daten
+docs/           Spezifikationen, Pläne und Design-Vorlagen
 ```
 
 ## Technik
 
-Next.js (App Router), React, TypeScript, Tailwind CSS, Vitest mit Testing Library. Schriften werden beim Build selbst gehostet; Sicherheits-Header (u. a. Content-Security-Policy) stehen in `next.config.ts`.
+Next.js (App Router), React, TypeScript, Tailwind CSS, Better Auth, Drizzle ORM mit libSQL, Vitest mit Testing Library. Schriften werden beim Build selbst gehostet; Sicherheits-Header (u. a. Content-Security-Policy) stehen in `next.config.ts`.

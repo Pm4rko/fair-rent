@@ -6,6 +6,11 @@ import { Chip } from "./Chip";
 import { FristBanner } from "./FristBanner";
 import { Dialog } from "./Dialog";
 import { Button } from "./Button";
+import { IconTile } from "./IconTile";
+import { Stepper } from "./Stepper";
+import { mockMatchMedia } from "@/test/match-media";
+import { MotionProvider } from "@/components/motion/MotionProvider";
+import { Clock } from "lucide-react";
 import type { DeadlineInfo } from "@/domain/deadline/deadline";
 
 // jsdom has no showModal/close; minimal stand-in that mirrors the native open attribute and close event.
@@ -126,5 +131,43 @@ describe("Button", () => {
   it("renders a button otherwise", () => {
     render(<Button variant="secondary">Ja</Button>);
     expect(screen.getByRole("button", { name: "Ja" })).toHaveAttribute("type", "button");
+  });
+});
+
+describe("IconTile", () => {
+  it("supports the green tone for good news and the amber tone for deadlines", () => {
+    const { container } = render(
+      <>
+        <IconTile icon={Clock} tone="amber" />
+        <IconTile icon={Clock} tone="green" />
+      </>,
+    );
+    expect(container.children[0]).toHaveClass("bg-amber");
+    expect(container.children[1]).toHaveClass("bg-green-soft");
+  });
+});
+
+describe("Stepper", () => {
+  it("names the current step and marks earlier steps done", () => {
+    render(<Stepper steps={["Hochladen", "Vorabcheck", "Ergebnis"]} current={2} />);
+    const bar = screen.getByRole("progressbar", { name: "Schritt 2 von 3" });
+    expect(bar).toHaveAttribute("aria-valuetext", "Schritt 2 von 3: Vorabcheck");
+    expect(bar.querySelectorAll("[data-state='done']")).toHaveLength(1);
+    expect(bar.querySelectorAll("[data-state='current']")).toHaveLength(1);
+    expect(bar.querySelectorAll("[data-state='upcoming']")).toHaveLength(1);
+  });
+});
+
+describe("Button magnet", () => {
+  it("leans toward the pointer only where a page asks for it", () => {
+    mockMatchMedia({ "(hover: hover) and (pointer: fine)": true });
+    render(
+      <MotionProvider>
+        <Button variant="primary">Normal</Button>
+        <Button variant="primary" magnetic>Haupt</Button>
+      </MotionProvider>,
+    );
+    expect(screen.getByRole("button", { name: "Normal" })).not.toHaveAttribute("data-magnet", "on");
+    expect(screen.getByRole("button", { name: "Haupt" })).toHaveAttribute("data-magnet", "on");
   });
 });

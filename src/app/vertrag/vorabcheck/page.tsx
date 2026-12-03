@@ -21,6 +21,7 @@ import { services } from "@/services";
 import { prices, type PaymentMethod, type Plan, type Precheck } from "@/services/types";
 import { contractInput } from "@/state/contract-file";
 import { useFlow } from "@/state/FlowProvider";
+import { PageTransition } from "@/components/motion/PageTransition";
 
 const plans: { value: Plan; title: string; description: string }[] = [
   { value: "details", title: "Details freischalten", description: "Erklärung in einfacher Sprache, Gesetzesartikel und Musterbrief." },
@@ -33,7 +34,7 @@ const plans: { value: Plan; title: string; description: string }[] = [
 const methods: PaymentMethod[] = ["twint", "card", "postfinance", "invoice"];
 const barWidths = ["w-2/5", "w-1/3", "w-[45%]"];
 
-export default function VorabcheckPage() {
+function VorabcheckPage() {
   const { state, dispatch, ready } = useFlow();
   const router = useRouter();
   const ref = state.contract.input;
@@ -97,7 +98,7 @@ export default function VorabcheckPage() {
             dispatch({ type: "expertRequested", answerBy: r.answerBy });
           } catch {}
         }
-        router.push("/vertrag/ergebnis");
+        router.push("/vertrag/ergebnis", { transitionTypes: ["nav-forward"] });
         return;
       }
       setPayError(res.error);
@@ -109,7 +110,7 @@ export default function VorabcheckPage() {
 
   return (
     <div className={frame}>
-      <StepHeader back="/vertrag" step={2} label="Vorabcheck" />
+      <StepHeader back="/vertrag" step={2} />
       <h1 className="t-h1 mt-6 lg:mt-8">
         {flagged === 0
           ? "Keine auffälligen Klauseln"
@@ -149,7 +150,7 @@ export default function VorabcheckPage() {
               <ul className="mt-4 flex flex-col gap-2">
                 {rows.map((tone, i) => (
                   <li key={i} className="flex h-12 items-center gap-3 rounded-[12px] bg-surface px-4 lg:h-[52px]">
-                    <span className={cn("h-6 w-1 shrink-0 rounded-full", tone === "bad" ? "bg-bad" : "bg-warn")} aria-hidden />
+                    <span className={cn("size-2.5 shrink-0 rounded-full", tone === "bad" ? "bg-bad" : "bg-amber")} aria-hidden />
                     <span className={cn("h-2.5 rounded-full bg-line-strong", barWidths[i % barWidths.length])} aria-hidden />
                     <span className="sr-only">{tone === "bad" ? "Auffällige" : "Zu prüfende"} Klausel, gesperrt</span>
                     <Lock size={18} className="ml-auto shrink-0 text-ink-2" aria-hidden />
@@ -201,7 +202,7 @@ export default function VorabcheckPage() {
               {paid ? (
                 <div className="flex flex-col gap-4 lg:mt-4">
                   <Notice tone="erfolg">Bereits bezahlt – deine Details sind freigeschaltet.</Notice>
-                  <Button variant="primary" arrow href="/vertrag/ergebnis" className="w-full">
+                  <Button variant="primary" arrow href="/vertrag/ergebnis" transitionTypes={["nav-forward"]} className="w-full">
                     Details ansehen
                   </Button>
                 </div>
@@ -210,17 +211,17 @@ export default function VorabcheckPage() {
                   <dl className="t-body-s rounded-[14px] border border-line lg:mt-4">
                     <div className="flex justify-between gap-4 border-b border-line px-4 py-3.5">
                       <dt>Details freischalten ({flagged} {flagged === 1 ? "Fund" : "Funde"})</dt>
-                      <dd className="t-number-mono">{formatChfDash(prices.details)}</dd>
+                      <dd className="t-num-m">{formatChfDash(prices.details)}</dd>
                     </div>
                     {plan === "details-expert" && (
                       <div className="flex justify-between gap-4 border-b border-line px-4 py-3.5">
                         <dt>Bestätigung durch Fachperson</dt>
-                        <dd className="t-number-mono">{formatChfDash(prices.expertAddon)}</dd>
+                        <dd className="t-num-m">{formatChfDash(prices.expertAddon)}</dd>
                       </div>
                     )}
                     <div className="flex justify-between gap-4 border-b border-line px-4 py-3.5">
                       <dt>Gratis-Vorabcheck</dt>
-                      <dd className="t-number-mono">{formatChfDash(prices.vorabcheck)}</dd>
+                      <dd className="t-num-m">{formatChfDash(prices.vorabcheck)}</dd>
                     </div>
                     <div className="flex justify-between gap-4 px-4 py-4 text-base/6 font-semibold text-ink">
                       <dt>Total inkl. MWST</dt>
@@ -261,5 +262,13 @@ export default function VorabcheckPage() {
         )}
       </div>
     </div>
+  );
+}
+
+export default function Route() {
+  return (
+    <PageTransition>
+      <VorabcheckPage />
+    </PageTransition>
   );
 }

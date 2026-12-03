@@ -11,19 +11,20 @@ import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Notice } from "@/components/ui/Notice";
 import { Option } from "@/components/ui/Option";
+import { PageTransition } from "@/components/motion/PageTransition";
 
 const facts = [
   { Icon: CircleCheck, cls: "text-ok", title: "Für dich kostenlos", text: "Das Schlichtungsverfahren kostet nichts (Art. 113 ZPO)." },
   {
     Icon: ShieldCheck,
-    cls: "text-petrol",
+    cls: "text-green-ink",
     title: "Schutz vor Kündigung",
     text: "Eine Kündigung wegen der Anfechtung ist während des Verfahrens anfechtbar – und bis 3 Jahre danach, wenn du weitgehend recht bekommen hast oder ihr euch geeinigt habt (Art. 271a OR).",
   },
-  { Icon: Info, cls: "text-petrol", title: "Miete weiter bezahlen", text: "Bis zum Entscheid zahlst du die vereinbarte Miete." },
+  { Icon: Info, cls: "text-green-ink", title: "Miete weiter bezahlen", text: "Bis zum Entscheid zahlst du die vereinbarte Miete." },
 ];
 
-export default function AnfechtungPage() {
+function AnfechtungPage() {
   const { ready, rent, deadline, assessment, canPrepare } = useChallenge();
   const { open } = useExpertDialog();
   const [kind, setKind] = useState<"anfangsmiete" | "erhoehung">("anfangsmiete");
@@ -51,7 +52,6 @@ export default function AnfechtungPage() {
       <PageTop
         back="/naechste-schritte"
         step={1}
-        stepLabel="Prüfen"
         title="Anfangsmiete anfechten"
         lead="Wir prüfen mit dir in 2 Minuten, ob sich eine Anfechtung lohnt, und bereiten das Gesuch vor. Ob du einreichst, entscheidest du."
       />
@@ -123,7 +123,7 @@ export default function AnfechtungPage() {
           </Card>
           <div className="order-6 flex flex-col items-start gap-3">
             {canGo ? (
-              <Button variant="primary" arrow href="/anfechtung/gesuch" className="w-full">
+              <Button variant="primary" arrow href="/anfechtung/gesuch" transitionTypes={["nav-forward"]} className="w-full">
                 Weiter: Gesuch vorbereiten
               </Button>
             ) : (
@@ -141,14 +141,22 @@ export default function AnfechtungPage() {
             <button
               type="button"
               onClick={() => open("anfechtung")}
-              className="inline-flex min-h-11 items-center gap-2 text-sm/5 font-semibold text-petrol underline underline-offset-4"
+              className="inline-flex min-h-11 items-center gap-2 text-sm/5 font-semibold text-green-ink link-draw"
             >
               <Users size={18} aria-hidden />
-              Lieber zuerst beraten lassen
+              <span className="ld">Lieber zuerst beraten lassen</span>
             </button>
           </div>
         </div>
       </div>
     </Page>
+  );
+}
+
+export default function Route() {
+  return (
+    <PageTransition>
+      <AnfechtungPage />
+    </PageTransition>
   );
 }

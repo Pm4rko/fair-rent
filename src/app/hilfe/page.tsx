@@ -4,10 +4,11 @@ import { Card } from "@/components/ui/Card";
 import { IconTile } from "@/components/ui/IconTile";
 import { ListRow } from "@/components/ui/ListRow";
 import { Notice } from "@/components/ui/Notice";
-import { cn, press } from "@/components/ui/cn";
+import { cn, pressAlone } from "@/components/ui/cn";
 import { columns, frame } from "@/components/layout";
 import { articles, type Article } from "@/content/articles";
 import { ExpertRow } from "./ExpertRow";
+import { PageTransition } from "@/components/motion/PageTransition";
 
 export const metadata = { title: "Mietrecht-Hilfe – FairRent" };
 
@@ -21,7 +22,7 @@ function TopicCard({ article: a }: { article: Article }) {
   const featured = a.slug === "anfangsmiete";
   const card = (
     <Card highlight={featured ? "warn" : undefined} className="flex h-full flex-col gap-3">
-      <IconTile icon={a.icon} tone={featured ? "mark" : "surface"} />
+      <IconTile icon={a.icon} tone={featured ? "amber" : "surface"} />
       <span className="flex flex-col gap-1">
         <span className="text-base/6 font-semibold text-ink">{a.title}</span>
         {a.status === "live" ? (
@@ -34,13 +35,13 @@ function TopicCard({ article: a }: { article: Article }) {
   );
   if (a.status !== "live") return card;
   return (
-    <Link href={`/hilfe/${a.slug}`} className={`block h-full rounded-card ${press}`}>
+    <Link href={`/hilfe/${a.slug}`} className={`block h-full rounded-card ${pressAlone}`}>
       {card}
     </Link>
   );
 }
 
-export default function HilfePage() {
+function HilfePage() {
   return (
     <div className={frame}>
       <h1 className="t-h1">Mietrecht einfach erklärt</h1>
@@ -87,5 +88,13 @@ export default function HilfePage() {
         </aside>
       </div>
     </div>
+  );
+}
+
+export default function Route() {
+  return (
+    <PageTransition>
+      <HilfePage />
+    </PageTransition>
   );
 }
