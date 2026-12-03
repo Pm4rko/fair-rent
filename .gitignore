@@ -42,3 +42,6 @@ next-env.d.ts
 
 # sdd workspace
 .superpowers/
+
+# downloaded raw geodata (rebuilt by npm run data:map)
+data/cache/

@@ -9,7 +9,8 @@
     "lint": "eslint",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
-    "data:rents": "node scripts/data/build-rent-table.mjs"
+    "data:rents": "node scripts/data/build-rent-table.mjs",
+    "data:map": "node scripts/data/build-canton-map.mjs"
   },
   "dependencies": {
     "lucide-react": "^1.84.0",
@@ -30,6 +31,7 @@
     "eslint": "^9",
     "eslint-config-next": "16.4.6",
     "jsdom": "^29.1.1",
+    "mapshaper": "^0.8.17",
     "read-excel-file": "^9.3.20",
     "tailwindcss": "4.3.3",
     "typescript": "^5",
