@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "eslint",
     "test": "vitest run",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "data:rents": "node scripts/data/build-rent-table.mjs"
   },
   "dependencies": {
     "lucide-react": "^1.84.0",
@@ -29,6 +30,7 @@
     "eslint": "^9",
     "eslint-config-next": "16.4.6",
     "jsdom": "^29.1.1",
+    "read-excel-file": "^9.3.20",
     "tailwindcss": "4.3.3",
     "typescript": "^5",
     "vitest": "^5.1.2"
