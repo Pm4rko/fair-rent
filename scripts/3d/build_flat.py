@@ -277,6 +277,42 @@ wall(W, 0, W + 0.2, D, [(4.2, 6.0, 0.6, 2.25)], windows=True)
 wall(6.45, 0, 6.55, D, [(2.55, 3.35, 0, 2.05)])
 wall(8.45, 0, 8.55, 3.45, [(1.4, 2.2, 0, 2.05)])
 wall(6.55, 3.45, W, 3.55, [(7.0, 7.85, 0, 2.05)])
+
+
+def casing(axis, w0, w1, a0, a1, top=2.05):
+    """White door frame round an opening (a0–a1) in a wall that runs along `axis`, from w0 to w1 across it.
+    The frame overlaps the opening by 1 cm, so it covers the cut faces instead of sharing a plane with them."""
+    f, lip = 0.05, 0.015
+
+    def bar(b0, b1, h0, h1):
+        if axis == "x":
+            box("door_frame", b0, w0 - lip, h0, b1, w1 + lip, h1, M["white"])
+        else:
+            box("door_frame", w0 - lip, b0, h0, w1 + lip, b1, h1, M["white"])
+
+    bar(a0 - f, a0 + 0.01, 0, top + f)
+    bar(a1 - 0.01, a1 + f, 0, top + f)
+    bar(a0 + 0.01, a1 - 0.01, top - 0.01, top + f)
+
+
+def door(hinge, closed, opened, width=0.78):
+    """A door leaf hinged at `hinge` (x, y). Closed it points along the angle `closed` (degrees) across the opening;
+    it stands open by `opened` degrees (negative: clockwise). box() keeps the origin at 0, so the leaf is built at the
+    origin and then turned and moved to the hinge: rotating in place would swing it round the corner of the flat."""
+    leaf = box("door", 0.005, -0.02, 0.01, width, 0.02, 2.02, M["white"], bevel=0.004, seg=1)
+    handle = box("door_handle", width - 0.15, -0.05, 1.0, width - 0.05, 0.05, 1.03, M["steel"])
+    for o in (leaf, handle):
+        o.rotation_euler.z = math.radians(closed + opened)
+        o.location = (hinge[0], hinge[1], 0)
+
+
+# Interior doors, each standing open into the room it leads to.
+casing("y", 6.45, 6.55, 2.55, 3.35)
+door((6.57, 2.57), 90, -80)  # living → hall
+casing("y", 8.45, 8.55, 1.4, 2.2)
+door((8.57, 1.42), 90, -75)  # hall → bath
+casing("x", 3.45, 3.55, 7.0, 7.85)
+door((7.83, 3.57), 180, -80)  # hall → bedroom
 box("entry_door", 7.1, 0.0, 0, 8.1, 0.04, 2.1, M["white"], bevel=0.005)
 box("entry_handle", 7.95, 0.04, 1.0, 8.07, 0.07, 1.03, M["steel"])
 
@@ -358,9 +394,13 @@ for cx, side in [(1.45, -1), (2.35, -1), (1.45, 1), (2.35, 1)]:
         for dy in (-0.19, 0.17):
             box("chair_leg", cx + dx, cy + dy, 0, cx + dx + 0.025, cy + dy + 0.025, 0.43, M["dark"], FURN)
         box("chair_post", cx + dx, by - 0.012, 0.43, cx + dx + 0.022, by + 0.012, 0.86, M["dark"], FURN)
-paper = box("lease", 1.48, 4.0, 0.751, 1.69, 4.297, 0.753, M["paper"], FURN)
-paper.rotation_euler.z = math.radians(-12)
-box("pen", 1.78, 4.05, 0.751, 1.79, 4.2, 0.761, M["dark"], FURN)
+# The lease (A4) and a pen, turned a little. box() keeps the origin at 0, so they are built round the origin and then
+# turned and moved: rotating a box in place swings it round the corner of the flat (it used to hang off the table).
+lease = box("lease", -0.105, -0.1485, 0.751, 0.105, 0.1485, 0.753, M["paper"], FURN)
+pen = box("pen", 0.15, -0.08, 0.751, 0.16, 0.07, 0.761, M["dark"], FURN)
+for o in (lease, pen):
+    o.rotation_euler.z = math.radians(-12)
+    o.location = (1.62, 4.2, 0)
 place("ceramic_vase_01", 2.35, 4.25, 0.75, scale=0.8, budget=8000)  # the last scroll frame looks right at it
 for x in (1.5, 2.3):
     lamp, size = place("modern_ceiling_lamp_01", x, 4.2)
