@@ -24,7 +24,7 @@ describe("compareToCanton", () => {
     expect(compareToCanton(1732 * 1.255 + 1, 3, "ZH").rating).toBe("deutlich-hoeher"); // shows +26 %
   });
   it("gives no numbers and no rating where BFS publishes none", () =>
-    expect(compareToCanton(900, 1, "AI")).toEqual({ canton: "AI", avg: null, ci: null, uncertain: false, diffChf: null, diffPct: null, rating: null }));
+    expect(compareToCanton(900, 1, "AI")).toEqual({ canton: "AI", avg: null, ci: null, uncertain: false, diffChf: null, diffPct: null, rating: null, steps: [] }));
 });
 
 describe("compareAllCantons", () => {

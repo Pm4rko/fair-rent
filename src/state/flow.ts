@@ -10,6 +10,10 @@ export type RentInput = {
   canton: CantonCode | null;
   plz: string | null;
   place: string | null;
+  /** Living area in m², optional: compares with the canton's rent per m². Older sessions have none. */
+  area?: number | null;
+  /** First tenant of a new build: compared with new builds instead of all new tenancies. */
+  newBuild?: boolean;
 };
 /** Serialisable pointer to the contract; the File itself is held by state/contract-file.ts. */
 export type ContractRef = { kind: "sample" } | { kind: "file"; name: string; size: number };
@@ -70,6 +74,8 @@ export const STORAGE_KEY = "fairrent.flow.v1";
 /** Shared with the forms: what the loader accepts must be exactly what the forms can produce. */
 export const MAX_RENT = 50_000;
 export const MAX_PLACE = 100;
+export const MIN_AREA = 10;
+export const MAX_AREA = 400;
 const MAX_FILE_NAME = 255;
 
 export const hasRentInput = (s: FlowState): s is FlowState & { rent: RentInput } => s.rent !== null;
@@ -97,6 +103,8 @@ function validRent(r: unknown): boolean {
     optional(r.canton, (x) => typeof x === "string" && isCantonCode(x)) &&
     num(r.rooms, 1, 5.5) && Number.isInteger(r.rooms * 2) &&
     num(r.netRent, 0, MAX_RENT, true) &&
+    optional(r.area, (x) => num(x, MIN_AREA, MAX_AREA)) &&
+    optional(r.newBuild, (x) => typeof x === "boolean") &&
     (r.handover === null || (typeof r.handover === "string" && isIsoDate(r.handover)))
   );
 }
@@ -119,7 +127,10 @@ function isFlowState(v: unknown): v is FlowState {
 function normalise(s: FlowState): FlowState {
   if (!s.rent) return s;
   const r = s.rent as Partial<RentInput> & Pick<RentInput, "rooms" | "netRent" | "handover">;
-  return { ...s, rent: { rooms: r.rooms, netRent: r.netRent, handover: r.handover, canton: r.canton ?? null, plz: r.plz ?? null, place: r.place ?? null } };
+  return {
+    ...s,
+    rent: { rooms: r.rooms, netRent: r.netRent, handover: r.handover, canton: r.canton ?? null, plz: r.plz ?? null, place: r.place ?? null, ...(r.area ? { area: r.area } : {}), ...(r.newBuild ? { newBuild: true } : {}) },
+  };
 }
 
 /** The trust boundary as a function: the parsed state, or null for anything the forms could not have produced. */

@@ -1,5 +1,7 @@
 import data from "@/data/bfs-rents-2024.json";
-import type { BfsValue } from "./bfs";
+import tenureData from "@/data/bfs-rent-tenure-2024.json";
+import perM2Data from "@/data/bfs-rent-m2-2024.json";
+import type { BfsValue, Tenure } from "./bfs";
 import { CANTONS, type CantonCode } from "./cantons";
 
 export type Klass = (typeof data.classes)[number];
@@ -35,3 +37,26 @@ export function cantonProfile(code: CantonCode): ClassRow[] {
 }
 
 export const roomsLabel = (k: Klass) => (k === "6+" ? "6 und mehr Zimmer" : k === "1" ? "1 Zimmer" : `${k} Zimmer`);
+
+export type TenureRow = { tenure: Tenure; value: BfsValue | null; diffPct: number | null };
+const TENURES = tenureData.tenures as Tenure[];
+type TenureTable = Record<CantonCode, Record<Tenure | "total", BfsValue | null>>;
+
+/** What tenancies of each length pay in the canton (BFS 2024), against all tenancies there. */
+export function tenureProfile(code: CantonCode): { total: BfsValue | null; rows: TenureRow[] } {
+  const row = (tenureData.cantons as TenureTable)[code];
+  const total = row.total;
+  return {
+    total,
+    rows: TENURES.map((tenure) => {
+      const value = row[tenure];
+      return { tenure, value, diffPct: value && total ? Math.round(((value.avg - total.avg) / total.avg) * 100) : null };
+    }),
+  };
+}
+
+/** Average net rent per m² across all flats in the canton (BFS 2024), with Switzerland for scale. */
+export function perM2Overall(code: CantonCode): { canton: number | null; swiss: number } {
+  const c = perM2Data.cantons as Record<CantonCode, { total: BfsValue | null }>;
+  return { canton: c[code].total?.avg ?? null, swiss: (perM2Data.swiss.total as BfsValue).avg };
+}

@@ -8,7 +8,8 @@ import { Button } from "@/components/ui/Button";
 import { cn } from "@/components/ui/cn";
 import { formatChf } from "@/domain/money";
 import { BFS_SOURCE } from "@/domain/rent/bfs";
-import { cantonProfile, roomsLabel, type ClassRow } from "@/domain/rent/canton-profile";
+import { tenureLabel } from "@/domain/rent/bfs";
+import { cantonProfile, perM2Overall, roomsLabel, tenureProfile, type ClassRow, type TenureRow } from "@/domain/rent/canton-profile";
 import { CANTONS, cantonName, isCantonCode, type CantonCode } from "@/domain/rent/cantons";
 
 type Props = { params: Promise<{ kanton: string }> };
@@ -31,6 +32,8 @@ export default async function KantonPage({ params }: Props) {
   const name = cantonName(code);
   const rows = cantonProfile(code);
   const lead = rows.find((r) => r.klass === "3" && r.canton) ?? rows.find((r) => r.canton)!;
+  const tenure = tenureProfile(code);
+  const m2 = perM2Overall(code);
 
   return (
     <PageTransition>
@@ -51,6 +54,11 @@ export default async function KantonPage({ params }: Props) {
               <span className="inline-flex h-8 items-center rounded-full bg-surface px-3 text-[15px]/5 font-semibold">
                 Platz {lead.rank} von {lead.ranked}
               </span>
+              {m2.canton !== null && (
+                <span className="t-num inline-flex h-8 items-center rounded-full bg-surface px-3 text-[15px]/5 font-semibold">
+                  CHF {m2.canton.toFixed(2)} pro m² · Schweiz {m2.swiss.toFixed(2)}
+                </span>
+              )}
             </p>
           </div>
           <Locator code={code} />
@@ -78,6 +86,24 @@ export default async function KantonPage({ params }: Props) {
             Quelle: {BFS_SOURCE}.
           </p>
         </section>
+
+        {tenure.total && (
+          <section aria-labelledby="dauer" className="mt-12 lg:mt-20">
+            <h2 id="dauer" className="t-h2">
+              Nach Mietdauer
+            </h2>
+            <p className="mt-2 max-w-[60ch] text-lg/7 text-ink-2">
+              Wer neu einzieht, zahlt meist mehr als jemand, der schon lange da wohnt. Durchschnitt aller Wohnungen im Kanton:{" "}
+              <span className="t-num font-bold text-ink">{formatChf(tenure.total.avg)}</span>.
+            </p>
+            <ul className="mt-6 flex flex-col divide-y divide-line border-y border-line">
+              {tenure.rows.map((r) => (
+                <TenureLine key={r.tenure} r={r} top={Math.max(...tenure.rows.map((x) => x.value?.avg ?? 0))} />
+              ))}
+            </ul>
+            <p className="t-caption mt-3 text-muted">Alle Zimmerzahlen zusammen, Nettomiete pro Monat. Quelle: BFS, Strukturerhebung 2024 (T 09.03.03.64).</p>
+          </section>
+        )}
 
         <section aria-labelledby="vergleichen" className="mt-12 flex flex-col gap-6 rounded-card bg-yellow p-6 lg:mt-20 lg:flex-row lg:items-center lg:justify-between lg:p-10">
           <div>
@@ -117,6 +143,30 @@ function Row({ r, top }: { r: ClassRow; top: number }) {
           </>
         ) : (
           <>Keine verlässliche Angabe · Schweiz {formatChf(r.swiss)}</>
+        )}
+      </span>
+    </li>
+  );
+}
+
+/** One tenancy length: bar on the same scale for all, the difference to all tenancies as a pill. */
+function TenureLine({ r, top }: { r: TenureRow; top: number }) {
+  const label = tenureLabel(r.tenure).replace(/^./, (c) => c.toUpperCase());
+  return (
+    <li className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-2 py-4 sm:grid-cols-[290px_minmax(0,1fr)_200px]">
+      <span className="font-semibold">{label}</span>
+      <span className="relative col-span-2 row-start-2 h-7 sm:col-span-1 sm:row-start-auto" aria-hidden>
+        {r.value && <span className={cn("absolute inset-y-0 left-0 rounded-[4px]", r.diffPct! > 0 ? "bg-yellow" : "bg-green")} style={{ width: `${(r.value.avg / top) * 100}%` }} />}
+      </span>
+      <span className="t-body-s col-start-2 row-start-1 whitespace-nowrap text-right text-ink-2 sm:col-start-3">
+        {r.value ? (
+          <>
+            <span className="t-num text-base/6 font-bold text-ink">{formatChf(r.value.avg)}</span>
+            {r.diffPct !== 0 && ` · ${r.diffPct! > 0 ? "+" : "−"}${Math.abs(r.diffPct!)} %`}
+            {r.value.uncertain && " (wenige Daten)"}
+          </>
+        ) : (
+          "Keine verlässliche Angabe"
         )}
       </span>
     </li>

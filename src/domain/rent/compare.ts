@@ -1,4 +1,4 @@
-import { averageRent } from "./bfs";
+import { averageRent, averageRentPerM2, tenureFactor, type Tenure } from "./bfs";
 import { CANTONS, type CantonCode } from "./cantons";
 
 export type Rating = "ueblich" | "eher-hoch" | "deutlich-hoeher";
@@ -12,6 +12,15 @@ export function rateRatio(ratio: number): Rating {
   return ratio <= LIMITS.ueblich + eps ? "ueblich" : ratio <= LIMITS.eherHoch + eps ? "eher-hoch" : "deutlich-hoeher";
 }
 
+/** Optional facts that make the reference more exact: living area, and how long the tenancy has run. */
+export type Refine = { area?: number | null; tenure?: Tenure | null };
+
+/** How the reference was built, step by step, so the result can show its working. */
+export type Step =
+  | { kind: "rooms"; value: number }
+  | { kind: "area"; perM2: number; area: number; value: number }
+  | { kind: "tenure"; tenure: Tenure; factor: number; value: number };
+
 export type CantonComparison = {
   canton: CantonCode;
   avg: number | null;
@@ -20,12 +29,40 @@ export type CantonComparison = {
   diffChf: number | null;
   diffPct: number | null;
   rating: Rating | null;
+  steps: Step[];
 };
 
-/** Your net rent against the BFS 2024 average for the same number of rooms in one canton. */
-export function compareToCanton(netRent: number, rooms: number, canton: CantonCode): CantonComparison {
-  const ref = averageRent(canton, rooms);
-  if (!ref) return { canton, avg: null, ci: null, uncertain: false, diffChf: null, diffPct: null, rating: null };
+/**
+ * The rent to compare with in one canton (BFS 2024): the average for the number of rooms; with a living area, the
+ * average per m² for those rooms times the area; with a tenancy, scaled by what such tenancies pay in the canton.
+ * A refinement BFS has no value for is skipped, so the comparison never gets worse than by rooms alone.
+ */
+export function referenceRent(canton: CantonCode, rooms: number, refine: Refine = {}) {
+  const base = averageRent(canton, rooms);
+  if (!base) return null;
+  let { avg, ci, uncertain } = base;
+  const steps: Step[] = [{ kind: "rooms", value: base.avg }];
+  const m2 = refine.area ? averageRentPerM2(canton, rooms) : null;
+  if (m2 && refine.area) {
+    avg = m2.avg * refine.area;
+    ci = m2.ci * refine.area;
+    uncertain = m2.uncertain;
+    steps.push({ kind: "area", perM2: m2.avg, area: refine.area, value: Math.round(avg) });
+  }
+  const t = refine.tenure ? tenureFactor(canton, refine.tenure) : null;
+  if (t && refine.tenure) {
+    avg *= t.factor;
+    ci *= t.factor;
+    uncertain ||= t.uncertain;
+    steps.push({ kind: "tenure", tenure: refine.tenure, factor: t.factor, value: Math.round(avg) });
+  }
+  return { avg: Math.round(avg), ci: Math.round(ci), uncertain, steps };
+}
+
+/** Your net rent against the reference for the same flat in one canton. */
+export function compareToCanton(netRent: number, rooms: number, canton: CantonCode, refine: Refine = {}): CantonComparison {
+  const ref = referenceRent(canton, rooms, refine);
+  if (!ref) return { canton, avg: null, ci: null, uncertain: false, diffChf: null, diffPct: null, rating: null, steps: [] };
   const ratio = (netRent - ref.avg) / ref.avg;
   return {
     canton,
@@ -36,11 +73,12 @@ export function compareToCanton(netRent: number, rooms: number, canton: CantonCo
     diffPct: Math.round(ratio * 1000) / 10,
     // Rated on the whole percentage the screen shows, so «+10 %» always reads «Üblich».
     rating: rateRatio(Math.round(ratio * 100) / 100),
+    steps: ref.steps,
   };
 }
 
-export const compareAllCantons = (netRent: number, rooms: number): CantonComparison[] =>
-  CANTONS.map((c) => compareToCanton(netRent, rooms, c.code));
+export const compareAllCantons = (netRent: number, rooms: number, refine: Refine = {}): CantonComparison[] =>
+  CANTONS.map((c) => compareToCanton(netRent, rooms, c.code, refine));
 
 export function ratingLabel(r: Rating): string {
   return { ueblich: "Üblich", "eher-hoch": "Eher hoch", "deutlich-hoeher": "Deutlich höher" }[r];

@@ -150,7 +150,8 @@ export function ChallengeFacts() {
           <RentMiniForm
             initial={rent}
             onSave={(r) => {
-              dispatch({ type: "setRent", rent: r });
+              // The mini form has no area or new-build field: keep what the comparison form gave.
+              dispatch({ type: "setRent", rent: { ...r, ...(rent?.area ? { area: rent.area } : {}), ...(rent?.newBuild ? { newBuild: true } : {}) } });
               closeForm();
             }}
             onCancel={complete ? closeForm : undefined}

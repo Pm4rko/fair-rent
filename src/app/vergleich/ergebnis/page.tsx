@@ -1,5 +1,6 @@
 "use client";
 import { IS_PREVIEW } from "@/lib/preview";
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Check, ChevronDown, FileText, Info } from "lucide-react";
 import { SelectField } from "@/components/ui/Field";
@@ -24,7 +25,8 @@ import { MitteDialog } from "@/components/rent/MitteDialog";
 import { computeChallengeDeadline } from "@/domain/deadline/deadline";
 import { formatDateCh } from "@/domain/date";
 import { formatChf } from "@/domain/money";
-import { ratingLabel, type Rating } from "@/domain/rent/compare";
+import { ratingLabel, type Rating, type Step } from "@/domain/rent/compare";
+import { tenureLabel, tenureOf } from "@/domain/rent/bfs";
 import { CANTONS, cantonName, isCantonCode } from "@/domain/rent/cantons";
 import { services } from "@/services";
 import { useFlow } from "@/state/FlowProvider";
@@ -42,6 +44,8 @@ const signed = (n: number, unit: string) => `${n > 0 ? "+" : n < 0 ? "−" : ""}
 const signedChf = (n: number) => `${n > 0 ? "+ " : n < 0 ? "− " : ""}${formatChf(Math.abs(n))}`;
 const HONEST =
   "Vergleich mit dem Durchschnitt aller bestehenden Mietverhältnisse inkl. Genossenschaften (BFS 2024). Neue Mietverträge liegen meist darüber.";
+// With a move-in date the reference already accounts for the tenancy, so the caveat about new contracts no longer applies.
+const HONEST_TENURE = "Vergleich mit Mietverhältnissen gleicher Dauer im Kanton, inkl. Genossenschaften (BFS 2024). Eine Orientierung, kein rechtlicher Beweis.";
 
 function ErgebnisPage() {
   const { state, ready } = useFlow();
@@ -80,13 +84,16 @@ function Result({ rent }: { rent: RentInput }) {
       live = false;
     };
   }, [rent.rooms]);
-  const comparisons = services.rentData.compare(rent.netRent, rent.rooms);
+  const tenure = tenureOf(rent.handover, services.clock.today(), rent.newBuild);
+  const comparisons = services.rentData.compare(rent.netRent, rent.rooms, { area: rent.area, tenure });
   const mine = rent.canton ? comparisons.find((c) => c.canton === rent.canton)! : null;
   const rated = mine && mine.rating !== null && mine.avg !== null && mine.diffChf !== null && mine.diffPct !== null ? mine : null;
 
   const deadline = rent.handover ? computeChallengeDeadline(rent.handover, services.clock.today()) : null;
   const running = deadline?.status === "running";
   const rooms = rent.rooms === 5.5 ? "5+" : String(rent.rooms);
+  const refined = rated ? rated.steps.length > 1 : false;
+  const honest = tenure ? HONEST_TENURE : HONEST;
   const title = rated ? headline[rated.rating!] : mine ? `Für ${cantonName(mine.canton)} fehlen verlässliche Daten` : "So liegt deine Miete in der Schweiz";
 
   return (
@@ -106,7 +113,7 @@ function Result({ rent }: { rent: RentInput }) {
         )}
       </div>
       <p className="mt-2 text-[15px]/5 font-medium text-ink-2 lg:mt-3">
-        {rooms} Zimmer · Nettomiete {formatChf(rent.netRent)}
+        {rooms} Zimmer{rent.area ? ` · ${rent.area} m²` : ""} · Nettomiete {formatChf(rent.netRent)}
         {rent.handover && ` · Mietbeginn ${formatDateCh(rent.handover)}`}
         {mine && ` · Kanton ${cantonName(mine.canton)}`}
       </p>
@@ -126,14 +133,15 @@ function Result({ rent }: { rent: RentInput }) {
         {rated ? (
           <>
             <h2 className="t-h3">So liegt deine Miete im Vergleich</h2>
-            <TrafficScale rent={rent.netRent} avg={rated.avg!} className="mt-6 lg:mt-8" />
+            <TrafficScale rent={rent.netRent} avg={rated.avg!} avgLabel={refined ? "Vergleichswert" : "Durchschnitt"} className="mt-6 lg:mt-8" />
             <dl className="mt-8 grid overflow-hidden rounded-[16px] border border-line sm:grid-cols-3">
-              <Stat label="Durchschnitt im Kanton" value={formatChf(rated.avg!)} />
+              <Stat label={refined ? "Vergleichswert im Kanton" : "Durchschnitt im Kanton"} value={formatChf(rated.avg!)} />
               <Stat label="Unterschied pro Monat" value={signedChf(rated.diffChf!)} />
               <Stat label="Unterschied pro Jahr" value={signedChf(rated.diffChf! * 12)} strong />
             </dl>
+            {refined ? <Working steps={rated.steps} rooms={rooms} canton={cantonName(rated.canton)} /> : <Sharpen />}
             <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-              <p className="t-body-s text-ink-2">{HONEST}</p>
+              <p className="t-body-s text-ink-2">{honest}</p>
               <Button variant="primary" arrow magnetic href="/naechste-schritte" className="shrink-0">
                 Nächste Schritte ansehen
               </Button>
@@ -161,7 +169,7 @@ function Result({ rent }: { rent: RentInput }) {
               {mine ? "Deine Miete in allen Kantonen" : "Wähle deinen Kanton"}
             </h2>
             <p className="t-body-s text-ink-2">
-              Jeder Kanton zeigt, wie deine Miete zum Durchschnitt für {rooms} Zimmer dort steht.{" "}
+              Jeder Kanton zeigt, wie deine Miete {rent.area || tenure ? "zum Vergleichswert für eine solche Wohnung" : `zum Durchschnitt für ${rooms} Zimmer`} dort steht.{" "}
               {!mine && "Klicke oder tippe auf deinen Kanton."}
             </p>
           </div>
@@ -183,7 +191,7 @@ function Result({ rent }: { rent: RentInput }) {
             <CantonMap comparisons={comparisons} selected={rent.canton} community={community} onSelect={(c) => dispatch({ type: "setCanton", canton: c })} />
           </div>
           {/* The caveat sits with the verdict once there is one; until then the map is the comparison. */}
-          {!rated && <p className="t-body-s mt-5 text-ink-2">{HONEST}</p>}
+          {!rated && <p className="t-body-s mt-5 text-ink-2">{honest}</p>}
           <p className="t-caption mt-2 text-muted">Quelle: {services.rentData.describe()} · Kantonsgrenzen: © swisstopo</p>
           <details className="group mt-4 border-t border-line pt-3">
             <summary className="tap flex min-h-11 cursor-pointer list-none items-center gap-2 text-[15px]/5 font-semibold text-ink">
@@ -218,6 +226,46 @@ function Stat({ label, value, strong }: { label: string; value: string; strong?:
       <dt className="t-body-s text-ink-2">{label}</dt>
       <dd className="t-num text-[22px]/7 font-bold whitespace-nowrap text-ink">{value}</dd>
     </div>
+  );
+}
+
+const pct = (f: number) => signed(Math.round((f - 1) * 100), " %");
+const perM2 = (v: number) => `CHF ${v.toFixed(2)}`;
+
+/** How the reference came about: the rooms average, then each fact you gave, each with the value it leads to. */
+function Working({ steps, rooms, canton }: { steps: Step[]; rooms: string; canton: string }) {
+  const label = (s: Step) =>
+    s.kind === "rooms"
+      ? `Durchschnitt ${rooms} Zimmer, Kanton ${canton}`
+      : s.kind === "area"
+        ? `Nach Fläche: ${perM2(s.perM2)} pro m² × ${s.area} m²`
+        : `${tenureLabel(s.tenure).replace(/^./, (c) => c.toUpperCase())}: ${pct(s.factor)}`;
+  return (
+    <section aria-labelledby="rechnung" className="mt-6">
+      <h3 id="rechnung" className="font-bold">
+        So haben wir gerechnet
+      </h3>
+      <ol className="mt-2 flex flex-col">
+        {steps.map((s, i) => (
+          <li key={s.kind} className={cn("flex items-baseline justify-between gap-4 border-b border-line py-2.5 last:border-b-0", i === steps.length - 1 && "font-bold")}>
+            <span className={cn("t-body-s", i === steps.length - 1 ? "text-ink" : "text-ink-2")}>{label(s)}</span>
+            <span className="t-num whitespace-nowrap">{formatChf(s.value)}</span>
+          </li>
+        ))}
+      </ol>
+    </section>
+  );
+}
+
+/** No area and no move-in date: the comparison is by rooms only, and one tap away from being sharper. */
+function Sharpen() {
+  return (
+    <p className="t-body-s mt-6 rounded-[16px] bg-green-soft px-5 py-4 text-ink">
+      <span className="font-bold">Genauer vergleichen:</span> Mit Wohnfläche und Mietbeginn vergleichen wir mit Wohnungen, die deiner ähnlicher sind.{" "}
+      <Link href="/vergleich" className="font-bold text-green-ink underline underline-offset-2">
+        Angaben ergänzen
+      </Link>
+    </p>
   );
 }
 

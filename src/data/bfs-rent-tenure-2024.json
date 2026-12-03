@@ -1,0 +1,1005 @@
+{
+ "year": 2024,
+ "source": "BFS, Strukturerhebung 2024, T 09.03.03.64",
+ "tenures": [
+  "neubau",
+  "neu",
+  "2-5",
+  "6-10",
+  "11-20",
+  "21+"
+ ],
+ "swiss": {
+  "total": {
+   "avg": 1485,
+   "ci": 3,
+   "uncertain": false
+  },
+  "neubau": {
+   "avg": 1891,
+   "ci": 29,
+   "uncertain": false
+  },
+  "neu": {
+   "avg": 1520,
+   "ci": 8,
+   "uncertain": false
+  },
+  "2-5": {
+   "avg": 1550,
+   "ci": 6,
+   "uncertain": false
+  },
+  "6-10": {
+   "avg": 1522,
+   "ci": 8,
+   "uncertain": false
+  },
+  "11-20": {
+   "avg": 1399,
+   "ci": 8,
+   "uncertain": false
+  },
+  "21+": {
+   "avg": 1241,
+   "ci": 7,
+   "uncertain": false
+  }
+ },
+ "cantons": {
+  "ZH": {
+   "total": {
+    "avg": 1768,
+    "ci": 9,
+    "uncertain": false
+   },
+   "neubau": {
+    "avg": 2254,
+    "ci": 70,
+    "uncertain": false
+   },
+   "neu": {
+    "avg": 1853,
+    "ci": 23,
+    "uncertain": false
+   },
+   "2-5": {
+    "avg": 1850,
+    "ci": 18,
+    "uncertain": false
+   },
+   "6-10": {
+    "avg": 1812,
+    "ci": 22,
+    "uncertain": false
+   },
+   "11-20": {
+    "avg": 1637,
+    "ci": 20,
+    "uncertain": false
+   },
+   "21+": {
+    "avg": 1428,
+    "ci": 19,
+    "uncertain": false
+   }
+  },
+  "BE": {
+   "total": {
+    "avg": 1319,
+    "ci": 8,
+    "uncertain": false
+   },
+   "neubau": {
+    "avg": 1681,
+    "ci": 100,
+    "uncertain": false
+   },
+   "neu": {
+    "avg": 1367,
+    "ci": 19,
+    "uncertain": false
+   },
+   "2-5": {
+    "avg": 1364,
+    "ci": 16,
+    "uncertain": false
+   },
+   "6-10": {
+    "avg": 1325,
+    "ci": 21,
+    "uncertain": false
+   },
+   "11-20": {
+    "avg": 1246,
+    "ci": 21,
+    "uncertain": false
+   },
+   "21+": {
+    "avg": 1146,
+    "ci": 22,
+    "uncertain": false
+   }
+  },
+  "LU": {
+   "total": {
+    "avg": 1500,
+    "ci": 10,
+    "uncertain": false
+   },
+   "neubau": {
+    "avg": 1843,
+    "ci": 68,
+    "uncertain": false
+   },
+   "neu": {
+    "avg": 1532,
+    "ci": 23,
+    "uncertain": false
+   },
+   "2-5": {
+    "avg": 1569,
+    "ci": 19,
+    "uncertain": false
+   },
+   "6-10": {
+    "avg": 1519,
+    "ci": 24,
+    "uncertain": false
+   },
+   "11-20": {
+    "avg": 1396,
+    "ci": 24,
+    "uncertain": false
+   },
+   "21+": {
+    "avg": 1270,
+    "ci": 23,
+    "uncertain": false
+   }
+  },
+  "UR": {
+   "total": {
+    "avg": 1219,
+    "ci": 44,
+    "uncertain": false
+   },
+   "neubau": {
+    "avg": 1775,
+    "ci": 257,
+    "uncertain": true
+   },
+   "neu": {
+    "avg": 1267,
+    "ci": 107,
+    "uncertain": false
+   },
+   "2-5": {
+    "avg": 1219,
+    "ci": 86,
+    "uncertain": false
+   },
+   "6-10": {
+    "avg": 1192,
+    "ci": 98,
+    "uncertain": false
+   },
+   "11-20": {
+    "avg": 1192,
+    "ci": 122,
+    "uncertain": true
+   },
+   "21+": {
+    "avg": 1123,
+    "ci": 91,
+    "uncertain": false
+   }
+  },
+  "SZ": {
+   "total": {
+    "avg": 1719,
+    "ci": 32,
+    "uncertain": false
+   },
+   "neubau": {
+    "avg": 2172,
+    "ci": 200,
+    "uncertain": true
+   },
+   "neu": {
+    "avg": 1732,
+    "ci": 79,
+    "uncertain": false
+   },
+   "2-5": {
+    "avg": 1798,
+    "ci": 58,
+    "uncertain": false
+   },
+   "6-10": {
+    "avg": 1742,
+    "ci": 75,
+    "uncertain": false
+   },
+   "11-20": {
+    "avg": 1660,
+    "ci": 75,
+    "uncertain": false
+   },
+   "21+": {
+    "avg": 1324,
+    "ci": 83,
+    "uncertain": false
+   }
+  },
+  "OW": {
+   "total": {
+    "avg": 1449,
+    "ci": 57,
+    "uncertain": false
+   },
+   "neubau": {
+    "avg": 2379,
+    "ci": 430,
+    "uncertain": true
+   },
+   "neu": {
+    "avg": 1517,
+    "ci": 119,
+    "uncertain": false
+   },
+   "2-5": {
+    "avg": 1433,
+    "ci": 105,
+    "uncertain": false
+   },
+   "6-10": {
+    "avg": 1507,
+    "ci": 143,
+    "uncertain": true
+   },
+   "11-20": {
+    "avg": 1390,
+    "ci": 120,
+    "uncertain": true
+   },
+   "21+": {
+    "avg": 1107,
+    "ci": 108,
+    "uncertain": true
+   }
+  },
+  "NW": {
+   "total": {
+    "avg": 1590,
+    "ci": 50,
+    "uncertain": false
+   },
+   "neubau": {
+    "avg": 1920,
+    "ci": 320,
+    "uncertain": true
+   },
+   "neu": {
+    "avg": 1671,
+    "ci": 119,
+    "uncertain": false
+   },
+   "2-5": {
+    "avg": 1590,
+    "ci": 101,
+    "uncertain": false
+   },
+   "6-10": {
+    "avg": 1580,
+    "ci": 116,
+    "uncertain": false
+   },
+   "11-20": {
+    "avg": 1547,
+    "ci": 119,
+    "uncertain": false
+   },
+   "21+": {
+    "avg": 1457,
+    "ci": 135,
+    "uncertain": false
+   }
+  },
+  "GL": {
+   "total": {
+    "avg": 1299,
+    "ci": 48,
+    "uncertain": false
+   },
+   "neubau": null,
+   "neu": {
+    "avg": 1386,
+    "ci": 113,
+    "uncertain": false
+   },
+   "2-5": {
+    "avg": 1352,
+    "ci": 79,
+    "uncertain": false
+   },
+   "6-10": {
+    "avg": 1271,
+    "ci": 105,
+    "uncertain": false
+   },
+   "11-20": {
+    "avg": 1117,
+    "ci": 128,
+    "uncertain": true
+   },
+   "21+": {
+    "avg": 1104,
+    "ci": 124,
+    "uncertain": true
+   }
+  },
+  "ZG": {
+   "total": {
+    "avg": 2024,
+    "ci": 23,
+    "uncertain": false
+   },
+   "neubau": {
+    "avg": 2413,
+    "ci": 180,
+    "uncertain": false
+   },
+   "neu": {
+    "avg": 2113,
+    "ci": 58,
+    "uncertain": false
+   },
+   "2-5": {
+    "avg": 2145,
+    "ci": 50,
+    "uncertain": false
+   },
+   "6-10": {
+    "avg": 2094,
+    "ci": 52,
+    "uncertain": false
+   },
+   "11-20": {
+    "avg": 1869,
+    "ci": 48,
+    "uncertain": false
+   },
+   "21+": {
+    "avg": 1565,
+    "ci": 53,
+    "uncertain": false
+   }
+  },
+  "FR": {
+   "total": {
+    "avg": 1328,
+    "ci": 15,
+    "uncertain": false
+   },
+   "neubau": {
+    "avg": 1542,
+    "ci": 121,
+    "uncertain": false
+   },
+   "neu": {
+    "avg": 1359,
+    "ci": 32,
+    "uncertain": false
+   },
+   "2-5": {
+    "avg": 1368,
+    "ci": 26,
+    "uncertain": false
+   },
+   "6-10": {
+    "avg": 1329,
+    "ci": 39,
+    "uncertain": false
+   },
+   "11-20": {
+    "avg": 1270,
+    "ci": 41,
+    "uncertain": false
+   },
+   "21+": {
+    "avg": 1111,
+    "ci": 45,
+    "uncertain": false
+   }
+  },
+  "SO": {
+   "total": {
+    "avg": 1281,
+    "ci": 16,
+    "uncertain": false
+   },
+   "neubau": {
+    "avg": 1493,
+    "ci": 110,
+    "uncertain": true
+   },
+   "neu": {
+    "avg": 1317,
+    "ci": 35,
+    "uncertain": false
+   },
+   "2-5": {
+    "avg": 1355,
+    "ci": 31,
+    "uncertain": false
+   },
+   "6-10": {
+    "avg": 1245,
+    "ci": 39,
+    "uncertain": false
+   },
+   "11-20": {
+    "avg": 1174,
+    "ci": 43,
+    "uncertain": false
+   },
+   "21+": {
+    "avg": 1102,
+    "ci": 43,
+    "uncertain": false
+   }
+  },
+  "BS": {
+   "total": {
+    "avg": 1451,
+    "ci": 19,
+    "uncertain": false
+   },
+   "neubau": {
+    "avg": 2011,
+    "ci": 226,
+    "uncertain": true
+   },
+   "neu": {
+    "avg": 1476,
+    "ci": 45,
+    "uncertain": false
+   },
+   "2-5": {
+    "avg": 1548,
+    "ci": 40,
+    "uncertain": false
+   },
+   "6-10": {
+    "avg": 1522,
+    "ci": 55,
+    "uncertain": false
+   },
+   "11-20": {
+    "avg": 1361,
+    "ci": 42,
+    "uncertain": false
+   },
+   "21+": {
+    "avg": 1238,
+    "ci": 42,
+    "uncertain": false
+   }
+  },
+  "BL": {
+   "total": {
+    "avg": 1528,
+    "ci": 19,
+    "uncertain": false
+   },
+   "neubau": {
+    "avg": 1808,
+    "ci": 120,
+    "uncertain": false
+   },
+   "neu": {
+    "avg": 1592,
+    "ci": 47,
+    "uncertain": false
+   },
+   "2-5": {
+    "avg": 1594,
+    "ci": 35,
+    "uncertain": false
+   },
+   "6-10": {
+    "avg": 1568,
+    "ci": 52,
+    "uncertain": false
+   },
+   "11-20": {
+    "avg": 1398,
+    "ci": 48,
+    "uncertain": false
+   },
+   "21+": {
+    "avg": 1280,
+    "ci": 39,
+    "uncertain": false
+   }
+  },
+  "SH": {
+   "total": {
+    "avg": 1287,
+    "ci": 28,
+    "uncertain": false
+   },
+   "neubau": {
+    "avg": 1732,
+    "ci": 321,
+    "uncertain": true
+   },
+   "neu": {
+    "avg": 1333,
+    "ci": 61,
+    "uncertain": false
+   },
+   "2-5": {
+    "avg": 1329,
+    "ci": 50,
+    "uncertain": false
+   },
+   "6-10": {
+    "avg": 1305,
+    "ci": 78,
+    "uncertain": false
+   },
+   "11-20": {
+    "avg": 1153,
+    "ci": 66,
+    "uncertain": false
+   },
+   "21+": {
+    "avg": 1118,
+    "ci": 66,
+    "uncertain": false
+   }
+  },
+  "AR": {
+   "total": {
+    "avg": 1320,
+    "ci": 42,
+    "uncertain": false
+   },
+   "neubau": null,
+   "neu": {
+    "avg": 1365,
+    "ci": 87,
+    "uncertain": false
+   },
+   "2-5": {
+    "avg": 1395,
+    "ci": 80,
+    "uncertain": false
+   },
+   "6-10": {
+    "avg": 1259,
+    "ci": 83,
+    "uncertain": false
+   },
+   "11-20": {
+    "avg": 1268,
+    "ci": 140,
+    "uncertain": false
+   },
+   "21+": {
+    "avg": 1095,
+    "ci": 102,
+    "uncertain": false
+   }
+  },
+  "AI": {
+   "total": {
+    "avg": 1448,
+    "ci": 112,
+    "uncertain": false
+   },
+   "neubau": {
+    "avg": 1740,
+    "ci": 589,
+    "uncertain": true
+   },
+   "neu": {
+    "avg": 1590,
+    "ci": 219,
+    "uncertain": true
+   },
+   "2-5": {
+    "avg": 1448,
+    "ci": 236,
+    "uncertain": true
+   },
+   "6-10": {
+    "avg": 1444,
+    "ci": 174,
+    "uncertain": true
+   },
+   "11-20": {
+    "avg": 1202,
+    "ci": 241,
+    "uncertain": true
+   },
+   "21+": {
+    "avg": 1315,
+    "ci": 437,
+    "uncertain": true
+   }
+  },
+  "SG": {
+   "total": {
+    "avg": 1343,
+    "ci": 12,
+    "uncertain": false
+   },
+   "neubau": {
+    "avg": 1702,
+    "ci": 112,
+    "uncertain": false
+   },
+   "neu": {
+    "avg": 1360,
+    "ci": 27,
+    "uncertain": false
+   },
+   "2-5": {
+    "avg": 1408,
+    "ci": 22,
+    "uncertain": false
+   },
+   "6-10": {
+    "avg": 1340,
+    "ci": 28,
+    "uncertain": false
+   },
+   "11-20": {
+    "avg": 1249,
+    "ci": 31,
+    "uncertain": false
+   },
+   "21+": {
+    "avg": 1156,
+    "ci": 30,
+    "uncertain": false
+   }
+  },
+  "GR": {
+   "total": {
+    "avg": 1368,
+    "ci": 23,
+    "uncertain": false
+   },
+   "neubau": {
+    "avg": 1618,
+    "ci": 184,
+    "uncertain": true
+   },
+   "neu": {
+    "avg": 1381,
+    "ci": 54,
+    "uncertain": false
+   },
+   "2-5": {
+    "avg": 1363,
+    "ci": 44,
+    "uncertain": false
+   },
+   "6-10": {
+    "avg": 1421,
+    "ci": 51,
+    "uncertain": false
+   },
+   "11-20": {
+    "avg": 1334,
+    "ci": 63,
+    "uncertain": false
+   },
+   "21+": {
+    "avg": 1252,
+    "ci": 64,
+    "uncertain": false
+   }
+  },
+  "AG": {
+   "total": {
+    "avg": 1494,
+    "ci": 8,
+    "uncertain": false
+   },
+   "neubau": {
+    "avg": 1743,
+    "ci": 58,
+    "uncertain": false
+   },
+   "neu": {
+    "avg": 1541,
+    "ci": 18,
+    "uncertain": false
+   },
+   "2-5": {
+    "avg": 1548,
+    "ci": 14,
+    "uncertain": false
+   },
+   "6-10": {
+    "avg": 1497,
+    "ci": 19,
+    "uncertain": false
+   },
+   "11-20": {
+    "avg": 1367,
+    "ci": 21,
+    "uncertain": false
+   },
+   "21+": {
+    "avg": 1239,
+    "ci": 24,
+    "uncertain": false
+   }
+  },
+  "TG": {
+   "total": {
+    "avg": 1373,
+    "ci": 17,
+    "uncertain": false
+   },
+   "neubau": {
+    "avg": 1746,
+    "ci": 104,
+    "uncertain": false
+   },
+   "neu": {
+    "avg": 1358,
+    "ci": 39,
+    "uncertain": false
+   },
+   "2-5": {
+    "avg": 1436,
+    "ci": 32,
+    "uncertain": false
+   },
+   "6-10": {
+    "avg": 1396,
+    "ci": 41,
+    "uncertain": false
+   },
+   "11-20": {
+    "avg": 1263,
+    "ci": 42,
+    "uncertain": false
+   },
+   "21+": {
+    "avg": 1151,
+    "ci": 47,
+    "uncertain": false
+   }
+  },
+  "TI": {
+   "total": {
+    "avg": 1245,
+    "ci": 10,
+    "uncertain": false
+   },
+   "neubau": {
+    "avg": 1536,
+    "ci": 83,
+    "uncertain": false
+   },
+   "neu": {
+    "avg": 1258,
+    "ci": 20,
+    "uncertain": false
+   },
+   "2-5": {
+    "avg": 1288,
+    "ci": 19,
+    "uncertain": false
+   },
+   "6-10": {
+    "avg": 1265,
+    "ci": 25,
+    "uncertain": false
+   },
+   "11-20": {
+    "avg": 1218,
+    "ci": 26,
+    "uncertain": false
+   },
+   "21+": {
+    "avg": 1089,
+    "ci": 23,
+    "uncertain": false
+   }
+  },
+  "VD": {
+   "total": {
+    "avg": 1465,
+    "ci": 8,
+    "uncertain": false
+   },
+   "neubau": {
+    "avg": 1765,
+    "ci": 67,
+    "uncertain": false
+   },
+   "neu": {
+    "avg": 1544,
+    "ci": 20,
+    "uncertain": false
+   },
+   "2-5": {
+    "avg": 1570,
+    "ci": 16,
+    "uncertain": false
+   },
+   "6-10": {
+    "avg": 1505,
+    "ci": 21,
+    "uncertain": false
+   },
+   "11-20": {
+    "avg": 1357,
+    "ci": 18,
+    "uncertain": false
+   },
+   "21+": {
+    "avg": 1149,
+    "ci": 15,
+    "uncertain": false
+   }
+  },
+  "VS": {
+   "total": {
+    "avg": 1227,
+    "ci": 16,
+    "uncertain": false
+   },
+   "neubau": {
+    "avg": 1449,
+    "ci": 122,
+    "uncertain": false
+   },
+   "neu": {
+    "avg": 1223,
+    "ci": 31,
+    "uncertain": false
+   },
+   "2-5": {
+    "avg": 1246,
+    "ci": 26,
+    "uncertain": false
+   },
+   "6-10": {
+    "avg": 1248,
+    "ci": 37,
+    "uncertain": false
+   },
+   "11-20": {
+    "avg": 1164,
+    "ci": 53,
+    "uncertain": false
+   },
+   "21+": {
+    "avg": 1106,
+    "ci": 58,
+    "uncertain": false
+   }
+  },
+  "NE": {
+   "total": {
+    "avg": 1091,
+    "ci": 12,
+    "uncertain": false
+   },
+   "neubau": {
+    "avg": 1331,
+    "ci": 126,
+    "uncertain": true
+   },
+   "neu": {
+    "avg": 1133,
+    "ci": 26,
+    "uncertain": false
+   },
+   "2-5": {
+    "avg": 1144,
+    "ci": 24,
+    "uncertain": false
+   },
+   "6-10": {
+    "avg": 1107,
+    "ci": 31,
+    "uncertain": false
+   },
+   "11-20": {
+    "avg": 1029,
+    "ci": 31,
+    "uncertain": false
+   },
+   "21+": {
+    "avg": 923,
+    "ci": 24,
+    "uncertain": false
+   }
+  },
+  "GE": {
+   "total": {
+    "avg": 1573,
+    "ci": 14,
+    "uncertain": false
+   },
+   "neubau": {
+    "avg": 1851,
+    "ci": 108,
+    "uncertain": false
+   },
+   "neu": {
+    "avg": 1774,
+    "ci": 45,
+    "uncertain": false
+   },
+   "2-5": {
+    "avg": 1740,
+    "ci": 32,
+    "uncertain": false
+   },
+   "6-10": {
+    "avg": 1647,
+    "ci": 35,
+    "uncertain": false
+   },
+   "11-20": {
+    "avg": 1470,
+    "ci": 28,
+    "uncertain": false
+   },
+   "21+": {
+    "avg": 1285,
+    "ci": 18,
+    "uncertain": false
+   }
+  },
+  "JU": {
+   "total": {
+    "avg": 999,
+    "ci": 26,
+    "uncertain": false
+   },
+   "neubau": {
+    "avg": 1288,
+    "ci": 164,
+    "uncertain": true
+   },
+   "neu": {
+    "avg": 1035,
+    "ci": 50,
+    "uncertain": false
+   },
+   "2-5": {
+    "avg": 989,
+    "ci": 46,
+    "uncertain": false
+   },
+   "6-10": {
+    "avg": 1030,
+    "ci": 79,
+    "uncertain": false
+   },
+   "11-20": {
+    "avg": 947,
+    "ci": 74,
+    "uncertain": false
+   },
+   "21+": {
+    "avg": 886,
+    "ci": 68,
+    "uncertain": false
+   }
+  }
+ }
+}

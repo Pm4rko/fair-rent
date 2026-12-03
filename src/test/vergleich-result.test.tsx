@@ -57,4 +57,24 @@ describe("result on the canton map", () => {
     expect(await screen.findByText("Kein verlässlicher Wert")).toBeInTheDocument();
     expect(screen.queryByText("Durchschnitt im Kanton")).not.toBeInTheDocument();
   });
+
+  it("invites to sharpen the comparison when only rooms were given", async () => {
+    seed({ ...initialFlowState, rent: { ...rent, canton: "ZH" } });
+    render(<ErgebnisPage />, { wrapper: Wrapper });
+    expect(await screen.findByRole("link", { name: "Angaben ergänzen" })).toHaveAttribute("href", "/vergleich");
+    expect(screen.queryByRole("heading", { name: "So haben wir gerechnet" })).not.toBeInTheDocument();
+  });
+
+  it("shows how area and move-in date shaped the reference", async () => {
+    // Demo date 2026-11-09: a contract from November 2026 is a new tenancy.
+    seed({ ...initialFlowState, rent: { ...rent, rooms: 3, netRent: 1900, area: 85, handover: "2026-11-01", canton: "ZH" } });
+    render(<ErgebnisPage />, { wrapper: Wrapper });
+    expect(await screen.findByRole("heading", { name: "So haben wir gerechnet" })).toBeInTheDocument();
+    expect(screen.getByText("Durchschnitt 3 Zimmer, Kanton Zürich")).toBeInTheDocument();
+    expect(screen.getByText("Nach Fläche: CHF 21.40 pro m² × 85 m²")).toBeInTheDocument();
+    expect(screen.getByText("Neuer Mietvertrag: +5 %")).toBeInTheDocument();
+    expect(screen.getByText("Vergleichswert im Kanton")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1, name: /üblich/i })).toBeInTheDocument();
+    expect(screen.queryByText(/Neue Mietverträge liegen meist darüber/)).not.toBeInTheDocument();
+  });
 });

@@ -12,9 +12,9 @@ import type { RentInput } from "@/state/flow";
 import { NettomieteDialog } from "./NettomieteDialog";
 import { prefillHash, readPrefill, ROOM_OPTIONS, validateRentForm, type RentFormErrors, type RentFormValues } from "./rent-form";
 
-const EMPTY: RentFormValues = { location: "", rooms: "", netRent: "", handover: "", canton: "" };
+const EMPTY: RentFormValues = { location: "", rooms: "", netRent: "", handover: "", canton: "", area: "" };
 // Fields of the comparison form, in visual order; location and canton belong to the petition mini-form.
-const KEYS = ["rooms", "netRent", "handover"] as const;
+const KEYS = ["rooms", "netRent", "area", "handover"] as const;
 
 // The fragment exists only in the browser: null on the server, the live hash on the client.
 const onHashChange = (cb: () => void) => {
@@ -28,6 +28,7 @@ const fromRent = (r: RentInput): RentFormValues => ({
   rooms: r.rooms === 5.5 ? "5+" : String(r.rooms),
   netRent: formatChf(r.netRent),
   handover: r.handover ?? "",
+  area: r.area ? String(r.area) : "",
 });
 
 /** Full form (screen 02). Values come from the start page (URL fragment), else from the session, else empty. */
@@ -46,18 +47,20 @@ export function RentForm() {
   // Only complain about what was actually typed on the start page, not about fields it does not have.
   const errors: RentFormErrors = {};
   if (fromQuery && !check.ok) for (const k of KEYS) if (initial[k] && check.errors[k]) errors[k] = check.errors[k];
-  return <FullForm key={hash} initial={initial} initialErrors={errors} />;
+  return <FullForm key={hash} initial={initial} initialErrors={errors} initialNewBuild={!fromQuery && !!state.rent?.newBuild} />;
 }
 
-function FullForm({ initial, initialErrors }: { initial: RentFormValues; initialErrors: RentFormErrors }) {
+type FullFormProps = { initial: RentFormValues; initialErrors: RentFormErrors; initialNewBuild: boolean };
+function FullForm({ initial, initialErrors, initialNewBuild }: FullFormProps) {
   const { state, dispatch } = useFlow();
   const router = useRouter();
   const id = useId();
   const [v, setV] = useState(initial);
   const [errors, setErrors] = useState(initialErrors);
   const [helpOpen, setHelpOpen] = useState(false);
+  const [newBuild, setNewBuild] = useState(initialNewBuild);
   const live = validateRentForm(v);
-  const ok = (k: keyof RentFormValues) => v[k].trim() !== "" && (live.ok || !live.errors[k]);
+  const ok = (k: keyof RentFormValues) => (v[k] ?? "").trim() !== "" && (live.ok || !live.errors[k]);
   const set = (k: keyof RentFormValues) => (value: string) => {
     setV((old) => ({ ...old, [k]: value }));
     setErrors((old) => ({ ...old, [k]: undefined }));
@@ -73,7 +76,7 @@ function FullForm({ initial, initialErrors }: { initial: RentFormValues; initial
     }
     // Keep the canton and an address already given for the petition: the same flat, new numbers.
     const prev = state.rent;
-    dispatch({ type: "setRent", rent: { ...live.rent, canton: live.rent.canton ?? prev?.canton ?? null, plz: prev?.plz ?? null, place: prev?.place ?? null } });
+    dispatch({ type: "setRent", rent: { ...live.rent, ...(newBuild ? { newBuild } : {}), canton: live.rent.canton ?? prev?.canton ?? null, plz: prev?.plz ?? null, place: prev?.place ?? null } });
     router.push("/vergleich/ergebnis", { transitionTypes: ["nav-forward"] });
   }
 
@@ -120,16 +123,47 @@ function FullForm({ initial, initialErrors }: { initial: RentFormValues; initial
           </button>
         </div>
 
-        <Field
-          id={`${id}-handover`}
-          type="date"
-          label="Mietbeginn (optional)"
-          hint="Damit wir dir zeigen können, ob du die Anfangsmiete noch anfechten kannst."
-          value={v.handover}
-          onChange={(e) => set("handover")(e.target.value)}
-          error={errors.handover}
-          ok={ok("handover")}
-        />
+        {/* Optional facts that sharpen the reference: the result shows how each one changed it. */}
+        <fieldset className="flex flex-col gap-5 border-t border-line pt-6">
+          <legend className="float-left mb-1 w-full">
+            <span className="block text-lg/7 font-bold text-ink">Genauer vergleichen</span>
+            <span className="t-body-s block text-ink-2">Optional. Mit Fläche und Mietbeginn vergleichen wir mit Wohnungen, die deiner ähnlicher sind.</span>
+          </legend>
+          <Field
+            id={`${id}-area`}
+            label="Wohnfläche (optional)"
+            placeholder="z. B. 78 m²"
+            inputMode="decimal"
+            autoComplete="off"
+            hint="Steht im Mietvertrag oder im Inserat."
+            value={v.area ?? ""}
+            onChange={(e) => set("area")(e.target.value)}
+            error={errors.area}
+            ok={ok("area")}
+          />
+          <Field
+            id={`${id}-handover`}
+            type="date"
+            label="Mietbeginn (optional)"
+            hint="Neue Mietverträge sind meist teurer als alte. Ausserdem zeigen wir dir, ob du die Anfangsmiete noch anfechten kannst."
+            value={v.handover}
+            onChange={(e) => set("handover")(e.target.value)}
+            error={errors.handover}
+            ok={ok("handover")}
+          />
+          <label className="flex min-h-11 cursor-pointer items-start gap-3">
+            <input
+              type="checkbox"
+              checked={newBuild}
+              onChange={(e) => setNewBuild(e.target.checked)}
+              className="mt-0.5 size-5 shrink-0 cursor-pointer accent-[var(--ink)]"
+            />
+            <span>
+              <span className="block text-[15px]/5 font-semibold text-ink">Erstbezug eines Neubaus</span>
+              <span className="t-body-s block text-ink-2">Das Haus ist höchstens zwei Jahre alt und du wohnst als Erste oder Erster in der Wohnung.</span>
+            </span>
+          </label>
+        </fieldset>
 
         <Button type="submit" variant="primary" arrow magnetic className="w-full lg:w-auto lg:self-start">
           Miete vergleichen

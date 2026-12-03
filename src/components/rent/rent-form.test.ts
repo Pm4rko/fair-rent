@@ -94,3 +94,23 @@ describe("prefill via URL fragment", () => {
     expect(prefillHash({ rooms: " ", netRent: "" })).toBe("");
   });
 });
+
+describe("validateRentForm – living area", () => {
+  it("is optional and left out when empty", () => {
+    const r = validateRentForm({ ...demo, area: "  " });
+    expect(r.ok && "area" in r.rent).toBe(false);
+  });
+  it("reads whole and decimal square metres, with or without «m²»", () => {
+    for (const [input, area] of [["78", 78], ["78,5 m²", 79], ["64m2", 64]] as const)
+      expect(validateRentForm({ ...demo, area: input })).toMatchObject({ ok: true, rent: { area } });
+  });
+  it("explains what is wrong", () => {
+    const err = (area: string) => {
+      const r = validateRentForm({ ...demo, area });
+      return r.ok ? null : r.errors.area;
+    };
+    expect(err("gross")).toBe("Bitte gib die Wohnfläche in m² an, z. B. 78.");
+    expect(err("4")).toBe("Bitte prüfe die Wohnfläche – wir rechnen mit 10 bis 400 m².");
+    expect(err("4000")).toBe("Bitte prüfe die Wohnfläche – wir rechnen mit 10 bis 400 m².");
+  });
+});

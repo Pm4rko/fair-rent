@@ -32,7 +32,8 @@ const zones: { rating: Rating; fill: string }[] = [
  * The traffic light of the result: green up to +10 % above the canton's average, yellow up to +25 %, red above.
  * Your rent is a pin that travels from the average to its place, so the distance reads as the difference.
  */
-export function TrafficScale({ rent, avg, className }: { rent: number; avg: number; className?: string }) {
+type Props = { rent: number; avg: number; avgLabel?: string; className?: string };
+export function TrafficScale({ rent, avg, avgLabel = "Durchschnitt", className }: Props) {
   const l = scaleLayout(rent, avg);
   const rating = rateRatio(Math.round(((rent - avg) / avg) * 100) / 100);
   const reduce = usePrefersReducedMotion();
@@ -77,7 +78,7 @@ export function TrafficScale({ rent, avg, className }: { rent: number; avg: numb
 
       <div className="relative mt-3 h-11 text-[15px]/5" aria-hidden>
         <span className="absolute top-0 whitespace-nowrap" style={{ left: `${l.avg}%`, transform: `translateX(${-l.avg}%)` }}>
-          <span className="block font-semibold">Durchschnitt</span>
+          <span className="block font-semibold">{avgLabel}</span>
           <span className="t-num text-ink-2">{formatChf(avg)}</span>
         </span>
       </div>
@@ -91,7 +92,7 @@ export function TrafficScale({ rent, avg, className }: { rent: number; avg: numb
       </div>
 
       <figcaption className="sr-only">
-        Deine Miete von {formatChf(rent)} liegt {pct === 0 ? "genau beim" : `${Math.abs(pct)} % ${pct > 0 ? "über dem" : "unter dem"}`} Durchschnitt von{" "}
+        Deine Miete von {formatChf(rent)} liegt {pct === 0 ? "genau beim" : `${Math.abs(pct)} % ${pct > 0 ? "über dem" : "unter dem"}`} {avgLabel} von{" "}
         {formatChf(avg)}: {ratingLabel(rating)}.
       </figcaption>
     </figure>

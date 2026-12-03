@@ -113,3 +113,15 @@ describe("rent without location (canton map)", () => {
     expect(isZurich({ ...rent, plz: "3011", canton: "BE" })).toBe(false);
   });
 });
+
+describe("area and new build (optional, sharpen the comparison)", () => {
+  const store = (raw: string) => ({ getItem: () => raw });
+  const rent = { rooms: 3, netRent: 1900, handover: null, canton: "ZH", plz: null, place: null };
+  it("loads them when given", () => {
+    const s = { ...initialFlowState, rent: { ...rent, area: 78, newBuild: true } };
+    expect(loadFlow(store(JSON.stringify(s))).rent).toEqual(s.rent);
+  });
+  it("rejects an area no flat has", () => {
+    for (const area of [5, 1000, "78"]) expect(loadFlow(store(JSON.stringify({ ...initialFlowState, rent: { ...rent, area } })))).toEqual(initialFlowState);
+  });
+});

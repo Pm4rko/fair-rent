@@ -1,10 +1,10 @@
 import { isIsoDate } from "@/domain/date";
 import { parseChf } from "@/domain/money";
-import { MAX_PLACE, MAX_RENT, type RentInput } from "@/state/flow";
+import { MAX_AREA, MAX_PLACE, MAX_RENT, MIN_AREA, type RentInput } from "@/state/flow";
 import { isCantonCode } from "@/domain/rent/cantons";
 
 /** `location` (PLZ und Ort) and a required `canton` only matter for the petition; the comparison needs rooms and rent. */
-export type RentFormValues = { location: string; rooms: string; netRent: string; handover: string; canton: string };
+export type RentFormValues = { location: string; rooms: string; netRent: string; handover: string; canton: string; area?: string };
 export type RentFormErrors = Partial<Record<keyof RentFormValues, string>>;
 
 /** Keys the start page and the canton pages use to hand input over to /vergleich. */
@@ -39,7 +39,14 @@ function parseRooms(s: string): number | null {
   return t !== "" && n >= 1 && n <= 5.5 && Number.isInteger(n * 2) ? n : null;
 }
 
-/** Comparison: rooms, net rent, optional handover (the canton chosen on the map is kept when valid).
+/** «78», «78.5», «78 m²»: whole or decimal square metres; null when it is not a number. */
+function parseArea(s: string): number | null {
+  const t = s.trim().replace(/\s*m(²|2)$/i, "").replace(",", ".");
+  const n = Number(t);
+  return t !== "" && Number.isFinite(n) ? Math.round(n) : null;
+}
+
+/** Comparison: rooms, net rent, optional living area and handover (the canton chosen on the map is kept when valid).
  *  `petition`: the challenge mini-form also needs the handover (deadline), PLZ and Ort and the canton (petition address). */
 export function validateRentForm(
   v: RentFormValues,
@@ -55,6 +62,12 @@ export function validateRentForm(
   if (handover !== null && !isIsoDate(handover)) errors.handover = "Bitte gib ein gültiges Datum an, z. B. 01.11.2026.";
   if (petition && handover === null) errors.handover = "Bitte gib das Datum der Übergabe an.";
   const canton = isCantonCode(v.canton) ? v.canton : null;
+  let area: number | null = null;
+  if (v.area?.trim()) {
+    area = parseArea(v.area);
+    if (area === null) errors.area = "Bitte gib die Wohnfläche in m² an, z. B. 78.";
+    else if (area < MIN_AREA || area > MAX_AREA) errors.area = `Bitte prüfe die Wohnfläche – wir rechnen mit ${MIN_AREA} bis ${MAX_AREA} m².`;
+  }
 
   let plz: string | null = null;
   let place: string | null = null;
@@ -67,5 +80,5 @@ export function validateRentForm(
   }
 
   if (rooms === null || netRent === null || Object.keys(errors).length) return { ok: false, errors };
-  return { ok: true, rent: { rooms, netRent, handover, canton, plz: petition ? plz : null, place: petition ? place : null } };
+  return { ok: true, rent: { rooms, netRent, handover, canton, plz: petition ? plz : null, place: petition ? place : null, ...(area !== null ? { area } : {}) } };
 }

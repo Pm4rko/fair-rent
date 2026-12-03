@@ -1,13 +1,15 @@
-// Builds src/data/bfs-rents-2024.json from the BFS table T 09.03.03.01
-// («Durchschnittlicher Mietpreis in Franken nach Zimmerzahl und Kanton», sheet 2024).
+// Builds the BFS rent tables the comparison uses, all from the Strukturerhebung 2024 (sheet «2024»):
+// - T 09.03.03.01 average rent by rooms and canton        → src/data/bfs-rents-2024.json
+// - T 09.03.03.05 average rent per m² by rooms and canton → src/data/bfs-rent-m2-2024.json
+// - T 09.03.03.64 average rent by tenancy and canton      → src/data/bfs-rent-tenure-2024.json
 // Usage: npm run data:rents
 import { readFileSync, writeFileSync } from "node:fs";
 import { strFromU8, unzipSync } from "fflate";
 import readXlsxFile from "read-excel-file/node";
 
-const SRC = "data/raw/bfs-T09.03.03.01-mietpreis-zimmer-kanton.xlsx";
-const OUT = "src/data/bfs-rents-2024.json";
 const CLASSES = ["1", "2", "3", "4", "5", "6+"];
+// Tenancy («Bezugsdauer der Wohnung»): new build (≤ 2 years old), new tenancy in an older flat (under 2 years), then years lived there.
+const TENURES = ["neubau", "neu", "2-5", "6-10", "11-20", "21+"];
 const NAMES = {
   "Zürich": "ZH", "Bern": "BE", "Luzern": "LU", "Uri": "UR", "Schwyz": "SZ", "Obwalden": "OW", "Nidwalden": "NW",
   "Glarus": "GL", "Zug": "ZG", "Freiburg": "FR", "Solothurn": "SO", "Basel-Stadt": "BS", "Basel-Landschaft": "BL",
@@ -34,27 +36,51 @@ function bracketedCells(path, sheetName) {
 const column = (i) => String.fromCharCode(65 + i); // 0 → A; the table never goes past Z
 
 // A cell is a number, "X" (suppressed) or text "(1234)"; `bracketed` says the number is shown in brackets.
-function cell(v, ci, bracketed) {
-  if (typeof v === "number") return { avg: Math.round(v), ci: Math.round(Number(ci) || 0), uncertain: bracketed };
+// `digits`: francs are whole numbers, francs per m² keep one decimal.
+function cell(v, ci, bracketed, digits) {
+  const round = (n) => Math.round(n * 10 ** digits) / 10 ** digits;
+  if (typeof v === "number") return { avg: round(v), ci: round(Number(ci) || 0), uncertain: bracketed };
   const s = String(v ?? "").trim();
-  const m = s.match(/^\(\s*(\d+)\s*\)$/);
-  if (m) return { avg: Number(m[1]), ci: Math.round(Number(String(ci).replace(/[()]/g, "")) || 0), uncertain: true };
+  const m = s.match(/^\(\s*([\d.]+)\s*\)$/);
+  if (m) return { avg: round(Number(m[1])), ci: round(Number(String(ci).replace(/[()]/g, "")) || 0), uncertain: true };
   return null;
 }
 
-// read-excel-file v9 returns one { sheet, data } entry per requested sheet.
-const [{ data: rows }] = await readXlsxFile(SRC, { sheet: "2024" });
-const bracketed = bracketedCells(SRC, "2024");
-const cantons = {};
-let swiss = null;
-for (const [i, r] of rows.entries()) {
-  const name = String(r[0] ?? "").trim();
-  // Columns: name, total avg, total ci, then (avg, ci) for 1, 2, 3, 4, 5, 6+.
-  const values = () => Object.fromEntries(CLASSES.map((k, j) => [k, cell(r[3 + j * 2], r[4 + j * 2], bracketed.has(`${column(3 + j * 2)}${i + 1}`))]));
-  if (name === "Schweiz") swiss = values();
-  else if (NAMES[name]) cantons[NAMES[name]] = values();
+/** Columns: name, total (avg, ci), then one (avg, ci) pair per key. Returns the «Schweiz» row and the 26 cantons. */
+async function readTable(src, keys, digits) {
+  // read-excel-file v9 returns one { sheet, data } entry per requested sheet.
+  const [{ data: rows }] = await readXlsxFile(src, { sheet: "2024" });
+  const bracketed = bracketedCells(src, "2024");
+  const cantons = {};
+  let swiss = null;
+  for (const [i, r] of rows.entries()) {
+    const name = String(r[0] ?? "").trim();
+    const at = (c) => cell(r[c], r[c + 1], bracketed.has(`${column(c)}${i + 1}`), digits);
+    const values = () => ({ total: at(1), ...Object.fromEntries(keys.map((k, j) => [k, at(3 + j * 2)])) });
+    if (name === "Schweiz") swiss = values();
+    else if (NAMES[name]) cantons[NAMES[name]] = values();
+  }
+  if (!swiss) throw new Error(`${src}: no row «Schweiz»`);
+  if (Object.keys(cantons).length !== 26) throw new Error(`${src}: expected 26 cantons, got ${Object.keys(cantons).length}`);
+  return { swiss, cantons };
 }
-if (!swiss) throw new Error("no row «Schweiz»");
-if (Object.keys(cantons).length !== 26) throw new Error(`expected 26 cantons, got ${Object.keys(cantons).length}`);
-writeFileSync(OUT, JSON.stringify({ year: 2024, source: "BFS, Strukturerhebung 2024, T 09.03.03.01", classes: CLASSES, swiss, cantons }, null, 1) + "\n");
-console.log(`wrote ${OUT}`);
+
+function write(out, json) {
+  writeFileSync(out, JSON.stringify(json, null, 1) + "\n");
+  console.log(`wrote ${out}`);
+}
+
+// The rooms table keeps its shape without a total: the app reads the room classes only.
+const withoutTotal = (v) => Object.fromEntries(Object.entries(v).filter(([k]) => k !== "total"));
+const rooms = await readTable("data/raw/bfs-T09.03.03.01-mietpreis-zimmer-kanton.xlsx", CLASSES, 0);
+write("src/data/bfs-rents-2024.json", {
+  year: 2024,
+  source: "BFS, Strukturerhebung 2024, T 09.03.03.01",
+  classes: CLASSES,
+  swiss: withoutTotal(rooms.swiss),
+  cantons: Object.fromEntries(Object.entries(rooms.cantons).map(([c, v]) => [c, withoutTotal(v)])),
+});
+const m2 = await readTable("data/raw/bfs-T09.03.03.05-mietpreis-m2-zimmer-kanton.xlsx", CLASSES, 1);
+write("src/data/bfs-rent-m2-2024.json", { year: 2024, source: "BFS, Strukturerhebung 2024, T 09.03.03.05", classes: CLASSES, ...m2 });
+const tenure = await readTable("data/raw/bfs-T09.03.03.64-mietpreis-bezugsdauer-kanton.xlsx", TENURES, 0);
+write("src/data/bfs-rent-tenure-2024.json", { year: 2024, source: "BFS, Strukturerhebung 2024, T 09.03.03.64", tenures: TENURES, ...tenure });
