@@ -3,6 +3,7 @@ import { render, screen, fireEvent, within } from "@testing-library/react";
 import { activeKey } from "./nav-items";
 import { TabBar } from "./TabBar";
 import { Logo } from "./Logo";
+import { Footer } from "./Footer";
 import { BrandMark } from "./BrandMark";
 import { MotionProvider } from "@/components/motion/MotionProvider";
 import { mockMatchMedia } from "@/test/match-media";
@@ -90,5 +91,21 @@ describe("BrandMark", () => {
     const groups = [...container.querySelectorAll("g")];
     expect(groups.filter((g) => g.getAttribute("opacity") === "0")).toHaveLength(0);
     expect(groups.filter((g) => /translateX\((?!0px)/.test(g.getAttribute("style") ?? ""))).toHaveLength(0);
+  });
+});
+
+describe("Footer", () => {
+  it("lists the three columns and the legal links", () => {
+    render(
+      <ExpertDialogProvider>
+        <Footer />
+      </ExpertDialogProvider>,
+    );
+    for (const h of ["FairRent", "Unterstützung", "Rechtliches"]) expect(screen.getByRole("heading", { name: h })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Datenschutzerklärung" })).toHaveAttribute("href", "/datenschutz");
+    expect(screen.getByRole("link", { name: "Nutzungsbedingungen" })).toHaveAttribute("href", "/nutzungsbedingungen");
+    expect(screen.getByRole("link", { name: "Cookie-Einstellungen" })).toHaveAttribute("href", "/cookies");
+    expect(screen.getByRole("button", { name: "Fachperson fragen" })).toBeInTheDocument();
+    expect(screen.getByText(/Kantonsgrenzen: © swisstopo/)).toBeInTheDocument();
   });
 });
