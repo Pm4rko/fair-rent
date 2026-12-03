@@ -6,6 +6,7 @@ import { Footer } from "@/components/shell/Footer";
 import { TabBar } from "@/components/shell/TabBar";
 import { FlowProvider } from "@/state/FlowProvider";
 import { MotionProvider } from "@/components/motion/MotionProvider";
+import { AccountSync } from "@/components/account/AccountSync";
 import "./globals.css";
 import "./print.css";
 
@@ -30,6 +31,7 @@ export default function RootLayout({ children }: {
       <body className="flex min-h-screen flex-col pb-[calc(76px+env(safe-area-inset-bottom))] lg:pb-0">
         <MotionProvider>
           <FlowProvider>
+            <AccountSync />
             <ExpertDialogProvider>
               <DesktopNav />
               <main className="flex-1">{children}</main>

@@ -43,7 +43,8 @@ export type FlowAction =
   | { type: "setFiling"; filing: "self" | "begleitung" }
   | { type: "reminderSet" }
   | { type: "begleitungPaid" }
-  | { type: "reset" };
+  | { type: "reset" }
+  | { type: "replace"; state: FlowState };
 
 export function flowReducer(s: FlowState, a: FlowAction): FlowState {
   switch (a.type) {
@@ -60,6 +61,7 @@ export function flowReducer(s: FlowState, a: FlowAction): FlowState {
     case "reminderSet": return { ...s, challenge: { ...s.challenge, reminderSet: true } };
     case "begleitungPaid": return { ...s, challenge: { ...s.challenge, begleitungPaid: true } };
     case "reset": return initialFlowState;
+    case "replace": return a.state;
   }
 }
 
@@ -120,12 +122,20 @@ function normalise(s: FlowState): FlowState {
   return { ...s, rent: { rooms: r.rooms, netRent: r.netRent, handover: r.handover, canton: r.canton ?? null, plz: r.plz ?? null, place: r.place ?? null } };
 }
 
+/** The trust boundary as a function: the parsed state, or null for anything the forms could not have produced. */
+export function parseFlow(raw: string): FlowState | null {
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    return isFlowState(parsed) ? normalise(parsed) : null;
+  } catch {
+    return null;
+  }
+}
+
 export function loadFlow(storage: Pick<Storage, "getItem"> | null): FlowState {
   try {
     const raw = storage?.getItem(STORAGE_KEY);
-    if (!raw) return initialFlowState;
-    const parsed: unknown = JSON.parse(raw);
-    return isFlowState(parsed) ? normalise(parsed) : initialFlowState;
+    return (raw && parseFlow(raw)) || initialFlowState;
   } catch {
     return initialFlowState;
   }

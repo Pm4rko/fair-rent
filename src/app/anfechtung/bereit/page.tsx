@@ -10,6 +10,8 @@ import { columns } from "@/components/layout";
 import { PetitionPreview } from "@/components/challenge/PetitionPreview";
 import { useChallenge } from "@/components/challenge/useChallenge";
 import { hasAddress } from "@/state/flow";
+import { authClient } from "@/lib/auth-client";
+import { setReminderAction } from "@/app/konto/actions";
 import { EXPERT_ANSWER_TIME, useExpertDialog } from "@/components/shell/ExpertDialog";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
@@ -29,6 +31,7 @@ function BereitPage() {
   const { ready, state, dispatch, rent, today, deadline, canPrepare } = useChallenge();
   const { open } = useExpertDialog();
   const [reminder, setReminder] = useState<Reminder>({ status: "idle" });
+  const signedIn = !!authClient.useSession().data?.user;
   if (!ready)
     return (
       <Skeleton />
@@ -80,6 +83,8 @@ function BereitPage() {
     setReminder({ status: "busy" });
     try {
       const r = await services.reminders.schedule({ deadline: end });
+      // Signed in: the deadline is kept in the account so the reminder can go out by email.
+      if (signedIn) await setReminderAction(end);
       dispatch({ type: "reminderSet" });
       setReminder({ status: "done", dates: r.remindOn.filter((d) => d >= today) });
     } catch {
@@ -135,6 +140,11 @@ function BereitPage() {
                       : `Die Frist endet am ${formatDateCh(end)} – reiche so bald wie möglich ein.`}
                 </Notice>
                 {services.reminders.isSimulated && <Notice tone="demo">Testmodus – es wird keine Erinnerung verschickt.</Notice>}
+                {!signedIn && (
+                  <Link href="/anmelden?zurueck=/anfechtung/bereit" className="link-draw inline-flex min-h-11 items-center self-start text-sm/5 font-semibold text-green-ink">
+                    <span className="ld">Mit einem Konto erinnern wir dich per E-Mail</span>
+                  </Link>
+                )}
               </>
             ) : (
               reminder.status === "error" && (
