@@ -3,7 +3,7 @@ import type { IsoDate } from "@/domain/date";
 import type { RentInput } from "@/state/flow";
 import { cn } from "@/components/ui/cn";
 
-type Props = { rent: RentInput & { handover: IsoDate }; previousRent: number | null; hardship: boolean | null; today: IsoDate; className?: string };
+type Props = { rent: RentInput & { handover: IsoDate; plz: string; place: string }; previousRent: number | null; hardship: boolean | null; today: IsoDate; className?: string };
 
 /** The petition letter; `data-print` makes it the only thing print.css lets through. */
 export function PetitionPreview({ rent, previousRent, hardship, today, className }: Props) {

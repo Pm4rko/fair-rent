@@ -9,6 +9,7 @@ import { Skeleton } from "@/components/Skeleton";
 import { columns } from "@/components/layout";
 import { PetitionPreview } from "@/components/challenge/PetitionPreview";
 import { useChallenge } from "@/components/challenge/useChallenge";
+import { hasAddress } from "@/state/flow";
 import { EXPERT_ANSWER_TIME, useExpertDialog } from "@/components/shell/ExpertDialog";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
@@ -32,7 +33,7 @@ function BereitPage() {
     return (
       <Skeleton />
     );
-  if (!rent?.handover || !deadline || !canPrepare)
+  if (!rent?.handover || !hasAddress(rent) || !deadline || !canPrepare)
     return (
       <Page>
         <PageTop {...top} />

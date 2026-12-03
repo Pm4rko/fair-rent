@@ -6,6 +6,8 @@ import { Page, PageTop } from "@/components/challenge/PageTop";
 import { Skeleton } from "@/components/Skeleton";
 import { columns } from "@/components/layout";
 import { useChallenge } from "@/components/challenge/useChallenge";
+import { isZurich } from "@/state/flow";
+import { cantonName } from "@/domain/rent/cantons";
 import { EXPERT_ANSWER_TIME, useExpertDialog } from "@/components/shell/ExpertDialog";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
@@ -98,7 +100,7 @@ function NaechsteSchrittePage() {
   ];
   // Expired deadline: the challenge is no longer the most urgent step, so it moves to the end.
   const steps = expired ? [...others, challenge] : [challenge, ...others];
-  const zh = rent?.plz.startsWith("80") ?? false;
+  const zh = rent ? isZurich(rent) : false;
 
   return (
     <Page>
@@ -165,7 +167,7 @@ function NaechsteSchrittePage() {
               Beratung in deiner Nähe
             </h2>
             <p className="t-meta mt-2">
-              {rent ? `Region ${rent.plz} ${rent.place} · ` : ""}Beispiele
+              {rent?.canton ? `Kanton ${cantonName(rent.canton)} · ` : rent?.plz ? `Region ${rent.plz} ${rent.place ?? ""} · ` : ""}Beispiele
             </p>
             <ul className="mt-5 flex flex-col gap-3">
               <li>

@@ -66,7 +66,7 @@ function Result({ rent }: { rent: RentInput }) {
   useEffect(() => {
     let live = true;
     services.rentData
-      .comparables({ plz: rent.plz, rooms: rent.rooms })
+      .comparables({ plz: rent.plz ?? "", rooms: rent.rooms })
       .then((list) => compareRent(rent.netRent, list))
       .catch((): "error" => "error")
       .then((value) => live && setResult({ for: rent, value }));
@@ -88,7 +88,7 @@ function Result({ rent }: { rent: RentInput }) {
     </div>
   );
   const rooms = rent.rooms === 5.5 ? "5+" : String(rent.rooms);
-  const where = `${rent.plz} ${rent.place}`.trim();
+  const where = `${rent.plz ?? ""} ${rent.place ?? ""}`.trim();
   const value = result?.for === rent ? result.value : null;
 
   const top = (title: React.ReactNode, badge?: React.ReactNode) => (

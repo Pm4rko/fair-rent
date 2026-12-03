@@ -7,6 +7,7 @@ import { Skeleton } from "@/components/Skeleton";
 import { columns } from "@/components/layout";
 import { PetitionPreview } from "@/components/challenge/PetitionPreview";
 import { useChallenge } from "@/components/challenge/useChallenge";
+import { hasAddress, isZurich } from "@/state/flow";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Notice } from "@/components/ui/Notice";
@@ -30,7 +31,7 @@ function GesuchPage() {
       <Skeleton />
     );
   // The petition states that the 30-day deadline is met, so it is only offered while the deadline runs.
-  if (!rent?.handover || !canPrepare)
+  if (!rent?.handover || !hasAddress(rent) || !canPrepare)
     return (
       <Page>
         <PageTop {...top} />
@@ -77,7 +78,7 @@ function GesuchPage() {
           <Notice tone="info">
             Viele Schlichtungsbehörden haben ein eigenes Formular. Du kannst die Angaben aus diesem Gesuch dort übernehmen –
             der Inhalt bleibt gleich.
-            {!rent.plz.startsWith("80") && " Bitte prüfe, welche Schlichtungsbehörde für deinen Ort zuständig ist."}
+            {!isZurich(rent) && " Bitte prüfe, welche Schlichtungsbehörde für deinen Ort zuständig ist."}
           </Notice>
         </div>
 

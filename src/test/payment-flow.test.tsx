@@ -82,7 +82,7 @@ describe("Begleitung", () => {
   it("pays with the chosen method and persists begleitungPaid", async () => {
     seed({
       ...initialFlowState,
-      rent: { plz: "8004", place: "Zürich", rooms: 3.5, netRent: 2150, handover: "2026-11-01" },
+      rent: { plz: "8004", place: "Zürich", rooms: 3.5, netRent: 2150, handover: "2026-11-01", canton: "ZH" },
       previousRent: 1890,
       challenge: { ...initialFlowState.challenge, filing: "begleitung" },
     });

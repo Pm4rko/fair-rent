@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { flowReducer, hasRentInput, initialFlowState, loadFlow, saveFlow, type RentInput } from "./flow";
+import { flowReducer, hasAddress, hasRentInput, initialFlowState, isZurich, loadFlow, saveFlow, type RentInput } from "./flow";
 
-const rent: RentInput = { plz: "8004", place: "Zürich", rooms: 3.5, netRent: 2150, handover: "2026-11-01" };
+const rent: RentInput = { plz: "8004", place: "Zürich", rooms: 3.5, netRent: 2150, handover: "2026-11-01", canton: "ZH" };
 const mem = () => {
   const m = new Map<string, string>();
   return { getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => void m.set(k, v) };
@@ -85,5 +85,31 @@ describe("hasRentInput", () => {
   it("is false initially, true with rent", () => {
     expect(hasRentInput(initialFlowState)).toBe(false);
     expect(hasRentInput(flowReducer(initialFlowState, { type: "setRent", rent }))).toBe(true);
+  });
+});
+
+describe("rent without location (canton map)", () => {
+  const store = (raw: string) => ({ getItem: () => raw });
+  it("loads a v1 flow saved before cantons existed", () => {
+    const old = { ...initialFlowState, rent: { plz: "8004", place: "Zürich", rooms: 3.5, netRent: 2150, handover: null } };
+    expect(loadFlow(store(JSON.stringify(old))).rent).toEqual({ ...old.rent, canton: null });
+  });
+  it("loads a rent with only rooms, rent and canton", () => {
+    const s = { ...initialFlowState, rent: { rooms: 2, netRent: 1500, handover: null, canton: "BE", plz: null, place: null } };
+    expect(loadFlow(store(JSON.stringify(s))).rent).toEqual(s.rent);
+  });
+  it("rejects an unknown canton", () => {
+    const s = { ...initialFlowState, rent: { rooms: 2, netRent: 1500, handover: null, canton: "XX", plz: null, place: null } };
+    expect(loadFlow(store(JSON.stringify(s)))).toEqual(initialFlowState);
+  });
+  it("sets the canton chosen on the map", () => {
+    const s = flowReducer(flowReducer(initialFlowState, { type: "setRent", rent: { ...rent, canton: null } }), { type: "setCanton", canton: "LU" });
+    expect(s.rent?.canton).toBe("LU");
+  });
+  it("knows when the petition address is complete and when Zürich rules apply", () => {
+    expect(hasAddress(rent)).toBe(true);
+    expect(hasAddress({ ...rent, plz: null })).toBe(false);
+    expect(isZurich({ ...rent, plz: null, canton: "ZH" })).toBe(true);
+    expect(isZurich({ ...rent, plz: "3011", canton: "BE" })).toBe(false);
   });
 });

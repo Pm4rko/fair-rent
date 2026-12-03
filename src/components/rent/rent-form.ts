@@ -1,18 +1,20 @@
 import { isIsoDate } from "@/domain/date";
 import { parseChf } from "@/domain/money";
 import { MAX_PLACE, MAX_RENT, type RentInput } from "@/state/flow";
+import { isCantonCode } from "@/domain/rent/cantons";
 
-export type RentFormValues = { location: string; rooms: string; netRent: string; handover: string };
+/** `location` (PLZ und Ort) and a required `canton` only matter for the petition; the comparison needs rooms and rent. */
+export type RentFormValues = { location: string; rooms: string; netRent: string; handover: string; canton: string };
 export type RentFormErrors = Partial<Record<keyof RentFormValues, string>>;
 
 /** Keys the start page uses to hand over incomplete input to /vergleich. */
-export const QUERY = { location: "ort", rooms: "zimmer", netRent: "miete" } as const;
-type Prefill = Pick<RentFormValues, "location" | "rooms" | "netRent">;
+export const QUERY = { rooms: "zimmer", netRent: "miete" } as const;
+type Prefill = Pick<RentFormValues, "rooms" | "netRent">;
 
 /** URL fragment, not query: the fragment never reaches the server or its logs. "" when nothing was typed. */
 export function prefillHash(v: Prefill): string {
   const q = new URLSearchParams();
-  for (const k of ["location", "rooms", "netRent"] as const) if (v[k].trim()) q.set(QUERY[k], v[k].trim());
+  for (const k of ["rooms", "netRent"] as const) if (v[k].trim()) q.set(QUERY[k], v[k].trim());
   return q.size ? `#${q}` : "";
 }
 
@@ -20,7 +22,7 @@ export function prefillHash(v: Prefill): string {
 export function readPrefill(hash: string): Partial<Prefill> {
   const q = new URLSearchParams(hash.replace(/^#/, ""));
   const out: Partial<Prefill> = {};
-  for (const k of ["location", "rooms", "netRent"] as const) {
+  for (const k of ["rooms", "netRent"] as const) {
     const v = q.get(QUERY[k])?.slice(0, 100);
     if (v) out[k] = v;
   }
@@ -36,14 +38,13 @@ function parseRooms(s: string): number | null {
   return t !== "" && n >= 1 && n <= 5.5 && Number.isInteger(n * 2) ? n : null;
 }
 
-/** `petition`: the challenge mini-form also needs the handover (deadline) and a place (petition address). */
+/** Comparison: rooms, net rent, optional handover (the canton chosen on the map is kept when valid).
+ *  `petition`: the challenge mini-form also needs the handover (deadline), PLZ and Ort and the canton (petition address). */
 export function validateRentForm(
   v: RentFormValues,
   { petition = false } = {},
 ): { ok: true; rent: RentInput } | { ok: false; errors: RentFormErrors } {
   const errors: RentFormErrors = {};
-  const plz = v.location.match(/\b[1-9]\d{3}\b/)?.[0];
-  if (!plz) errors.location = "Bitte gib eine PLZ an, z. B. 8004.";
   const rooms = parseRooms(v.rooms);
   if (rooms === null) errors.rooms = "Bitte gib die Anzahl Zimmer an, z. B. 3.5.";
   const netRent = parseChf(v.netRent);
@@ -52,10 +53,18 @@ export function validateRentForm(
   const handover = v.handover.trim() || null;
   if (handover !== null && !isIsoDate(handover)) errors.handover = "Bitte gib ein gültiges Datum an, z. B. 01.11.2026.";
   if (petition && handover === null) errors.handover = "Bitte gib das Datum der Übergabe an.";
-  const place = plz ? v.location.replace(plz, "").replace(/^[\s,]+|[\s,]+$/g, "") || (plz.startsWith("80") ? "Zürich" : "") : "";
-  if (petition && plz && !place) errors.location = "Bitte gib PLZ und Ort an, z. B. 8004 Zürich.";
-  if (place.length > MAX_PLACE) errors.location = "Bitte gib einen kürzeren Ortsnamen an.";
+  const canton = isCantonCode(v.canton) ? v.canton : null;
 
-  if (!plz || rooms === null || netRent === null || Object.keys(errors).length) return { ok: false, errors };
-  return { ok: true, rent: { plz, place, rooms, netRent, handover } };
+  let plz: string | null = null;
+  let place: string | null = null;
+  if (petition) {
+    plz = v.location.match(/\b[1-9]\d{3}\b/)?.[0] ?? null;
+    place = plz ? v.location.replace(plz, "").replace(/^[\s,]+|[\s,]+$/g, "") || (plz.startsWith("80") ? "Zürich" : "") : "";
+    if (!plz || !place) errors.location = "Bitte gib PLZ und Ort an, z. B. 8004 Zürich.";
+    else if (place.length > MAX_PLACE) errors.location = "Bitte gib einen kürzeren Ortsnamen an.";
+    if (!canton) errors.canton = "Bitte wähle den Kanton der Wohnung.";
+  }
+
+  if (rooms === null || netRent === null || Object.keys(errors).length) return { ok: false, errors };
+  return { ok: true, rent: { rooms, netRent, handover, canton, plz: petition ? plz : null, place: petition ? place : null } };
 }
