@@ -1,4 +1,5 @@
 "use client";
+import { IS_PREVIEW } from "@/lib/preview";
 import { useEffect, useState } from "react";
 import { Check, ChevronDown, FileText, Info } from "lucide-react";
 import { SelectField } from "@/components/ui/Field";
@@ -69,6 +70,7 @@ function Result({ rent }: { rent: RentInput }) {
   const [community, setCommunity] = useState<Community | undefined>();
   // Community medians (n ≥ 10) add to the tooltip when available; the page never waits for them.
   useEffect(() => {
+    if (IS_PREVIEW) return; // the static preview has no server
     let live = true;
     fetch(`/api/community?rooms=${rent.rooms}`)
       .then((r) => (r.ok ? r.json() : undefined))

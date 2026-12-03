@@ -8,15 +8,19 @@ import { Dialog } from "@/components/ui/Dialog";
 import { Field } from "@/components/ui/Field";
 import { authClient } from "@/lib/auth-client";
 import { deleteAccountAction } from "@/app/konto/actions";
+import { useFlow } from "@/state/FlowProvider";
+import { forgetAccountProgress } from "./AccountSync";
 
 export function SignOutButton() {
   const router = useRouter();
+  const { dispatch } = useFlow();
   return (
     <Button
       variant="secondary"
       size="m"
       onClick={async () => {
         await authClient.signOut();
+        forgetAccountProgress(dispatch);
         router.push("/");
         router.refresh();
       }}
@@ -30,6 +34,7 @@ export function SignOutButton() {
 /** Deleting is final, so it asks for the word «LÖSCHEN» rather than a quick «OK». */
 export function DeleteAccount() {
   const router = useRouter();
+  const { dispatch } = useFlow();
   const [open, setOpen] = useState(false);
   const [text, setText] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -40,6 +45,7 @@ export function DeleteAccount() {
     const r = await deleteAccountAction(text);
     setBusy(false);
     if ("error" in r) return setError(r.error === "invalid" ? "Bitte tippe LÖSCHEN, um zu bestätigen." : "Bitte melde dich nochmals an.");
+    forgetAccountProgress(dispatch);
     router.push("/");
     router.refresh();
   }

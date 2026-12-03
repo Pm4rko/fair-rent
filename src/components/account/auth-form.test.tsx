@@ -61,4 +61,9 @@ describe("safeRedirect", () => {
     for (const bad of ["https://evil.example", "//evil.example", "/\\evil.example", "javascript:alert(1)", "", null])
       expect(safeRedirect(bad)).toBe("/konto");
   });
+  it("rejects control characters and backslashes that browsers strip or turn into slashes", () => {
+    for (const bad of ["/\t/evil.example", "/\n/evil.example", "/\r/evil.example", "/x\\..\\/evil.example", "/%09/evil.example".replace("%09", "\u0009")])
+      expect(new URL(safeRedirect(bad), "https://fairrent.ch").origin).toBe("https://fairrent.ch");
+  });
+  it("keeps query and hash of a path on this site", () => expect(safeRedirect("/miete-teilen?x=1#f")).toBe("/miete-teilen?x=1#f"));
 });

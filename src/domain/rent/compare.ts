@@ -32,7 +32,8 @@ export function compareToCanton(netRent: number, rooms: number, canton: CantonCo
     uncertain: ref.uncertain,
     diffChf: netRent - ref.avg,
     diffPct: Math.round(ratio * 1000) / 10,
-    rating: rateRatio(ratio),
+    // Rated on the whole percentage the screen shows, so «+10 %» always reads «Üblich».
+    rating: rateRatio(Math.round(ratio * 100) / 100),
   };
 }
 

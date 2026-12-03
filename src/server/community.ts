@@ -1,4 +1,5 @@
 import "server-only";
+import { randomInt } from "node:crypto";
 import { and, eq } from "drizzle-orm";
 import { isCantonCode, type CantonCode } from "@/domain/rent/cantons";
 import { MAX_RENT } from "@/state/flow";
@@ -15,7 +16,7 @@ const validRooms = (r: number) => Number.isFinite(r) && r >= 1 && r <= 5.5 && Nu
 
 /**
  * One anonymous contribution per person and calendar year. The row has no user reference; the user record only
- * remembers the year, so a person cannot be linked to an amount.
+ * remembers the year (without touching updated_at), so a person cannot be linked to an amount.
  */
 export async function shareRent(userId: string, input: ShareInput): Promise<ShareResult> {
   const today = services.clock.today();
@@ -29,17 +30,20 @@ export async function shareRent(userId: string, input: ShareInput): Promise<Shar
     return { error: "invalid" };
 
   return db.transaction(async (tx) => {
-    const [u] = await tx.select({ shared: user.rentSharedYear }).from(user).where(eq(user.id, userId));
+    const [u] = await tx.select({ shared: user.rentSharedYear, updatedAt: user.updatedAt }).from(user).where(eq(user.id, userId));
     if (!u) return { error: "invalid" } as const;
     if (u.shared === year) return { error: "already-shared" } as const;
     await tx.insert(rentContribution).values({
+      // Random id instead of a counter: row order must not line up with the order in which people shared.
+      id: randomInt(1, 2 ** 47),
       canton: input.canton,
       rooms: input.rooms,
       netRent: Math.round(input.netRent),
       leaseStartYear: input.leaseStartYear,
       createdMonth: today.slice(0, 7),
     });
-    await tx.update(user).set({ rentSharedYear: year }).where(eq(user.id, userId));
+    // Keep updated_at as it was: a fresh timestamp would tell when this person shared.
+    await tx.update(user).set({ rentSharedYear: year, updatedAt: u.updatedAt }).where(eq(user.id, userId));
     return { ok: true } as const;
   });
 }

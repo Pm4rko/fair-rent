@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { beforeAll, describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it, vi } from "vitest";
 import { setupTestDatabase } from "./test-db";
 
 setupTestDatabase();
@@ -44,5 +44,24 @@ describe("accounts (Better Auth on libSQL)", () => {
     const tries = [];
     for (let i = 0; i < 4; i++) tries.push((await req("/sign-in/email", { method: "POST", body })).status);
     expect(tries.at(-1)).toBe(429);
+  });
+
+  it("has no second deletion path: Better Auth's own delete-user endpoint is off (the app deletes via /konto)", async () => {
+    const res = await signUp("del@example.test", "langes-passwort-1");
+    const cookie = res.headers.get("set-cookie")!.split(";")[0];
+    await auth.handler(new Request(`${process.env.BETTER_AUTH_URL}/api/auth/delete-user`, { method: "POST", headers: { cookie, "content-type": "application/json", origin: process.env.BETTER_AUTH_URL! }, body: "{}" }));
+    expect((await signIn("del@example.test", "langes-passwort-1")).status).toBe(200);
+  });
+
+  it("signs out every other device when the password is reset", async () => {
+    const { mailer } = await import("./auth");
+    const send = vi.spyOn(mailer, "send");
+    await signUp("reset@example.test", "langes-passwort-1");
+    const cookie = (await signIn("reset@example.test", "langes-passwort-1")).headers.get("set-cookie")!.split(";")[0];
+    await auth.api.requestPasswordReset({ body: { email: "reset@example.test", redirectTo: "/passwort-neu" } });
+    const link = send.mock.calls.at(-1)![0].link!;
+    const token = new URL(link).pathname.split("/").pop()!;
+    await auth.api.resetPassword({ body: { token, newPassword: "neues-passwort-22" } });
+    expect(await auth.api.getSession({ headers: new Headers({ cookie }) })).toBeNull();
   });
 });

@@ -18,6 +18,8 @@ export const auth = betterAuth({
     enabled: true,
     minPasswordLength: 10,
     maxPasswordLength: 128,
+    // A reset is often the answer to a stolen password: end every session, not just future ones.
+    revokeSessionsOnPasswordReset: true,
     requireEmailVerification: !mailer.isSimulated,
     sendResetPassword: async ({ user, url }) =>
       mailer.send({ to: user.email, subject: "Passwort zurücksetzen", text: `Neues Passwort festlegen: ${url}`, link: url }),
@@ -29,7 +31,7 @@ export const auth = betterAuth({
   },
   user: {
     additionalFields: { rentSharedYear: { type: "number", required: false, input: false } },
-    deleteUser: { enabled: true },
+    // No deleteUser here: /konto deletes through src/server/account.ts, which removes every row in one transaction.
   },
   session: { expiresIn: 60 * 60 * 24 * 30 },
   // 30 requests per minute per IP and endpoint; Better Auth's own stricter rules still apply to sign-in, sign-up

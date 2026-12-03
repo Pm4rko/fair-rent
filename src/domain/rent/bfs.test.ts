@@ -19,4 +19,15 @@ describe("cantons", () => {
     expect(isCantonCode("ZH")).toBe(true);
     expect(isCantonCode("XX")).toBe(false);
   });
+
+  it("marks values the BFS shows in brackets (fewer than 50 observations) as uncertain", () => {
+    // In the xlsx the brackets are a number format, not text: 26 averages in the 2024 sheet.
+    expect(averageRent("UR", 1)?.uncertain).toBe(true);
+    expect(averageRent("JU", 1)?.uncertain).toBe(true);
+    expect(averageRent("AI", 2)?.uncertain).toBe(true);
+    expect(averageRent("ZH", 3)?.uncertain).toBe(false);
+    expect(averageRent("UR", 1.5)?.uncertain).toBe(true); // half room: uncertain if either class is
+    const flagged = Object.values(data.cantons).flatMap((c) => Object.values(c)).filter((v) => v?.uncertain);
+    expect(flagged).toHaveLength(26);
+  });
 });

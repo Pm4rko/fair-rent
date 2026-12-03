@@ -79,11 +79,14 @@ export const reminderOptIn = sqliteTable("reminder_opt_in", {
   createdAt: created(),
 });
 
-/** An anonymously shared rent. Deliberately no user reference. */
+/**
+ * An anonymously shared rent. Deliberately no user reference. The id is random (and is SQLite's rowid), so the storage
+ * order does not reveal who shared when.
+ */
 export const rentContribution = sqliteTable(
   "rent_contribution",
   {
-    id: integer("id").primaryKey({ autoIncrement: true }),
+    id: integer("id").primaryKey(),
     canton: text("canton").notNull(),
     rooms: real("rooms").notNull(),
     netRent: integer("net_rent").notNull(),

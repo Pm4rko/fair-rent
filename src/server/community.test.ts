@@ -50,4 +50,21 @@ describe("Miete teilen", () => {
     await share(await newUser(), 2400, "LU", 2);
     expect((await community.communityMedians(2)).LU).toEqual({ median: 1950, n: 10 });
   });
+
+  it("leaves no trace that links a contribution to its person: user.updated_at unchanged, storage order random", async () => {
+    const { db } = await import("./db");
+    const { eq, sql } = await import("drizzle-orm");
+    const ids: string[] = [];
+    for (let i = 0; i < 20; i++) ids.push(await newUser());
+    const before = await db.select({ id: schema.user.id, at: schema.user.updatedAt }).from(schema.user);
+    for (const [i, id] of ids.entries()) await share(id, 3001 + i, "UR", 2);
+    for (const id of ids) {
+      const [u] = await db.select({ at: schema.user.updatedAt }).from(schema.user).where(eq(schema.user.id, id));
+      expect(u.at.getTime()).toBe(before.find((b) => b.id === id)!.at.getTime());
+    }
+    const stored = await db.all<{ net_rent: number }>(sql`select net_rent from rent_contribution where canton = 'UR' order by rowid`);
+    const rents = stored.map((r) => r.net_rent);
+    expect(rents).toHaveLength(20);
+    expect(rents).not.toEqual([...rents].sort((a, b) => a - b));
+  });
 });
