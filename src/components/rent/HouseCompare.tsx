@@ -15,7 +15,7 @@ const H = 150;
 const GROUND = H - 6;
 
 /**
- * Signature of the result: the logo's two houses. Green = middle of similar flats, amber = your rent.
+ * Signature of the result: the logo's two houses. Green = middle of similar flats, yellow = your rent.
  * They start on top of each other (fair) and slide apart by the actual difference; the overlap turns forest green.
  */
 export function HouseCompare({ rent, median }: { rent: number; median: number }) {
@@ -55,7 +55,7 @@ export function HouseCompare({ rent, median }: { rent: number; median: number })
         </defs>
         <path d={HOUSE_PATH} transform={house(medianHeight, left)} fill="var(--green)" />
         <m.g data-house="yours" style={{ x }}>
-          <path d={HOUSE_PATH} transform={house(yourHeight, left)} fill="var(--amber)" />
+          <path d={HOUSE_PATH} transform={house(yourHeight, left)} fill="var(--yellow-deep)" />
         </m.g>
         <g clipPath={`url(#${clip})`}>
           <m.g style={{ x }}>
@@ -73,7 +73,7 @@ export function HouseCompare({ rent, median }: { rent: number; median: number })
           Mitte {formatChf(median)}
         </span>
         <span className="inline-flex items-center gap-2">
-          <span className="size-3 rounded-[4px] bg-amber" />
+          <span className="size-3 rounded-[4px] bg-yellow-deep" />
           Deine Miete {formatChf(rent)}
         </span>
       </figcaption>

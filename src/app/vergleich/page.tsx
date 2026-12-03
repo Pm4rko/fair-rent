@@ -42,7 +42,7 @@ function VergleichPage() {
                 {contract.map((r) => (
                   <div
                     key={r.label}
-                    className={`flex items-center justify-between rounded-[8px] px-2.5 py-2.5 ${r.mark ? "bg-amber-soft font-semibold" : ""}`}
+                    className={`flex items-center justify-between rounded-[8px] px-2.5 py-2.5 ${r.mark ? "bg-yellow-soft font-semibold" : ""}`}
                   >
                     <dt className="text-sm/5 text-ink">{r.label}</dt>
                     <dd className="text-[15px]/5 font-medium text-ink">{r.value}</dd>

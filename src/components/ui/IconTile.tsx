@@ -2,8 +2,8 @@ import type { LucideIcon } from "lucide-react";
 
 const tones = {
   surface: "bg-surface text-ink",
-  amber: "bg-amber text-forest",
-  warn: "bg-amber-soft text-warn",
+  yellow: "bg-yellow-deep text-forest",
+  warn: "bg-yellow-soft text-warn",
   green: "bg-green-soft text-forest",
   bad: "bg-bad-soft text-bad",
 };

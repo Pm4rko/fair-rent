@@ -91,7 +91,7 @@ export function CantonMap({ comparisons, selected, onSelect, community }: Props)
             <path d={shape(selected).d} fill="none" stroke="var(--forest)" strokeWidth={3} vectorEffect="non-scaling-stroke" pointerEvents="none" />
           )}
           {focused && focused !== selected && (
-            <path d={shape(focused).d} fill="none" stroke="var(--green)" strokeWidth={3} strokeDasharray="6 4" vectorEffect="non-scaling-stroke" pointerEvents="none" />
+            <path d={shape(focused).d} fill="none" stroke="var(--green-ink)" strokeWidth={3} strokeDasharray="6 4" vectorEffect="non-scaling-stroke" pointerEvents="none" />
           )}
           <g aria-hidden pointerEvents="none" className="hidden fill-ink text-[15px] font-semibold lg:inline [paint-order:stroke] [stroke-linejoin:round]" stroke="#ffffff" strokeWidth={3}>
             {map.cantons.map(({ code, label }) => (

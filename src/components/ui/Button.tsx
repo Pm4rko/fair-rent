@@ -18,7 +18,7 @@ const variants: Record<Variant, string> = {
   primary: "bg-forest text-paper hover:bg-[color-mix(in_srgb,var(--forest)_86%,black)]",
   secondary: "bg-paper text-ink border border-edge hover:border-forest hover:bg-green-soft/40",
   ghost: "text-ink hover:bg-surface",
-  accent: "bg-green text-paper hover:bg-forest",
+  accent: "bg-green text-ink hover:bg-[color-mix(in_srgb,var(--green)_85%,black)]",
 };
 
 export function Button({ variant, size = "l", arrow, magnetic, className, children, ...rest }: Props) {

@@ -59,8 +59,8 @@ export function RentExplorer() {
               </path>
             );
           })}
-          {/* The picked canton is drawn again on top, so its amber outline is never covered by a neighbour. */}
-          <path d={map.cantons.find((c) => c.code === canton)!.d} fill="none" stroke="var(--amber)" strokeWidth={4} pointerEvents="none" />
+          {/* The picked canton is drawn again on top, so its yellow outline is never covered by a neighbour. */}
+          <path d={map.cantons.find((c) => c.code === canton)!.d} fill="none" stroke="var(--yellow-deep)" strokeWidth={4} pointerEvents="none" />
         </svg>
       </figure>
 

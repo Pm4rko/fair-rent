@@ -43,7 +43,7 @@ export function Stepper({ steps, current }: Props) {
                   className={cn(
                     "grid size-6 place-items-center rounded-full text-[12px] font-semibold",
                     state === "done" && "bg-forest text-paper",
-                    state === "current" && "bg-paper text-forest ring-2 ring-green",
+                    state === "current" && "bg-paper text-forest ring-2 ring-green-ink",
                     state === "upcoming" && "bg-paper text-muted ring-1 ring-line-strong",
                   )}
                 >

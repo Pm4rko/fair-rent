@@ -133,7 +133,7 @@ function NaechsteSchrittePage() {
                   <span
                     className={cn(
                       "grid size-9 shrink-0 place-items-center rounded-full text-[15px]/5 font-semibold",
-                      s.highlight ? "bg-amber" : "bg-surface",
+                      s.highlight ? "bg-yellow-deep" : "bg-surface",
                     )}
                     aria-hidden
                   >

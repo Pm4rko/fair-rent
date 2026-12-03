@@ -22,7 +22,7 @@ export function DeadlineCard({ deadline, handover, onAdvice }: { deadline: Deadl
   const end = formatDateCh(deadline.deadline);
   if (deadline.status === "running")
     return (
-      <section aria-label="Frist" className="rounded-card border-[1.5px] border-amber/70 bg-amber-soft p-5 lg:p-6">
+      <section aria-label="Frist" className="rounded-card border-[1.5px] border-yellow-deep bg-yellow-soft p-5 lg:p-6">
         <p className="t-body-s inline-flex items-center gap-1.5 text-warn">
           <Clock size={16} strokeWidth={2} aria-hidden />
           {daysLeftText(deadline.daysLeft)}

@@ -9,7 +9,7 @@ export function AuthShell({ title, lead, children, footer }: { title: string; le
     <PageTransition>
       <div className={frame}>
         <div className="mx-auto flex w-full max-w-[440px] flex-col gap-6 lg:pt-6">
-          <BrandMark size={44} />
+          <BrandMark size={48} tile />
           <div>
             <h1 className="t-h1">{title}</h1>
             {lead && <p className="t-body mt-2 text-ink-2">{lead}</p>}

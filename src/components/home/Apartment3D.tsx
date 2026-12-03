@@ -25,7 +25,7 @@ export function Apartment3D({ className }: { className?: string }) {
   return <div ref={host} aria-hidden className={className} />;
 }
 
-const C = { wall: 0xffffff, slab: 0xe2e8e5, floor: 0xfcefcf, forest: 0x0a3f36, green: 0x0e7c66, soft: 0xdceee7, amber: 0xf2a922, line: 0x0a3f36 };
+const C = { wall: 0xffffff, slab: 0xe1e9e2, floor: 0xfef9cb, forest: 0x0d371a, green: 0x2bad50, soft: 0xdff8e1, yellow: 0xefd127, line: 0x0d371a };
 const H = 1.3; // wall height
 const T = 0.14; // wall thickness
 
@@ -45,13 +45,13 @@ const walls: Box[] = [
   [T, H, 2.5, 0.6, -1.75, C.wall], [0.6, H, T, 0.9, 0.6, C.wall], [1.6, H, T, 3.2, 0.6, C.wall], [T, H, 1.6, 2.4, 1.4, C.wall],
 ];
 const furniture: Box[] = [
-  [2.4, 0.02, 1.6, -2.2, 1, C.amber], // rug
+  [2.4, 0.02, 1.6, -2.2, 1, C.yellow], // rug
   [2.2, 0.32, 0.8, -2.2, 2.3, C.green], [2.2, 0.62, 0.22, -2.2, 2.75, C.green], // sofa
   [1, 0.24, 0.5, -2.2, 1, C.forest], // low table
   [2.6, 0.6, 0.6, -2.6, -2.6, C.forest], [2.6, 0.04, 0.64, -2.6, -2.6, C.wall, 0.64], // kitchen
   [1.1, 0.04, 0.7, -0.6, -1, C.wall, 0.48], [0.08, 0.48, 0.08, -0.6, -1, C.forest], // table on one leg
   [1.6, 0.3, 2, 2.4, -1.85, C.soft], [1.6, 0.1, 1.3, 2.4, -1.45, C.wall, 0.34], // bed + duvet
-  [0.55, 0.12, 0.3, 2.05, -2.6, C.amber, 0.34], [0.55, 0.12, 0.3, 2.75, -2.6, C.amber, 0.34], // pillows
+  [0.55, 0.12, 0.3, 2.05, -2.6, C.yellow, 0.34], [0.55, 0.12, 0.3, 2.75, -2.6, C.yellow, 0.34], // pillows
   [0.5, 1.1, 1.2, 3.65, -0.3, C.forest], // wardrobe
   [0.75, 0.45, 1.5, 3.55, 1.9, C.wall], [0.5, 0.75, 0.4, 2.85, 2.6, C.wall], // tub, basin
 ];
@@ -118,7 +118,7 @@ function mount(THREE: Three, el: HTMLElement) {
     add(new THREE.SphereGeometry(0.28, 20, 14).translate(0, 0.55, 0), C.green, x, 0.04, z, 1.55 + i * 0.08);
   });
   // Warm light in the windows.
-  const glow = new THREE.MeshBasicMaterial({ color: 0xffd98a });
+  const glow = new THREE.MeshBasicMaterial({ color: 0xfff59d });
   for (const [w, x, z, ry] of [[1.2, -2.2, -3, 0], [1.8, 1.7, -3, 0], [2.4, -4, 0.2, Math.PI / 2]])
     flat.add(new THREE.Mesh(new THREE.PlaneGeometry(w, H - 0.65), glow).translateX(x).translateY(0.45 + (H - 0.65) / 2).translateZ(z).rotateY(ry));
 

@@ -21,7 +21,7 @@ export default function StartPage() {
         <div className={cn(wrap, "relative pb-10 lg:pointer-events-none lg:flex lg:min-h-[680px] lg:items-center lg:py-20")}>
           <div className="lg:pointer-events-auto lg:w-[480px]">
             <h1 id="hero" className="text-[44px]/[44px] font-bold tracking-[-0.035em] lg:text-[80px]/[76px]">
-              Ist deine Miete <span className="text-amber">fair?</span>
+              Ist deine Miete <span className="text-yellow">fair?</span>
             </h1>
             <p className="mt-5 max-w-[440px] text-lg/7 text-bg/80">
               Vergleiche deine Nettomiete mit dem Durchschnitt in deinem Kanton. Gratis und ohne Anmeldung.
@@ -112,10 +112,10 @@ function ContractGraphic() {
     <svg viewBox="0 0 200 160" className="h-[85%] w-auto" aria-hidden>
       <rect x="44" y="14" width="112" height="146" rx="6" fill="var(--paper)" stroke="var(--line-strong)" />
       <rect x="58" y="28" width="44" height="7" rx="2" fill="var(--forest)" />
-      <rect x="54" y="78" width="92" height="22" rx="4" fill="var(--amber-soft)" />
-      <rect x="54" y="118" width="92" height="12" rx="4" fill="var(--amber-soft)" />
+      <rect x="54" y="78" width="92" height="22" rx="4" fill="var(--yellow-soft)" />
+      <rect x="54" y="118" width="92" height="12" rx="4" fill="var(--yellow-soft)" />
       {lines.map((w, i) => (w ? <rect key={i} x="58" y={46 + i * 10} width={w * 0.9} height="4" rx="2" fill="var(--line-strong)" /> : null))}
-      <circle cx="160" cy="89" r="11" fill="var(--amber)" />
+      <circle cx="160" cy="89" r="11" fill="var(--yellow-deep)" />
       <path d="M160 83v7m0 4v.5" stroke="var(--forest)" strokeWidth="2.5" strokeLinecap="round" />
       <circle cx="160" cy="124" r="9" fill="var(--green)" />
       <path d="m156 124 3 3 5-6" fill="none" stroke="var(--paper)" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
@@ -137,7 +137,7 @@ function DeadlineGraphic() {
         if (day < 1 || day > 31) return null;
         const inside = day <= 30;
         return day === 30 ? (
-          <circle key={i} cx={x + 8} cy={y + 7} r="10" fill="var(--amber)" />
+          <circle key={i} cx={x + 8} cy={y + 7} r="10" fill="var(--yellow-deep)" />
         ) : (
           <rect key={i} x={x} y={y} width="16" height="14" rx="3" fill={day === 1 ? "var(--green)" : inside ? "var(--green-soft)" : "var(--surface)"} />
         );

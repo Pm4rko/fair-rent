@@ -47,9 +47,7 @@ export function Footer() {
 
         <div className="mt-10 flex flex-col gap-4 border-t border-bg/15 pt-6 lg:mt-14 lg:flex-row lg:items-center lg:justify-between">
           <div className="flex items-center gap-3.5">
-            <span className="grid size-10 shrink-0 place-items-center rounded-[10px] bg-bg" aria-hidden>
-              <BrandMark size={28} />
-            </span>
+            <BrandMark size={40} className="shrink-0" />
             <div>
               <p className="t-body-s text-bg/90">FairRent ersetzt keine Rechtsberatung.</p>
               <p className="t-caption mt-0.5 text-bg/75">© 2026 FairRent · Schulprojekt M245</p>

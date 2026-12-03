@@ -14,7 +14,7 @@ export const metadata: Metadata = {
   description: "Für Mietende in der Schweiz: Miete vergleichen, Mietvertrag prüfen und eine zu hohe Anfangsmiete anfechten.",
 };
 
-export const viewport: Viewport = { themeColor: "#f7f4ec" };
+export const viewport: Viewport = { themeColor: "#ffffff" };
 
 export default function RootLayout({ children }: {
   children: React.ReactNode;

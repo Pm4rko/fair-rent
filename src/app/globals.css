@@ -1,29 +1,33 @@
 @import "tailwindcss";
 
-/* Brand palette from the FairRent logo on a white ground: forest is the one colour field (hero, footer),
-   green marks action and "good", amber is a fill for "fair?" and deadlines, never text. Structure comes
-   from hairlines, not shadows; shadows are kept for surfaces that float (dialogs, the hero form). */
+/* Brand palette (one hue family, OKLCH 150°): brand green #2bad50 and brand yellow #fff59d.
+   Roles keep every pairing at WCAG AA: green and yellow are fills, never text on white;
+   text and focus use green-ink; brand yellow sits on forest (11.9:1) or as a soft highlight;
+   yellow-deep is the same hue darkened for marks that sit on white. Structure comes from hairlines,
+   not shadows; shadows are kept for surfaces that float (dialogs, the hero form). */
 :root {
   --bg: #ffffff;
   --paper: #ffffff;
-  --surface: #f1f5f3;
-  --line: #e2e8e5;
-  --line-strong: #c3ccc8;
-  --edge: #879490; /* input borders: 3.15:1 on white (WCAG 1.4.11) */
-  --ink: #0c2e28;
-  --ink-2: #34504a;
-  --muted: #5b6b65;
-  --forest: #0a3f36;
-  --green: #0e7c66;
-  --green-ink: #0b6655; /* green for small text: >=5.7:1 on every light ground */
-  --green-soft: #dceee7;
-  --amber: #f2a922;
-  --amber-soft: #fcefcf;
-  --warn: #8a5300;
+  --surface: #f3f8f4;
+  --line: #e1e9e2;
+  --line-strong: #c7d1c8;
+  --edge: #818d83; /* input borders: 3.46:1 on white (WCAG 1.4.11) */
+  --ink: #152619;
+  --ink-2: #3c4c3f;
+  --muted: #5b675d;
+  --forest: #0d371a;
+  --green: #2bad50; /* brand fill: 2.9:1 on white, so never text or a lone focus ring */
+  --green-ink: #1d7635; /* green for text, links, focus: 5.7:1 on white */
+  --green-soft: #dff8e1;
+  --yellow: #fff59d; /* brand yellow: on forest or as a highlight fill */
+  --yellow-deep: #efd127; /* marks on white (map selection, your-rent house, deadline dot) */
+  --yellow-soft: #fef9cb;
+  --logo-overlap: #a3d276; /* optical mix of green and yellow where the two houses overlap */
+  --warn: #7b5600;
   --bad: #b0261c;
   --bad-soft: #fae5e2;
-  --shadow-float: 0 2px 4px rgb(11 43 37 / 0.06), 0 18px 44px rgb(11 43 37 / 0.14);
-  --shadow-hover: 0 10px 24px rgb(11 43 37 / 0.08);
+  --shadow-float: 0 2px 4px rgb(13 55 26 / 0.06), 0 18px 44px rgb(13 55 26 / 0.14);
+  --shadow-hover: 0 10px 24px rgb(13 55 26 / 0.08);
   /* Motion: one UI curve, one entrance curve; hover in 150, out 120, press 90 (taste motion layer). */
   --ease-ui: cubic-bezier(0.2, 0.8, 0.2, 1);
   --ease-enter: cubic-bezier(0.22, 1, 0.36, 1);
@@ -46,13 +50,14 @@
   --color-green: var(--green);
   --color-green-ink: var(--green-ink);
   --color-green-soft: var(--green-soft);
-  --color-amber: var(--amber);
-  --color-amber-soft: var(--amber-soft);
-  /* Status aliases: green = good, amber = attention, red = problem. */
+  --color-yellow: var(--yellow);
+  --color-yellow-deep: var(--yellow-deep);
+  --color-yellow-soft: var(--yellow-soft);
+  /* Status aliases: green = good, yellow = attention, red = problem. */
   --color-ok: var(--green-ink);
   --color-ok-soft: var(--green-soft);
   --color-warn: var(--warn);
-  --color-warn-soft: var(--amber-soft);
+  --color-warn-soft: var(--yellow-soft);
   --color-bad: var(--bad);
   --color-bad-soft: var(--bad-soft);
   --font-sans: "Helvetica Neue", Helvetica, Arial, sans-serif;
@@ -73,8 +78,8 @@ html { scroll-padding: 72px 0 96px; }
 }
 
 html {
-  caret-color: var(--green);
-  accent-color: var(--green);
+  caret-color: var(--green-ink);
+  accent-color: var(--green-ink);
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -94,10 +99,10 @@ a { text-underline-offset: 3px; }
   color: var(--ink);
 }
 
-/* In the base layer so a utility (e.g. focus-visible:outline-amber on the dark band) can override it. */
+/* In the base layer so a utility (e.g. focus-visible:outline-yellow on the dark band) can override it. */
 @layer base {
   :focus-visible {
-    outline: 2px solid var(--green);
+    outline: 2px solid var(--green-ink);
     outline-offset: 2px;
   }
 }
@@ -222,7 +227,7 @@ a { text-underline-offset: 3px; }
 .sheet:not([open]) { translate: 0 100%; }
 @starting-style { .sheet[open] { translate: 0 100%; } }
 .sheet::backdrop {
-  background: rgb(10 63 54 / 0.4);
+  background: rgb(13 55 26 / 0.4);
   transition: opacity 260ms ease-out, overlay 360ms allow-discrete, display 360ms allow-discrete;
 }
 .sheet:not([open])::backdrop { opacity: 0; }
