@@ -7,19 +7,19 @@ import json, os, sys, urllib.request
 
 OUT = sys.argv[1] if len(sys.argv) > 1 else "assets-3d"
 API = "https://api.polyhaven.com"
-MODELS = sys.argv[2].split(",") if len(sys.argv) > 2 else [
-    "sofa_03", "mid_century_lounge_chair", "modern_coffee_table_01", "modern_wooden_cabinet", "throw_pillows_01",
-    "potted_plant_02", "potted_plant_04", "gallinera_table", "gallinera_chair", "modern_ceiling_lamp_01",
-    "hanging_picture_frame_02", "side_table_tall_01", "ceramic_vase_01", "bar_chair_round_01", "ClassicNightstand_01",
-    "steel_frame_shelves_03",
+MODELS = [
+    "mid_century_lounge_chair", "modern_arm_chair_01", "coffee_table_round_01", "modern_wooden_cabinet", "throw_pillows_01",
+    "potted_plant_04", "modern_ceiling_lamp_01", "hanging_picture_frame_02", "side_table_tall_01",
+    "ceramic_vase_01", "wall_clock",
 ]
-TEXTURES = ["herringbone_parquet", "white_plaster_02", "marble_01", "long_white_tiles", "rough_linen", "poly_wool_herringbone"]
+TEXTURES = ["herringbone_parquet", "white_plaster_02", "marble_01", "long_white_tiles", "rough_linen", "poly_wool_herringbone", "oak_veneer_01"]
 HDRI = "kloofendal_48d_partly_cloudy_puresky"
 
 
 # The API refuses urllib's default User-Agent.
-urllib.request.install_opener(urllib.request.build_opener())
-urllib.request._opener.addheaders = [("User-Agent", "fair-rent-asset-fetch/1.0")]
+_opener = urllib.request.build_opener()
+_opener.addheaders = [("User-Agent", "fair-rent-asset-fetch/1.0")]
+urllib.request.install_opener(_opener)
 
 
 def get(url, path):

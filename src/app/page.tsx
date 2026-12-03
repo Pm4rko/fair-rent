@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import type { ReactNode } from "react";
-import { Apartment3D } from "@/components/home/Apartment3D";
+import { FlatHero } from "@/components/home/FlatHero";
 import { RentExplorer } from "@/components/home/RentExplorer";
 import { QuickRentForm } from "@/components/rent/RentForm";
 import { PageTransition } from "@/components/motion/PageTransition";
@@ -15,23 +15,17 @@ const tile = "rounded-card border border-line bg-paper";
 export default function StartPage() {
   return (
     <PageTransition>
-      {/* Hero: the one dark band, in the logo's forest green. The model fills the right side; text and form stay left. */}
-      <section aria-labelledby="hero" className="relative overflow-hidden bg-forest text-bg">
-        <Apartment3D className="h-[300px] sm:h-[380px] lg:absolute lg:inset-y-0 lg:right-0 lg:h-auto lg:w-[60%]" />
-        <div className={cn(wrap, "relative pb-10 lg:pointer-events-none lg:flex lg:min-h-[680px] lg:items-center lg:py-20")}>
-          <div className="lg:pointer-events-auto lg:w-[480px]">
-            <h1 id="hero" className="text-[44px]/[44px] font-bold tracking-[-0.035em] lg:text-[80px]/[76px]">
-              Ist deine Miete <span className="text-yellow">fair?</span>
-            </h1>
-            <p className="mt-5 max-w-[440px] text-lg/7 text-bg/80">
-              Vergleiche deine Nettomiete mit dem Durchschnitt in deinem Kanton. Gratis und ohne Anmeldung.
-            </p>
-            <div className="mt-8 rounded-card bg-paper p-5 text-ink shadow-float lg:p-6">
-              <QuickRentForm />
-            </div>
-          </div>
+      <FlatHero>
+        <h1 id="hero" className="text-[44px]/[44px] font-bold tracking-[-0.035em] lg:text-[80px]/[76px]">
+          Ist deine Miete <span className="text-yellow">fair?</span>
+        </h1>
+        <p className="mt-5 max-w-[440px] text-lg/7 text-bg/80">
+          Vergleiche deine Nettomiete mit dem Durchschnitt in deinem Kanton. Gratis und ohne Anmeldung.
+        </p>
+        <div className="mt-8 rounded-card bg-paper p-5 text-ink shadow-float lg:p-6">
+          <QuickRentForm />
         </div>
-      </section>
+      </FlatHero>
 
       <div className={cn(wrap, "py-12 lg:py-20")}>
         <section aria-labelledby="mieten" className={cn(tile, "p-5 lg:p-10")}>
