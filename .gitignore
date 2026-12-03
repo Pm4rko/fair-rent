@@ -51,3 +51,6 @@ data/cache/
 # local database
 data/*.db
 data/*.db-*
+
+# GitHub Pages build (scripts/build-pages.mjs)
+/.pages-build-api
