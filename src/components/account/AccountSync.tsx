@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { authClient } from "@/lib/auth-client";
+import { useSignedIn } from "@/lib/use-signed-in";
 import { loadFlowSnapshot, saveFlowSnapshot } from "@/app/konto/actions";
 import { useFlow } from "@/state/FlowProvider";
 import { initialFlowState } from "@/state/flow";
@@ -11,8 +11,7 @@ import { initialFlowState } from "@/state/flow";
  * is restored when this browser has none; afterwards every change is saved (debounced 800 ms).
  */
 export function AccountSync() {
-  const { data } = authClient.useSession();
-  const userId = data?.user.id ?? null;
+  const { userId } = useSignedIn();
   const { state, dispatch, ready } = useFlow();
   const [syncedFor, setSyncedFor] = useState<string | null>(null);
   const started = useRef<string | null>(null);

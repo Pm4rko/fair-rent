@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { PreviewUnavailable } from "@/components/account/PreviewUnavailable";
+import { IS_PREVIEW } from "@/lib/preview";
 import { AuthShell } from "@/components/account/AuthShell";
 import { NewPasswordForm } from "@/components/account/ResetForms";
 
@@ -10,7 +12,7 @@ export default async function PasswortNeu({ searchParams }: Props) {
   const token = (await searchParams).token;
   return (
     <AuthShell title="Neues Passwort">
-      <NewPasswordForm token={typeof token === "string" ? token : null} />
+      {IS_PREVIEW ? <PreviewUnavailable /> : <NewPasswordForm token={typeof token === "string" ? token : null} />}
     </AuthShell>
   );
 }

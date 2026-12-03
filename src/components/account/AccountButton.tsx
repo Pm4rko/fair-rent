@@ -3,12 +3,11 @@
 import Link from "next/link";
 import { UserRound } from "lucide-react";
 import { Button } from "@/components/ui/Button";
-import { authClient } from "@/lib/auth-client";
+import { useSignedIn } from "@/lib/use-signed-in";
 
 /** «Anmelden» when signed out, «Mein FairRent» when signed in. Desktop: text button; phone: round icon button. */
 export function AccountButton({ compact = false }: { compact?: boolean }) {
-  const { data } = authClient.useSession();
-  const signedIn = !!data?.user;
+  const { signedIn } = useSignedIn();
   const href = signedIn ? "/konto" : "/anmelden";
   const label = signedIn ? "Mein FairRent" : "Anmelden";
   if (compact)

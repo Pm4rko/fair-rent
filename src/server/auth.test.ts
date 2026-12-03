@@ -34,4 +34,15 @@ describe("accounts (Better Auth on libSQL)", () => {
   it("rejects a password shorter than 10 characters", async () => {
     expect((await signUp("b@example.test", "kurz-123")).status).toBe(400);
   });
+
+  it("never rate-limits the session lookup that every page makes, but still limits sign-in", async () => {
+    const req = (path: string, init?: RequestInit) =>
+      auth.handler(new Request(`${process.env.BETTER_AUTH_URL}/api/auth${path}`, { ...init, headers: { "x-forwarded-for": "203.0.113.9", "content-type": "application/json", ...init?.headers } }));
+    const lookups = await Promise.all(Array.from({ length: 40 }, () => req("/get-session")));
+    expect(lookups.filter((r) => r.status === 429)).toHaveLength(0);
+    const body = JSON.stringify({ email: "c@example.test", password: "falsches-passwort-9" });
+    const tries = [];
+    for (let i = 0; i < 4; i++) tries.push((await req("/sign-in/email", { method: "POST", body })).status);
+    expect(tries.at(-1)).toBe(429);
+  });
 });

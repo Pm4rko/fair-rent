@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { AuthForm } from "@/components/account/AuthForm";
+import { PreviewUnavailable } from "@/components/account/PreviewUnavailable";
+import { IS_PREVIEW } from "@/lib/preview";
 import { AuthShell } from "@/components/account/AuthShell";
 import { safeRedirect } from "@/lib/redirect";
 
@@ -24,7 +26,7 @@ export default async function Anmelden({ searchParams }: Props) {
         </>
       }
     >
-      <AuthForm mode="anmelden" redirectTo={redirectTo} />
+      {IS_PREVIEW ? <PreviewUnavailable /> : <AuthForm mode="anmelden" redirectTo={redirectTo} />}
     </AuthShell>
   );
 }

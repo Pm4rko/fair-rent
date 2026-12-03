@@ -32,7 +32,9 @@ export const auth = betterAuth({
     deleteUser: { enabled: true },
   },
   session: { expiresIn: 60 * 60 * 24 * 30 },
-  rateLimit: { enabled: true, window: 60, max: 30 },
+  // 30 requests per minute per IP and endpoint; Better Auth's own stricter rules still apply to sign-in, sign-up
+  // and password reset. The session lookup runs on every page, so it is not limited (it only reads the cookie).
+  rateLimit: { enabled: true, window: 60, max: 30, customRules: { "/get-session": false } },
   plugins: [nextCookies()],
 });
 

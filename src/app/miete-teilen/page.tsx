@@ -4,6 +4,8 @@ import { EyeOff, Scale, Users } from "lucide-react";
 import { frame } from "@/components/layout";
 import { PageTransition } from "@/components/motion/PageTransition";
 import { Button } from "@/components/ui/Button";
+import { PreviewUnavailable } from "@/components/account/PreviewUnavailable";
+import { IS_PREVIEW } from "@/lib/preview";
 import { ShareRentForm } from "@/components/account/ShareRentForm";
 import { auth } from "@/server/auth";
 import { hasSharedThisYear, MIN_GROUP } from "@/server/community";
@@ -17,7 +19,7 @@ const points = [
 ];
 
 export default async function MieteTeilen() {
-  const session = await auth.api.getSession({ headers: await headers() });
+  const session = IS_PREVIEW ? null : await auth.api.getSession({ headers: await headers() });
   const shared = session ? await hasSharedThisYear(session.user.id) : false;
   return (
     <PageTransition>
@@ -35,7 +37,9 @@ export default async function MieteTeilen() {
             ))}
           </ul>
           <section aria-label="Formular" className="mt-10 rounded-card border border-line bg-paper p-5 lg:p-7">
-            {session ? (
+            {IS_PREVIEW ? (
+              <PreviewUnavailable />
+            ) : session ? (
               <ShareRentForm alreadyShared={shared} />
             ) : (
               <div className="flex flex-col gap-4">

@@ -10,7 +10,7 @@ import { columns } from "@/components/layout";
 import { PetitionPreview } from "@/components/challenge/PetitionPreview";
 import { useChallenge } from "@/components/challenge/useChallenge";
 import { hasAddress } from "@/state/flow";
-import { authClient } from "@/lib/auth-client";
+import { useSignedIn } from "@/lib/use-signed-in";
 import { setReminderAction } from "@/app/konto/actions";
 import { EXPERT_ANSWER_TIME, useExpertDialog } from "@/components/shell/ExpertDialog";
 import { Badge } from "@/components/ui/Badge";
@@ -31,7 +31,7 @@ function BereitPage() {
   const { ready, state, dispatch, rent, today, deadline, canPrepare } = useChallenge();
   const { open } = useExpertDialog();
   const [reminder, setReminder] = useState<Reminder>({ status: "idle" });
-  const signedIn = !!authClient.useSession().data?.user;
+  const { signedIn } = useSignedIn();
   if (!ready)
     return (
       <Skeleton />

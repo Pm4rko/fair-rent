@@ -105,6 +105,8 @@ a { text-underline-offset: 3px; }
 /* Type scale: mobile values, desktop at >= 1024px */
 .t-display { font-size: 38px; line-height: 42px; font-weight: 800; letter-spacing: -0.025em; }
 .t-h1 { font-size: 30px; line-height: 36px; font-weight: 700; letter-spacing: -0.02em; }
+/* German compounds («Datenschutzerklärung») are wider than a 320 px screen at 30 px: hyphenate, else break. */
+.t-h1, .t-h2 { hyphens: auto; overflow-wrap: break-word; }
 .t-h2, .t-dialog-title { font-size: 22px; line-height: 28px; font-weight: 700; letter-spacing: -0.01em; }
 .t-h3 { font-size: 18px; line-height: 24px; font-weight: 600; letter-spacing: -0.005em; }
 .t-body-l { font-size: 18px; line-height: 28px; font-weight: 400; }
