@@ -18,7 +18,7 @@ export default function StartPage() {
         <h1 id="hero" className="text-[44px]/[48px] font-bold tracking-[-0.035em] lg:text-[80px]/[80px]">
           Ist deine Miete{" "}
           {/* a highlighter stroke over the lower part of the word only, so it never covers the line above */}
-          <mark className="bg-[linear-gradient(transparent_22%,var(--yellow)_22%,var(--yellow)_92%,transparent_92%)] px-[0.06em] text-ink">fair?</mark>
+          <mark className="bg-transparent bg-[linear-gradient(transparent_22%,var(--yellow)_22%,var(--yellow)_92%,transparent_92%)] px-[0.06em] text-ink">fair?</mark>
         </h1>
         <p className="mt-5 max-w-[440px] text-lg/7">Vergleiche deine Nettomiete mit dem Durchschnitt in deinem Kanton. Gratis und ohne Anmeldung.</p>
         <div className="mt-8 rounded-card bg-paper p-5 shadow-float lg:p-6">

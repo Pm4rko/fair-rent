@@ -10,10 +10,22 @@ import { accountCard as card, accountLink as link, ProgressCards } from "@/compo
 import { auth, mailer } from "@/server/auth";
 import { getReminder, loadSnapshot } from "@/server/account";
 import { hasSharedThisYear } from "@/server/community";
+import { PreviewUnavailable } from "@/components/account/PreviewUnavailable";
+import { IS_PREVIEW } from "@/lib/preview";
 
 export const metadata: Metadata = { title: "Mein FairRent" };
 
 export default async function Konto() {
+  // The static preview has no server and no sessions.
+  if (IS_PREVIEW)
+    return (
+      <div className={frame}>
+        <h1 className="t-h1">Mein FairRent</h1>
+        <div className="mt-6 max-w-[640px]">
+          <PreviewUnavailable />
+        </div>
+      </div>
+    );
   const session = await auth.api.getSession({ headers: await headers() });
   if (!session) redirect("/anmelden?zurueck=/konto");
   const [snapshot, reminder, shared] = await Promise.all([

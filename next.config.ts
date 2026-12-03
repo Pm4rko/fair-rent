@@ -29,6 +29,13 @@ const staticPreview: NextConfig = {
   basePath,
   trailingSlash: true,
   images: { unoptimized: true },
+  // Server actions cannot be exported: the screens that use them get stubs that answer as for a guest.
+  turbopack: {
+    resolveAlias: {
+      "@/app/konto/actions": "./src/lib/preview-stubs/konto-actions.ts",
+      "@/app/miete-teilen/actions": "./src/lib/preview-stubs/miete-teilen-actions.ts",
+    },
+  },
 };
 
 const nextConfig: NextConfig = {

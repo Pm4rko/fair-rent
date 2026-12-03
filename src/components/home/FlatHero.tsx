@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { useEffect, useRef, type ReactNode } from "react";
 import path from "./flat-camera.json";
+import { asset } from "@/lib/preview";
 
 type Three = typeof import("three");
 
@@ -45,7 +46,7 @@ export function FlatHero({ children }: { children: ReactNode }) {
       <div ref={track} className="relative lg:h-[300vh] motion-reduce:lg:h-auto">
         <div ref={stage} aria-hidden className="relative aspect-[4/3] overflow-hidden sm:aspect-[16/10] lg:sticky lg:top-[72px] lg:aspect-auto lg:h-[calc(100svh-72px)]">
           <div ref={shift} className="group absolute inset-0 lg:translate-x-[20%]">
-            <Image src="/3d/flat-poster.webp" alt="" fill preload sizes="100vw" className="object-cover transition-opacity duration-700 group-data-gl:opacity-0" />
+            <Image src={asset("/3d/flat-poster.webp")} alt="" fill preload sizes="100vw" className="object-cover transition-opacity duration-700 group-data-gl:opacity-0" />
             <div ref={host} className="absolute inset-0 opacity-0 transition-opacity duration-700 group-data-gl:opacity-100" />
           </div>
         </div>
@@ -134,7 +135,7 @@ function mount(THREE: Three, loader: import("three/addons/loaders/GLTFLoader.js"
     request();
   };
 
-  loader.load(`/3d/${desktop.matches ? "desktop" : "mobile"}/flat.gltf`, (gltf) => {
+  loader.load(asset(`/3d/${desktop.matches ? "desktop" : "mobile"}/flat.gltf`), (gltf) => {
     const aniso = renderer.capabilities.getMaxAnisotropy();
     gltf.scene.traverse((o) => {
       if (!(o instanceof THREE.Mesh)) return;

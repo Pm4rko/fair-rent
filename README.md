@@ -73,6 +73,8 @@ Unter `/miete-teilen` teilen angemeldete Personen Kanton, Zimmerzahl, Nettomiete
 
 Für eine Vorschau ohne Server (statischer Export) mit `NEXT_PUBLIC_PREVIEW=1` bauen. Anmelden, Registrieren, Passwort-Seiten und «Miete teilen» zeigen dann «In der Vorschau nicht verfügbar – lokal mit npm run dev testen.», und die App fragt nie nach einer Sitzung. Alles andere funktioniert wie gewohnt.
 
+**GitHub Pages:** `npm run build:pages` baut diese Vorschau als statischen Export nach `out/` (Basis-Pfad `/fair-rent`, API-Routen werden für den Build beiseitegelegt, Server-Actions durch Gast-Stubs aus `src/lib/preview-stubs/` ersetzt). Der Workflow `.github/workflows/pages.yml` testet, baut und veröffentlicht bei jedem Push auf `main` nach https://pm4rko.github.io/fair-rent/. Einmalig nötig: Settings → Pages → Source: GitHub Actions.
+
 ## Demo-Datum: `NEXT_PUBLIC_DEMO_TODAY`
 
 Damit die Demo-Werte (Frist bis 01.12.2026, «noch 22 Tage») stabil bleiben, rechnet die App standardmässig mit dem festen Datum **2026-11-09**.

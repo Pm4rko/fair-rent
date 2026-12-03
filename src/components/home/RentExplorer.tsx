@@ -9,6 +9,7 @@ import { KLASSES, roomsLabel, type Klass } from "@/domain/rent/canton-profile";
 import { CANTONS, cantonName, type CantonCode } from "@/domain/rent/cantons";
 import { formatChf } from "@/domain/money";
 import { cn } from "@/components/ui/cn";
+import { asset } from "@/lib/preview";
 
 const table = data.cantons as Record<CantonCode, Record<Klass, { avg: number } | null>>;
 const avg = (c: CantonCode, k: Klass) => table[c][k]?.avg ?? null;
@@ -74,7 +75,7 @@ export function RentExplorer() {
             return (
               <a
                 key={code}
-                href={href(code)}
+                href={asset(href(code))}
                 onClick={go(code)}
                 onPointerEnter={() => setHover(code)}
                 onPointerLeave={() => setHover(null)}

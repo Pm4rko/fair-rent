@@ -11,7 +11,8 @@ export const metadata: Metadata = { title: "Anmelden – FairRent" };
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
 
 export default async function Anmelden({ searchParams }: Props) {
-  const back = (await searchParams).zurueck;
+  // The static preview has no request: reading searchParams would make the page dynamic, and it has no form anyway.
+  const back = IS_PREVIEW ? undefined : (await searchParams).zurueck;
   const redirectTo = safeRedirect(typeof back === "string" ? back : null);
   return (
     <AuthShell
