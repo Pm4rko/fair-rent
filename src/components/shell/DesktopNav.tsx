@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/Button";
 import { cn } from "@/components/ui/cn";
 import { useExpertDialog } from "./ExpertDialog";
 import { Logo } from "./Logo";
+import { AccountButton } from "@/components/account/AccountButton";
 import { activeKey, navItems } from "./nav-items";
 
 /** Top bar: full link nav from 1024 px, below that logo + round «Fachperson» button (tabs live in TabBar). */
@@ -45,20 +46,24 @@ export function DesktopNav() {
           </ul>
         </nav>
         {/* Wrapper toggles visibility: `hidden` on the Button itself would compete with its own `inline-flex`. */}
-        <div className="hidden lg:block">
+        <div className="hidden items-center gap-2 lg:flex">
+          <AccountButton />
           <Button variant="secondary" size="m" onClick={() => open()}>
             <Users size={18} strokeWidth={2} aria-hidden />
             Fachperson fragen
           </Button>
         </div>
-        <button
-          type="button"
-          aria-label="Fachperson fragen"
-          onClick={() => open()}
-          className="tap grid size-11 place-items-center rounded-full bg-surface text-forest hover:bg-line lg:hidden"
-        >
-          <Users size={20} strokeWidth={2} aria-hidden />
-        </button>
+        <div className="flex items-center gap-2 lg:hidden">
+          <AccountButton compact />
+          <button
+            type="button"
+            aria-label="Fachperson fragen"
+            onClick={() => open()}
+            className="tap grid size-11 place-items-center rounded-full bg-surface text-forest hover:bg-line"
+          >
+            <Users size={20} strokeWidth={2} aria-hidden />
+          </button>
+        </div>
       </div>
     </header>
   );
