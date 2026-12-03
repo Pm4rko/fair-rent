@@ -23,7 +23,8 @@
     "next": "16.4.6",
     "react": "19.3.0",
     "react-dom": "19.3.0",
-    "server-only": "^0.0.1"
+    "server-only": "^0.0.1",
+    "three": "^0.180.0"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4.3.3",
@@ -33,6 +34,7 @@
     "@types/node": "^24.19.4",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "@types/three": "^0.180.0",
     "@vitest/coverage-v8": "^5.1.2",
     "drizzle-kit": "^0.31.11",
     "eslint": "^9",

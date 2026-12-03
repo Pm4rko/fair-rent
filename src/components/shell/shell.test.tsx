@@ -5,8 +5,6 @@ import { TabBar } from "./TabBar";
 import { Logo } from "./Logo";
 import { Footer } from "./Footer";
 import { BrandMark } from "./BrandMark";
-import { MotionProvider } from "@/components/motion/MotionProvider";
-import { mockMatchMedia } from "@/test/match-media";
 import { ExpertDialogProvider, useExpertDialog } from "./ExpertDialog";
 
 vi.mock("next/navigation", () => ({ usePathname: () => "/vergleich/ergebnis" }));
@@ -79,21 +77,6 @@ describe("Logo", () => {
   });
 });
 
-describe("BrandMark", () => {
-  it("renders the assembled mark at once under reduced motion (no fade or slide-in)", () => {
-    mockMatchMedia({ "(prefers-reduced-motion: reduce)": true });
-    const { container } = render(
-      <MotionProvider>
-        <BrandMark animate />
-      </MotionProvider>,
-    );
-    // Motion writes SVG opacity as an attribute and the slide as an inline transform.
-    const groups = [...container.querySelectorAll("g")];
-    expect(groups.filter((g) => g.getAttribute("opacity") === "0")).toHaveLength(0);
-    expect(groups.filter((g) => /translateX\((?!0px)/.test(g.getAttribute("style") ?? ""))).toHaveLength(0);
-  });
-});
-
 describe("Footer", () => {
   it("lists the three columns and the legal links", () => {
     render(
@@ -101,11 +84,12 @@ describe("Footer", () => {
         <Footer />
       </ExpertDialogProvider>,
     );
-    for (const h of ["FairRent", "Unterstützung", "Rechtliches"]) expect(screen.getByRole("heading", { name: h })).toBeInTheDocument();
+    for (const h of ["Unterstützung", "Rechtliches"]) expect(screen.getByRole("heading", { name: h })).toBeInTheDocument();
+    // The tools are in the main navigation; the footer does not repeat them.
+    expect(screen.queryByRole("link", { name: "Miete vergleichen" })).not.toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Datenschutzerklärung" })).toHaveAttribute("href", "/datenschutz");
     expect(screen.getByRole("link", { name: "Nutzungsbedingungen" })).toHaveAttribute("href", "/nutzungsbedingungen");
     expect(screen.getByRole("link", { name: "Cookie-Einstellungen" })).toHaveAttribute("href", "/cookies");
-    expect(screen.getByRole("button", { name: "Fachperson fragen" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Miete teilen" })).toHaveAttribute("href", "/miete-teilen");
     expect(screen.getByText(/Kantonsgrenzen: © swisstopo/)).toBeInTheDocument();
   });

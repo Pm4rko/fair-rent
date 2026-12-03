@@ -4,7 +4,7 @@ import { Card } from "@/components/ui/Card";
 import { IconTile } from "@/components/ui/IconTile";
 import { ListRow } from "@/components/ui/ListRow";
 import { Notice } from "@/components/ui/Notice";
-import { cn, pressAlone } from "@/components/ui/cn";
+import { cn, press } from "@/components/ui/cn";
 import { columns, frame } from "@/components/layout";
 import { articles, type Article } from "@/content/articles";
 import { ExpertRow } from "./ExpertRow";
@@ -35,7 +35,7 @@ function TopicCard({ article: a }: { article: Article }) {
   );
   if (a.status !== "live") return card;
   return (
-    <Link href={`/hilfe/${a.slug}`} className={`block h-full rounded-card ${pressAlone}`}>
+    <Link href={`/hilfe/${a.slug}`} className={`block h-full rounded-card ${press}`}>
       {card}
     </Link>
   );

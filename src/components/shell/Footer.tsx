@@ -1,18 +1,7 @@
-"use client";
-
 import Link from "next/link";
 import { BrandMark } from "./BrandMark";
-import { useExpertDialog } from "./ExpertDialog";
 
 const columns: { title: string; links: { label: string; href: string }[] }[] = [
-  {
-    title: "FairRent",
-    links: [
-      { label: "Miete vergleichen", href: "/vergleich" },
-      { label: "Vertrag prüfen", href: "/vertrag" },
-      { label: "Anfangsmiete anfechten", href: "/anfechtung" },
-    ],
-  },
   {
     title: "Unterstützung",
     links: [
@@ -32,13 +21,12 @@ const columns: { title: string; links: { label: string; href: string }[] }[] = [
 
 const linkCls = "inline-flex min-h-11 items-center text-[15px]/5 text-bg/80 transition-colors duration-150 hover:text-bg";
 
-/** The page ends on the brand's one colour field: three link columns, then the mark, the disclaimer and the data sources. */
+/** The page ends on the brand's one colour field: two link columns (the tools are in the main nav), then the mark, the disclaimer and the data sources. */
 export function Footer() {
-  const { open } = useExpertDialog();
   return (
     <footer className="bg-forest text-bg">
       <div className="mx-auto w-full max-w-[1344px] px-4 pt-10 pb-8 lg:px-8 lg:pt-16 lg:pb-10">
-        <div className="grid gap-8 sm:grid-cols-3 lg:gap-16">
+        <div className="grid gap-8 sm:grid-cols-2 lg:max-w-[720px] lg:gap-16">
           {columns.map((c) => (
             <section key={c.title} aria-labelledby={`footer-${c.title}`}>
               <h2 id={`footer-${c.title}`} className="text-base/6 font-semibold text-bg">
@@ -52,13 +40,6 @@ export function Footer() {
                     </Link>
                   </li>
                 ))}
-                {c.title === "Unterstützung" && (
-                  <li>
-                    <button type="button" onClick={() => open()} className={linkCls}>
-                      <span className="word-draw">Fachperson fragen</span>
-                    </button>
-                  </li>
-                )}
               </ul>
             </section>
           ))}

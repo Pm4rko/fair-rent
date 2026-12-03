@@ -55,7 +55,7 @@
   --color-warn-soft: var(--amber-soft);
   --color-bad: var(--bad);
   --color-bad-soft: var(--bad-soft);
-  --font-sans: var(--font-schibsted), system-ui, sans-serif;
+  --font-sans: "Helvetica Neue", Helvetica, Arial, sans-serif;
   --radius-input: 12px;
   --radius-button: 14px;
   --radius-card: 18px;
@@ -103,7 +103,6 @@ a { text-underline-offset: 3px; }
 }
 
 /* Type scale: mobile values, desktop at >= 1024px */
-.t-display { font-size: 38px; line-height: 42px; font-weight: 800; letter-spacing: -0.025em; }
 .t-h1 { font-size: 30px; line-height: 36px; font-weight: 700; letter-spacing: -0.02em; }
 /* German compounds («Datenschutzerklärung») are wider than a 320 px screen at 30 px: hyphenate, else break. */
 .t-h1, .t-h2 { hyphens: auto; overflow-wrap: break-word; }
@@ -122,7 +121,6 @@ a { text-underline-offset: 3px; }
 .t-number-l { font-size: 36px; line-height: 40px; font-weight: 700; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
 
 @media (min-width: 1024px) {
-  .t-display { font-size: 64px; line-height: 68px; letter-spacing: -0.03em; }
   .t-h1 { font-size: 44px; line-height: 50px; }
   .t-h2 { font-size: 30px; line-height: 36px; letter-spacing: -0.015em; }
   .t-h3 { font-size: 21px; line-height: 28px; letter-spacing: -0.01em; }

@@ -1,219 +1,147 @@
-"use client";
 import Link from "next/link";
-import { ArrowRight, CalendarDays, Check, ChevronRight, MapPin, Users } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import type { ReactNode } from "react";
-import { EXPERT_ANSWER_TIME, useExpertDialog } from "@/components/shell/ExpertDialog";
+import { Apartment3D } from "@/components/home/Apartment3D";
+import { RentExplorer } from "@/components/home/RentExplorer";
 import { QuickRentForm } from "@/components/rent/RentForm";
-import { Badge } from "@/components/ui/Badge";
-import { Card } from "@/components/ui/Card";
-import { IconTile } from "@/components/ui/IconTile";
-import { ListRow } from "@/components/ui/ListRow";
-import { frame } from "@/components/layout";
-import { cn, lift, press } from "@/components/ui/cn";
-import { BrandMark } from "@/components/shell/BrandMark";
 import { PageTransition } from "@/components/motion/PageTransition";
+import { Badge } from "@/components/ui/Badge";
+import { cn } from "@/components/ui/cn";
+import { articles } from "@/content/articles";
 
-const topics = [
-  { slug: "anfangsmiete", label: "Anfangsmiete" },
-  { slug: "depot", label: "Depot" },
-  { slug: "nebenkosten", label: "Nebenkosten" },
-  { slug: "maengel", label: "Mängel" },
-  { slug: "kuendigung", label: "Kündigung" },
-  { slug: "auszug", label: "Auszug" },
-];
+const wrap = "mx-auto w-full max-w-[1344px] px-4 lg:px-8";
+const tile = "rounded-card border border-line bg-paper";
 
-const twoCols = "lg:grid-cols-[minmax(0,740fr)_minmax(0,520fr)]";
-
-function StartPage() {
-  const { open } = useExpertDialog();
+export default function StartPage() {
   return (
-    <>
-      {/* Hero: the one dark band of the app, in the logo's forest green. */}
-      <section aria-labelledby="hero" className="bg-forest text-bg">
-        {/* Phone order: headline, form, then the deadline hint, so the main action is in the first screen. */}
-        <div className={cn("mx-auto grid w-full max-w-[1344px] gap-6 px-4 pt-7 pb-10 lg:grid-rows-[auto_auto] lg:gap-x-16 lg:gap-y-0 lg:px-8 lg:pt-16 lg:pb-20", twoCols)}>
-          <div className="lg:col-start-1 lg:row-start-1 lg:self-end">
-            <h1 id="hero" className="t-display text-bg">
-              Ist deine Miete{" "}
-              <span className="inline-block rounded-[12px] bg-amber px-2.5 text-forest lg:rounded-[14px] lg:px-3.5">fair?</span>
+    <PageTransition>
+      {/* Hero: the one dark band, in the logo's forest green. The model fills the right side; text and form stay left. */}
+      <section aria-labelledby="hero" className="relative overflow-hidden bg-forest text-bg">
+        <Apartment3D className="h-[300px] sm:h-[380px] lg:absolute lg:inset-y-0 lg:right-0 lg:h-auto lg:w-[60%]" />
+        <div className={cn(wrap, "relative pb-10 lg:pointer-events-none lg:flex lg:min-h-[680px] lg:items-center lg:py-20")}>
+          <div className="lg:pointer-events-auto lg:w-[480px]">
+            <h1 id="hero" className="text-[44px]/[44px] font-bold tracking-[-0.035em] lg:text-[80px]/[76px]">
+              Ist deine Miete <span className="text-amber">fair?</span>
             </h1>
-            <p className="mt-4 text-base/6 text-bg/85 lg:mt-8 lg:max-w-[600px] lg:text-lg/7">
-              <span className="lg:hidden">
-                Für Mietende in der Schweiz: Miete vergleichen, Vertrag prüfen lassen und eine zu hohe Anfangsmiete anfechten – in
-                einfacher Sprache.
-              </span>
-              <span className="hidden lg:inline">
-                Für Mietende in der Schweiz: Vergleiche deine Miete, lass deinen Vertrag prüfen und fechte eine zu hohe Anfangsmiete
-                an – in einfacher Sprache und mit den passenden Gesetzesartikeln.
-              </span>
+            <p className="mt-5 max-w-[440px] text-lg/7 text-bg/80">
+              Vergleiche deine Nettomiete mit dem Durchschnitt in deinem Kanton. Gratis und ohne Anmeldung.
             </p>
-          </div>
-
-          <Card as="section" className="text-ink shadow-float lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-center lg:p-8">
-            <div className="flex items-center gap-3">
-              <BrandMark size={44} animate />
-              <div>
-                <h2 id="schnellvergleich" className="t-h3">
-                  Miete vergleichen
-                </h2>
-                <p className="t-body-s text-ink-2">3 Angaben – Ergebnis in 1 Minute. Gratis.</p>
-              </div>
-            </div>
-            <div className="mt-5">
+            <div className="mt-8 rounded-card bg-paper p-5 text-ink shadow-float lg:p-6">
               <QuickRentForm />
             </div>
-          </Card>
-
-          <div className="lg:col-start-1 lg:row-start-2 lg:self-start">
-            <Link
-              href="/anfechtung"
-              className={cn(
-                // Its focus ring sits on forest green: amber keeps it visible (green would be ~2.3:1).
-                "group flex items-center gap-4 rounded-[16px] border-[1.5px] border-amber/80 bg-paper py-3.5 pr-4 pl-3.5 text-ink focus-visible:outline-amber lg:mt-8 lg:w-fit",
-                lift,
-              )}
-            >
-              <IconTile icon={CalendarDays} tone="amber" />
-              <span className="flex min-w-0 flex-1 flex-col">
-                <span className="text-base/6 font-semibold text-ink">Neu eingezogen?</span>
-                <span className="t-body-s text-ink-2">Anfangsmiete innert 30 Tagen anfechten – kostenlos prüfen</span>
-              </span>
-              <ChevronRight
-                size={20}
-                className="nudge shrink-0 text-ink-2"
-                aria-hidden
-              />
-            </Link>
-            <Trust items={["Vergleich gratis", "Ohne Anmeldung", "Keine Weitergabe an Vermieter"]} className="mt-6 flex flex-wrap" />
           </div>
         </div>
       </section>
 
-      <div className={frame}>
-        <section aria-labelledby="aufgaben" className="mt-4 lg:mt-6">
+      <div className={cn(wrap, "py-12 lg:py-20")}>
+        <section aria-labelledby="mieten" className={cn(tile, "p-5 lg:p-10")}>
+          <h2 id="mieten" className="t-h2">
+            Was Wohnungen kosten
+          </h2>
+          <div className="mt-6 lg:mt-8">
+            <RentExplorer />
+          </div>
+        </section>
+
+        <section aria-labelledby="aufgaben" className="mt-12 lg:mt-20">
           <h2 id="aufgaben" className="t-h2">
             Was möchtest du tun?
           </h2>
-          <ul className="mt-4 divide-y divide-line border-y border-line lg:mt-6">
-            <TaskRow
-              href="/vergleich"
-              title="Miete vergleichen"
-              short="In 1 Minute sehen, ob deine Miete üblich ist"
-              text="Sieh in 1 Minute, ob deine Miete im üblichen Rahmen liegt."
-              meta={<span className="t-body-s text-muted">Gratis</span>}
-            />
-            <TaskRow
-              href="/vertrag"
-              title="Vertrag prüfen"
-              short="Auffällige Klauseln finden und verstehen"
-              text="Wir markieren auffällige Klauseln und erklären sie dir verständlich."
-              meta={<span className="t-body-s text-muted">Vorabcheck gratis</span>}
-            />
-            <TaskRow
-              href="/anfechtung"
-              title="Anfangsmiete anfechten"
-              short="Neu eingezogen und die Miete ist zu hoch?"
-              text="Neu eingezogen und die Miete ist zu hoch? Wir prüfen, ob sich eine Anfechtung lohnt."
-              meta={<Badge tone="frist">Frist: 30 Tage nach Einzug</Badge>}
-            />
+          <ul className="mt-6 grid gap-4 md:grid-cols-2 lg:mt-8 lg:grid-cols-3 lg:gap-5">
+            <Tile href="/vertrag" title="Vertrag prüfen" text="Wir markieren auffällige Klauseln und erklären sie in einfacher Sprache." graphic={<ContractGraphic />}>
+              <span className="t-body-s text-muted">Vorabcheck gratis</span>
+            </Tile>
+            <Tile href="/anfechtung" title="Anfangsmiete anfechten" text="Neu eingezogen und die Miete ist zu hoch? Prüfe, ob sich eine Anfechtung lohnt." graphic={<DeadlineGraphic />}>
+              <Badge tone="frist">Frist: 30 Tage nach Einzug</Badge>
+            </Tile>
+            <li className={cn(tile, "flex flex-col p-6 md:col-span-2 lg:col-span-1 lg:p-7")}>
+              <h3 className="t-h3">Mietrecht einfach erklärt</h3>
+              <ul className="mt-4 flex flex-col divide-y divide-line border-t border-line">
+                {articles.map((a) =>
+                  a.status === "live" ? (
+                    <li key={a.slug}>
+                      <Link href={`/hilfe/${a.slug}`} className="group flex min-h-14 items-center justify-between gap-3 py-3 hover:text-forest">
+                        <span>
+                          <span className="block font-semibold">{a.title}</span>
+                          <span className="t-body-s text-ink-2">{a.teaser}</span>
+                        </span>
+                        <ArrowRight size={18} className="nudge shrink-0 text-forest" aria-hidden />
+                      </Link>
+                    </li>
+                  ) : (
+                    <li key={a.slug} className="flex min-h-11 items-center justify-between py-2 text-muted">
+                      {a.title}
+                      <span className="t-caption">folgt</span>
+                    </li>
+                  ),
+                )}
+              </ul>
+            </li>
           </ul>
         </section>
-
-        <div className={cn("mt-10 grid items-start gap-6 lg:mt-16 lg:gap-5", twoCols)}>
-          <Card as="section">
-            <h2 className="t-h3">Mietrecht einfach erklärt</h2>
-            <p className="t-body-s mt-2 hidden text-ink-2 lg:block">
-              Artikel zum Nachlesen – in einfacher Sprache, mit Gesetzesartikel.
-            </p>
-            <ul className="mt-4 flex flex-wrap gap-2.5 lg:mt-5">
-              {topics.map((t) => (
-                <li key={t.slug}>
-                  <Link
-                    href={`/hilfe/${t.slug}`}
-                    className={cn(
-                      "inline-flex h-11 items-center rounded-full border border-edge bg-paper px-4 text-[15px]/5 font-semibold text-ink",
-                      "hover:border-forest hover:bg-green-soft/40",
-                      press,
-                    )}
-                  >
-                    {t.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </Card>
-
-          <section className="flex flex-col gap-3 lg:rounded-card lg:border lg:border-line lg:bg-paper lg:p-7">
-            {/* The phone design shows only the row; the heading stays for screen readers. */}
-            <h2 className="t-h3 sr-only lg:not-sr-only lg:mb-1">Lieber mit einem Menschen?</h2>
-            <ListRow
-              icon={Users}
-              title="Fachperson fragen"
-              subtitle={`Bestätigt die Einschätzung · ${EXPERT_ANSWER_TIME}`}
-              onClick={() => open("allgemein")}
-            />
-            <div className="hidden lg:block">
-              <ListRow
-                icon={MapPin}
-                title="Beratungsstellen in deiner Nähe"
-                subtitle="Mieterverband, Schlichtungsbehörde, Rechtsauskunft"
-                href="/naechste-schritte"
-              />
-            </div>
-          </section>
-        </div>
       </div>
-    </>
+    </PageTransition>
   );
 }
 
-function Trust({ items, className }: { items: string[]; className?: string }) {
-  return (
-    <ul className={cn("gap-x-6 gap-y-1.5", className)}>
-      {items.map((t) => (
-        <li key={t} className="t-body-s flex items-center gap-2 text-bg/85">
-          <Check size={18} strokeWidth={2.25} className="shrink-0 text-amber" aria-hidden />
-          {t}
-        </li>
-      ))}
-    </ul>
-  );
-}
+type TileProps = { href: string; title: string; text: string; graphic: ReactNode; children: ReactNode };
 
-type TaskProps = { href: string; title: string; short: string; text: string; meta: ReactNode };
-
-/** One row of the task list: the whole row is the link; the arrow fills and nudges on hover. */
-function TaskRow({ href, title, short, text, meta }: TaskProps) {
+/** A large linked tile: illustration on top, title and one sentence below; the whole tile is the link. */
+function Tile({ href, title, text, graphic, children }: TileProps) {
   return (
     <li>
-      <Link
-        href={href}
-        className="tap group flex min-h-[84px] items-center gap-4 py-4 hover:bg-surface/70 lg:min-h-[104px] lg:gap-8 lg:px-4 lg:py-5"
-      >
-        <span className="flex min-w-0 flex-1 flex-col gap-1 lg:flex-row lg:items-baseline lg:gap-8">
-          <span className="t-h3 lg:w-[300px] lg:shrink-0 lg:text-[24px]/8">{title}</span>
-          <span className="t-body-s text-ink-2 lg:hidden">{short}</span>
-          <span className="t-body hidden flex-1 text-ink-2 lg:block">{text}</span>
-          <span className="mt-1 self-start lg:mt-0 lg:self-center">{meta}</span>
-        </span>
-        <span
-          className={cn(
-            "grid size-10 shrink-0 place-items-center rounded-full bg-surface text-forest",
-            "transition-colors duration-150 ease-ui group-hover:bg-forest group-hover:text-paper",
-          )}
-          aria-hidden
-        >
-          <ArrowRight size={18} strokeWidth={2.25} className="nudge" />
-        </span>
+      <Link href={href} className={cn(tile, "lift group flex h-full flex-col overflow-hidden")}>
+        <div className="grid h-52 place-items-center bg-surface lg:h-60">{graphic}</div>
+        <div className="flex flex-1 flex-col gap-2 p-6 lg:p-7">
+          <span className="flex items-center justify-between gap-3">
+            <h3 className="t-h3">{title}</h3>
+            <ArrowRight size={20} className="nudge shrink-0 text-forest" aria-hidden />
+          </span>
+          <p className="t-body-s text-ink-2">{text}</p>
+          <span className="mt-auto pt-3">{children}</span>
+        </div>
       </Link>
     </li>
   );
 }
 
-export default function Route() {
+/** A contract page with two clauses marked: what the check does. */
+function ContractGraphic() {
+  const lines = [70, 92, 84, 0, 64, 90, 78, 0, 88, 58];
   return (
-    <PageTransition>
-      <StartPage />
-    </PageTransition>
+    <svg viewBox="0 0 200 160" className="h-[85%] w-auto" aria-hidden>
+      <rect x="44" y="14" width="112" height="146" rx="6" fill="var(--paper)" stroke="var(--line-strong)" />
+      <rect x="58" y="28" width="44" height="7" rx="2" fill="var(--forest)" />
+      <rect x="54" y="78" width="92" height="22" rx="4" fill="var(--amber-soft)" />
+      <rect x="54" y="118" width="92" height="12" rx="4" fill="var(--amber-soft)" />
+      {lines.map((w, i) => (w ? <rect key={i} x="58" y={46 + i * 10} width={w * 0.9} height="4" rx="2" fill="var(--line-strong)" /> : null))}
+      <circle cx="160" cy="89" r="11" fill="var(--amber)" />
+      <path d="M160 83v7m0 4v.5" stroke="var(--forest)" strokeWidth="2.5" strokeLinecap="round" />
+      <circle cx="160" cy="124" r="9" fill="var(--green)" />
+      <path d="m156 124 3 3 5-6" fill="none" stroke="var(--paper)" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+/** A month from move-in day: the 30 days you have to challenge the initial rent, the last one marked. */
+function DeadlineGraphic() {
+  return (
+    <svg viewBox="0 0 220 160" className="h-[85%] w-auto" aria-hidden>
+      <rect x="10" y="8" width="200" height="148" rx="10" fill="var(--paper)" stroke="var(--line-strong)" />
+      <rect x="10" y="8" width="200" height="26" rx="10" fill="var(--forest)" />
+      <rect x="10" y="24" width="200" height="10" fill="var(--forest)" />
+      {Array.from({ length: 35 }, (_, i) => {
+        const day = i - 1; // the month starts on a Tuesday: move-in is day 1
+        const x = 22 + (i % 7) * 27;
+        const y = 44 + Math.floor(i / 7) * 22;
+        if (day < 1 || day > 31) return null;
+        const inside = day <= 30;
+        return day === 30 ? (
+          <circle key={i} cx={x + 8} cy={y + 7} r="10" fill="var(--amber)" />
+        ) : (
+          <rect key={i} x={x} y={y} width="16" height="14" rx="3" fill={day === 1 ? "var(--green)" : inside ? "var(--green-soft)" : "var(--surface)"} />
+        );
+      })}
+    </svg>
   );
 }
