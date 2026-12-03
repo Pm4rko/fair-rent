@@ -9,6 +9,7 @@ import { DeleteAccount, SignOutButton } from "@/components/account/AccountAction
 import { Notice } from "@/components/ui/Notice";
 import { auth, mailer } from "@/server/auth";
 import { getReminder, loadSnapshot } from "@/server/account";
+import { hasSharedThisYear } from "@/server/community";
 import { computeChallengeDeadline } from "@/domain/deadline/deadline";
 import { formatDateCh } from "@/domain/date";
 import { formatChf } from "@/domain/money";
@@ -23,7 +24,11 @@ const link = "link-draw mt-3 inline-flex min-h-11 items-center gap-2 font-semibo
 export default async function Konto() {
   const session = await auth.api.getSession({ headers: await headers() });
   if (!session) redirect("/anmelden?zurueck=/konto");
-  const [snapshot, reminder] = await Promise.all([loadSnapshot(session.user.id), getReminder(session.user.id)]);
+  const [snapshot, reminder, shared] = await Promise.all([
+    loadSnapshot(session.user.id),
+    getReminder(session.user.id),
+    hasSharedThisYear(session.user.id),
+  ]);
   const rent = snapshot?.rent ?? null;
   const deadline = rent?.handover ? computeChallengeDeadline(rent.handover, services.clock.today()) : null;
   const rooms = rent ? (rent.rooms === 5.5 ? "5+" : String(rent.rooms)) : "";
@@ -77,6 +82,19 @@ export default async function Konto() {
               <div className="mt-4">
                 <Notice tone="demo">Testmodus – es wird keine E-Mail verschickt.</Notice>
               </div>
+            )}
+          </section>
+
+          <section className={`${card} lg:col-span-2`} aria-labelledby="k-teilen">
+            <h2 id="k-teilen" className="t-h3">Miete teilen</h2>
+            <p className="t-body mt-2 text-ink-2">
+              {shared ? "Du hast deine Miete dieses Jahr anonym geteilt – danke." : "Teile deine Miete anonym, damit Vergleiche ehrlicher werden."}
+            </p>
+            {!shared && (
+              <Link href="/miete-teilen" className={link}>
+                <span className="ld">Miete teilen</span>
+                <ArrowRight size={18} aria-hidden />
+              </Link>
             )}
           </section>
 

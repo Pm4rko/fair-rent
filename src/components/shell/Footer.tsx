@@ -13,7 +13,13 @@ const columns: { title: string; links: { label: string; href: string }[] }[] = [
       { label: "Anfangsmiete anfechten", href: "/anfechtung" },
     ],
   },
-  { title: "Unterstützung", links: [{ label: "Wichtig zu wissen", href: "/hilfe" }] },
+  {
+    title: "Unterstützung",
+    links: [
+      { label: "Miete teilen", href: "/miete-teilen" },
+      { label: "Wichtig zu wissen", href: "/hilfe" },
+    ],
+  },
   {
     title: "Rechtliches",
     links: [

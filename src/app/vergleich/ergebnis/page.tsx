@@ -1,10 +1,10 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Check, ChevronDown, FileText, Info } from "lucide-react";
 import { SelectField } from "@/components/ui/Field";
 import { AnimatePresence, m } from "motion/react";
 import { HouseCompare } from "@/components/rent/HouseCompare";
-import { CantonMap } from "@/components/rent/CantonMap";
+import { CantonMap, type Community } from "@/components/rent/CantonMap";
 import { CantonList } from "@/components/rent/CantonList";
 import { BackLink } from "@/components/BackLink";
 import { columnsGrid, frame } from "@/components/layout";
@@ -66,6 +66,18 @@ function Page({ children }: { children: React.ReactNode }) {
 function Result({ rent }: { rent: RentInput }) {
   const { dispatch } = useFlow();
   const [mitteOpen, setMitteOpen] = useState(false);
+  const [community, setCommunity] = useState<Community | undefined>();
+  // Community medians (n ≥ 10) add to the tooltip when available; the page never waits for them.
+  useEffect(() => {
+    let live = true;
+    fetch(`/api/community?rooms=${rent.rooms}`)
+      .then((r) => (r.ok ? r.json() : undefined))
+      .then((c) => live && setCommunity(c))
+      .catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, [rent.rooms]);
   const comparisons = services.rentData.compare(rent.netRent, rent.rooms);
   const mine = rent.canton ? comparisons.find((c) => c.canton === rent.canton)! : null;
   const rated = mine && mine.rating !== null && mine.avg !== null && mine.diffChf !== null && mine.diffPct !== null ? mine : null;
@@ -134,7 +146,7 @@ function Result({ rent }: { rent: RentInput }) {
             ))}
           </SelectField>
           <div className="mt-5">
-            <CantonMap comparisons={comparisons} selected={rent.canton} onSelect={(c) => dispatch({ type: "setCanton", canton: c })} />
+            <CantonMap comparisons={comparisons} selected={rent.canton} community={community} onSelect={(c) => dispatch({ type: "setCanton", canton: c })} />
           </div>
           <p className="t-body-s mt-5 text-ink-2">{HONEST}</p>
           <p className="t-caption mt-1 text-muted">Quelle: {services.rentData.describe()} · Kantonsgrenzen: © swisstopo</p>

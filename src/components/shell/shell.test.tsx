@@ -106,6 +106,7 @@ describe("Footer", () => {
     expect(screen.getByRole("link", { name: "Nutzungsbedingungen" })).toHaveAttribute("href", "/nutzungsbedingungen");
     expect(screen.getByRole("link", { name: "Cookie-Einstellungen" })).toHaveAttribute("href", "/cookies");
     expect(screen.getByRole("button", { name: "Fachperson fragen" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Miete teilen" })).toHaveAttribute("href", "/miete-teilen");
     expect(screen.getByText(/Kantonsgrenzen: © swisstopo/)).toBeInTheDocument();
   });
 });
