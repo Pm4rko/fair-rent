@@ -45,7 +45,7 @@ export function ClauseList({ clauses, selectedId, onSelect }: Props) {
                 <span className="t-body text-ink">{c.text}</span>
               </span>
               {selectable && !selected && (
-                <ChevronRight size={20} className="mt-2 shrink-0 text-ink-2 transition-transform duration-200 motion-safe:group-hover:translate-x-0.5" aria-hidden />
+                <ChevronRight size={20} className="nudge mt-2 shrink-0 text-ink-2" aria-hidden />
               )}
             </>
           );
@@ -60,7 +60,7 @@ export function ClauseList({ clauses, selectedId, onSelect }: Props) {
                   type="button"
                   aria-pressed={selected}
                   onClick={() => onSelect(c.id)}
-                  className={cn(cls, press, selected ? "transition-[scale] duration-100" : cn("group hover:border-line-strong", lift))}
+                  className={cn(cls, selected ? press : cn("group", lift))}
                 >
                   {body}
                 </button>
@@ -76,9 +76,9 @@ export function ClauseList({ clauses, selectedId, onSelect }: Props) {
           type="button"
           aria-expanded={all}
           onClick={() => setAll(!all)}
-          className="t-body-s -my-1 min-h-11 self-start text-ink-2 underline-offset-2 hover:underline"
+          className="t-body-s -my-1 min-h-11 self-start text-ink-2 hover:text-ink"
         >
-          {all ? "Nur auffällige Klauseln zeigen" : `… ${hidden} weitere unauffällige Klauseln`}
+          <span className="word-draw">{all ? "Nur auffällige Klauseln zeigen" : `… ${hidden} weitere unauffällige Klauseln`}</span>
         </button>
       )}
     </div>

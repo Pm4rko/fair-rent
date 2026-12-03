@@ -26,7 +26,7 @@ export function TabBar() {
                   active ? "font-semibold text-forest" : "font-medium text-muted",
                 )}
               >
-                <span className={cn("relative grid h-8 w-14 place-items-center", active && "text-forest")} aria-hidden>
+                <span className={cn("tap relative grid h-8 w-14 place-items-center", active && "text-forest")} aria-hidden>
                   {/* One pill shared by all tabs: it glides to the new tab instead of blinking. */}
                   {active && <m.span layoutId="tab-pill" className="absolute inset-0 rounded-full bg-green-soft" />}
                   <Icon size={22} strokeWidth={active ? 2.25 : 1.75} className="relative" />

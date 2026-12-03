@@ -71,7 +71,6 @@ function StartPage() {
                 // Its focus ring sits on forest green: amber keeps it visible (green would be ~2.3:1).
                 "group flex items-center gap-4 rounded-[16px] border-[1.5px] border-amber/80 bg-paper py-3.5 pr-4 pl-3.5 text-ink focus-visible:outline-amber lg:mt-8 lg:w-fit",
                 lift,
-                press,
               )}
             >
               <IconTile icon={CalendarDays} tone="amber" />
@@ -81,7 +80,7 @@ function StartPage() {
               </span>
               <ChevronRight
                 size={20}
-                className="shrink-0 text-ink-2 transition-transform duration-200 motion-safe:group-hover:translate-x-0.5"
+                className="nudge shrink-0 text-ink-2"
                 aria-hidden
               />
             </Link>
@@ -132,8 +131,8 @@ function StartPage() {
                   <Link
                     href={`/hilfe/${t.slug}`}
                     className={cn(
-                      "inline-flex h-11 items-center rounded-full border border-line-strong bg-paper px-4 text-[15px]/5 font-semibold text-ink",
-                      "transition-[border-color,background-color,scale] duration-150 hover:border-forest hover:bg-green-soft/50",
+                      "inline-flex h-11 items-center rounded-full border border-edge bg-paper px-4 text-[15px]/5 font-semibold text-ink",
+                      "hover:border-forest hover:bg-green-soft/40",
                       press,
                     )}
                   >
@@ -144,7 +143,7 @@ function StartPage() {
             </ul>
           </Card>
 
-          <section className="flex flex-col gap-3 lg:rounded-card lg:bg-paper lg:p-7 lg:shadow-card">
+          <section className="flex flex-col gap-3 lg:rounded-card lg:border lg:border-line lg:bg-paper lg:p-7">
             {/* The phone design shows only the row; the heading stays for screen readers. */}
             <h2 className="t-h3 sr-only lg:not-sr-only lg:mb-1">Lieber mit einem Menschen?</h2>
             <ListRow
@@ -189,7 +188,7 @@ function TaskRow({ href, title, short, text, meta }: TaskProps) {
     <li>
       <Link
         href={href}
-        className="group flex min-h-[84px] items-center gap-4 py-4 transition-colors duration-150 hover:bg-paper/70 lg:min-h-[104px] lg:gap-8 lg:px-4 lg:py-5"
+        className="tap group flex min-h-[84px] items-center gap-4 py-4 hover:bg-surface/70 lg:min-h-[104px] lg:gap-8 lg:px-4 lg:py-5"
       >
         <span className="flex min-w-0 flex-1 flex-col gap-1 lg:flex-row lg:items-baseline lg:gap-8">
           <span className="t-h3 lg:w-[300px] lg:shrink-0 lg:text-[24px]/8">{title}</span>
@@ -200,11 +199,11 @@ function TaskRow({ href, title, short, text, meta }: TaskProps) {
         <span
           className={cn(
             "grid size-10 shrink-0 place-items-center rounded-full bg-surface text-forest",
-            "transition-[background-color,color,translate] duration-200 ease-out group-hover:bg-forest group-hover:text-paper motion-safe:group-hover:translate-x-1",
+            "transition-colors duration-150 ease-ui group-hover:bg-forest group-hover:text-paper",
           )}
           aria-hidden
         >
-          <ArrowRight size={18} strokeWidth={2.25} />
+          <ArrowRight size={18} strokeWidth={2.25} className="nudge" />
         </span>
       </Link>
     </li>

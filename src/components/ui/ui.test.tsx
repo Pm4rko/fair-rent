@@ -8,6 +8,8 @@ import { Dialog } from "./Dialog";
 import { Button } from "./Button";
 import { IconTile } from "./IconTile";
 import { Stepper } from "./Stepper";
+import { mockMatchMedia } from "@/test/match-media";
+import { MotionProvider } from "@/components/motion/MotionProvider";
 import { Clock } from "lucide-react";
 import type { DeadlineInfo } from "@/domain/deadline/deadline";
 
@@ -153,5 +155,19 @@ describe("Stepper", () => {
     expect(bar.querySelectorAll("[data-state='done']")).toHaveLength(1);
     expect(bar.querySelectorAll("[data-state='current']")).toHaveLength(1);
     expect(bar.querySelectorAll("[data-state='upcoming']")).toHaveLength(1);
+  });
+});
+
+describe("Button magnet", () => {
+  it("leans toward the pointer only where a page asks for it", () => {
+    mockMatchMedia({ "(hover: hover) and (pointer: fine)": true });
+    render(
+      <MotionProvider>
+        <Button variant="primary">Normal</Button>
+        <Button variant="primary" magnetic>Haupt</Button>
+      </MotionProvider>,
+    );
+    expect(screen.getByRole("button", { name: "Normal" })).not.toHaveAttribute("data-magnet", "on");
+    expect(screen.getByRole("button", { name: "Haupt" })).toHaveAttribute("data-magnet", "on");
   });
 });

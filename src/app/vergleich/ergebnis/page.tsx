@@ -174,7 +174,7 @@ function Result({ rent }: { rent: RentInput }) {
             <Row label="Unterschied pro Monat" value={signedChf(c.diffChf)} />
             <Row label="Unterschied pro Jahr" value={signedChf(c.diffChf * 12).replace("+ ", "")} strong />
           </dl>
-          <Button variant="primary" arrow href="/naechste-schritte" className="mt-4 w-full">
+          <Button variant="primary" arrow magnetic href="/naechste-schritte" className="mt-4 w-full">
             Nächste Schritte ansehen
           </Button>
           <p className="t-body-s mt-4 hidden text-ink-2 lg:block">Der Vergleich ist kostenlos – du zahlst nichts.</p>
@@ -199,10 +199,10 @@ function Result({ rent }: { rent: RentInput }) {
           <button
             type="button"
             onClick={() => setMitteOpen(true)}
-            className="mt-4 inline-flex h-11 items-center gap-2 text-[15px]/5 font-medium text-green-ink underline underline-offset-4 hover:decoration-2"
+            className="mt-4 inline-flex h-11 items-center gap-2 text-[15px]/5 font-medium text-green-ink link-draw"
           >
             <Info size={18} strokeWidth={2} aria-hidden />
-            So berechnen wir das
+            <span className="ld">So berechnen wir das</span>
           </button>
         </Card>
 

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ChevronRight, type LucideIcon } from "lucide-react";
 import { IconTile } from "./IconTile";
-import { cn, lift, press } from "./cn";
+import { cn, lift } from "./cn";
 
 type Props = { icon: LucideIcon; title: string; subtitle?: string; href?: string; onClick?: () => void };
 
@@ -9,9 +9,8 @@ export function ListRow({ icon, title, subtitle, href, onClick }: Props) {
   const interactive = Boolean(href || onClick);
   const cls = cn(
     "flex min-h-[72px] w-full items-center gap-4 rounded-[16px] border border-line bg-paper px-4 py-3.5 text-left",
-    interactive && "group hover:border-line-strong active:bg-surface/60",
+    interactive && "group",
     interactive && lift,
-    interactive && press,
   );
   const content = (
     <>
@@ -23,7 +22,7 @@ export function ListRow({ icon, title, subtitle, href, onClick }: Props) {
       {interactive && (
         <ChevronRight
           size={20}
-          className="shrink-0 text-ink-2 transition-transform duration-200 motion-safe:group-hover:translate-x-0.5"
+          className="nudge shrink-0 text-ink-2"
           aria-hidden
         />
       )}

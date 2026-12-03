@@ -45,7 +45,7 @@ export function Dialog({ open, onClose, title, children }: Props) {
             type="button"
             aria-label="Schliessen"
             onClick={() => ref.current?.close()}
-            className="grid size-11 shrink-0 place-items-center rounded-full bg-surface text-ink transition-transform duration-100 ease-out hover:bg-line motion-safe:active:scale-[0.94]"
+            className="grid size-11 shrink-0 place-items-center rounded-full bg-surface text-ink tap hover:bg-line"
           >
             <X size={20} strokeWidth={2} aria-hidden />
           </button>

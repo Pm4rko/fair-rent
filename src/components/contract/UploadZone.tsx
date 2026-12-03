@@ -50,7 +50,7 @@ export function UploadZone({ onFile }: { onFile: (f: { name: string; size: numbe
         onDragLeave={() => setOver(false)}
         onDrop={onDrop}
         className={cn(
-          "flex flex-col items-center rounded-card border-2 border-dashed px-5 py-8 text-center transition-[border-color,background-color,scale] duration-200 ease-out lg:py-12",
+          "flex flex-col items-center rounded-card border-2 border-dashed px-5 py-8 text-center transition-[border-color,background-color,scale] duration-200 ease-ui lg:py-12",
           over ? "border-green bg-green-soft motion-safe:scale-[1.01]" : error ? "border-bad bg-paper" : "border-line-strong bg-paper",
         )}
       >

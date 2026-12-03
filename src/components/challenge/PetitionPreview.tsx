@@ -9,7 +9,7 @@ type Props = { rent: RentInput & { handover: IsoDate }; previousRent: number | n
 export function PetitionPreview({ rent, previousRent, hardship, today, className }: Props) {
   const p = buildPetition({ ...rent, previousRent, hardship, today });
   return (
-    <article data-print aria-label="Gesuch" className={cn("rounded-card bg-paper p-6 shadow-card lg:px-10 lg:py-12", className)}>
+    <article data-print aria-label="Gesuch" className={cn("rounded-card border border-line bg-paper p-6 lg:px-10 lg:py-12", className)}>
       <div className="t-body-s flex flex-col gap-5 text-ink-2 sm:flex-row sm:justify-between sm:gap-10">
         <p>
           [Dein Name]

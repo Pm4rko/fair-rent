@@ -26,7 +26,7 @@ import { contractInput, setContractFile } from "@/state/contract-file";
 import { useFlow } from "@/state/FlowProvider";
 import { PageTransition } from "@/components/motion/PageTransition";
 
-const link = "inline-flex min-h-11 items-center gap-2 font-semibold text-green-ink underline underline-offset-2 hover:text-ink";
+const link = "inline-flex min-h-11 items-center gap-2 font-semibold text-green-ink link-draw";
 
 function ErgebnisPage() {
   const { state, dispatch, ready } = useFlow();
@@ -153,7 +153,7 @@ function ErgebnisPage() {
             </div>
             <button type="button" onClick={deleteNow} className={cn(link, "t-body-s self-start lg:self-center")}>
               <Trash2 size={18} aria-hidden />
-              Jetzt löschen
+              <span className="ld">Jetzt löschen</span>
             </button>
           </Card>
         </div>
@@ -204,7 +204,7 @@ function ErgebnisPage() {
           </div>
           <Link href="/naechste-schritte" className={cn(link, "self-start max-lg:order-5")}>
             <ArrowRight size={18} aria-hidden />
-            Alle nächsten Schritte ansehen
+            <span className="ld">Alle nächsten Schritte ansehen</span>
           </Link>
         </div>
       </div>

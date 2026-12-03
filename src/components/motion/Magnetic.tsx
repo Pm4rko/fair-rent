@@ -23,10 +23,10 @@ function useTranslate(x: MotionValue<number>, y: MotionValue<number>, factor = 1
 }
 
 /**
- * Pointer-following offset for one element (at most `max` px). Spread `props` on the element and pass `ref`.
+ * Pointer-following offset for one element (at most `max` px, 4 by default: a lean, not a pull). Spread `props` on the element and pass `ref`.
  * Off (`data-magnet="off"`, no handlers) on touch, without hover, or under reduced motion.
  */
-export function useMagnetic(max = 6) {
+export function useMagnetic(max = 4) {
   const enabled = useFinePointer();
   const x = useSpring(0, spring);
   const y = useSpring(0, spring);

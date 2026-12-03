@@ -25,7 +25,7 @@ export function Field({ label, hint, error, ok, id, className, ...rest }: Props)
           className={cn(
             "t-body h-[52px] w-full rounded-input border bg-paper px-4 text-ink placeholder:text-muted",
             "transition-[border-color,box-shadow] duration-150 hover:border-forest focus:border-green",
-            error ? "border-bad" : "border-line-strong",
+            error ? "border-bad" : "border-edge",
             showOk && "pr-12",
           )}
           {...rest}

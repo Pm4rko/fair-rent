@@ -141,10 +141,10 @@ function AnfechtungPage() {
             <button
               type="button"
               onClick={() => open("anfechtung")}
-              className="inline-flex min-h-11 items-center gap-2 text-sm/5 font-semibold text-green-ink underline underline-offset-4"
+              className="inline-flex min-h-11 items-center gap-2 text-sm/5 font-semibold text-green-ink link-draw"
             >
               <Users size={18} aria-hidden />
-              Lieber zuerst beraten lassen
+              <span className="ld">Lieber zuerst beraten lassen</span>
             </button>
           </div>
         </div>

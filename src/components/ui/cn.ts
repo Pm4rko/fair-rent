@@ -1,9 +1,9 @@
 export const cn = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(" ");
 
-/** Shared press feedback: responds on pointer-down, no transform under reduced motion. */
-export const press = "motion-safe:active:scale-[0.98]";
-/** `press` with its own scale transition, for elements that have no other transition list. */
-export const pressAlone = "transition-[scale] duration-100 ease-out motion-safe:active:scale-[0.98]";
+/** Press feedback for small controls (chips, options, tiles): colour on hover, a short scale on press. See `.tap` in globals.css. */
+export const press = "tap";
+/** Same as `press`; kept for elements that have no other transition. */
+export const pressAlone = "tap";
 
-/** Linked cards and rows: lift 2 px and deepen the shadow on hover (no movement under reduced motion). */
-export const lift = "transition-[translate,box-shadow,border-color,scale] duration-200 ease-out motion-safe:hover:-translate-y-0.5 hover:shadow-float";
+/** Linked cards and rows: lift 2 px, edge darkens, soft shadow; hit area stays under the pointer. See `.lift`. Don't combine with `press`. */
+export const lift = "lift";

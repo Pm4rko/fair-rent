@@ -48,7 +48,8 @@ Solange das feste Demo-Datum gilt, ist auch die Uhr ein simulierter Dienst (`clo
 
 ## Design & Bewegung
 
-- **Farben** aus dem Logo, als Tokens in `src/app/globals.css`: Creme `#F7F4EC` (Grund), Waldgrün `#0A3F36` (Haupt-Buttons, Text-Akzent), Grün `#0E7C66` (Flächen, Fokus), `#0B6655` (grüner Text), Amber `#F2A922` (nur Fläche: «fair?», Fristen – nie Text). Bedeutung: Grün = gut/weiter, Amber = Achtung/Frist, Rot = Problem.
+- **Farben** aus dem Logo auf weissem Grund, als Tokens in `src/app/globals.css`: Weiss (Grund), Waldgrün `#0A3F36` (eine Farbfläche: Start-Hero und Footer, Haupt-Buttons), Grün `#0E7C66` (Flächen, Fokus), `#0B6655` (grüner Text), Amber `#F2A922` (nur Fläche: «fair?», Fristen – nie Text), kühles Grau-Grün `#F1F5F3` für ruhige Flächen. Struktur über Haarlinien statt Schatten. Bedeutung: Grün = gut/weiter, Amber = Achtung/Frist, Rot = Problem.
+- **Hover und Druck** (eine Sprache, `globals.css`): `btn-step` (Buttons 1 px hoch, Druck sinkt), `lift` (verlinkte Karten 2 px), `link-draw` + `.ld` (Linie zeichnet sich unter dem Text), `word-draw` (Navigation), `nudge` (Pfeile 3 px), `tap` (kleine Steuerelemente). 150 ms rein, 120 ms raus, 90 ms Druck. Magnetisch sind nur die drei Hauptaktionen (`magnetic`), max. 4 px.
 - **Logo**: `src/components/shell/BrandMark.tsx` (Zeichen, themenfähig) und `Logo.tsx` (mit Wortmarke). Originaldateien in `public/brand/`, App-Icons in `src/app/icon.svg` und `apple-icon.png`.
 - **Bewegung**: `src/components/motion/` – Federn (`springs.ts`), magnetische Haupt-Buttons (`Magnetic.tsx`, nur mit Maus), Seitenübergänge (`PageTransition.tsx`, React `<ViewTransition>`; vorwärts von rechts, «Zurück» von links). Jede neue Seite wird in `PageTransition` gehüllt.
 - **Reduzierte Bewegung**: Mit «Bewegung reduzieren» im System gibt es keine Verschiebungen, keinen Magnet-Effekt und keine Federn; Seitenwechsel werden zu kurzen Überblendungen, Diagramm und Häuser-Vergleich stehen sofort im Endzustand.

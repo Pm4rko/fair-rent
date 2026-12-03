@@ -136,9 +136,9 @@ export function ChallengeFacts() {
               ref={editRef}
               type="button"
               onClick={() => setEditing(true)}
-              className="-my-3 min-h-11 px-1 text-sm/5 font-semibold text-green-ink underline underline-offset-4"
+              className="-my-3 min-h-11 px-1 text-sm/5 font-semibold text-green-ink link-draw"
             >
-              Ändern
+              <span className="ld">Ändern</span>
             </button>
           )}
         </div>

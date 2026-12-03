@@ -32,7 +32,7 @@ const fromRent = (r: RentInput): RentFormValues => ({
 export function RentForm() {
   const { state, ready } = useFlow();
   const hash = useSyncExternalStore(onHashChange, () => window.location.hash, () => null);
-  if (!ready || hash === null) return <div className="h-[640px] motion-safe:animate-pulse rounded-card bg-paper shadow-card" aria-hidden />;
+  if (!ready || hash === null) return <div className="h-[640px] motion-safe:animate-pulse rounded-card bg-paper" aria-hidden />;
   const query: Partial<RentFormValues> = readPrefill(hash);
   const fromQuery = KEYS.some((k) => query[k]);
   const initial = fromQuery
@@ -118,10 +118,10 @@ function FullForm({ initial, initialErrors }: { initial: RentFormValues; initial
           <button
             type="button"
             onClick={() => setHelpOpen(true)}
-            className="inline-flex h-11 items-center gap-2 self-start text-[15px]/5 font-medium text-green-ink underline underline-offset-4 hover:decoration-2"
+            className="inline-flex h-11 items-center gap-2 self-start text-[15px]/5 font-medium text-green-ink link-draw"
           >
             <CircleHelp size={18} strokeWidth={2} aria-hidden />
-            Wo finde ich die Nettomiete?
+            <span className="ld">Wo finde ich die Nettomiete?</span>
           </button>
         </div>
 
@@ -136,7 +136,7 @@ function FullForm({ initial, initialErrors }: { initial: RentFormValues; initial
           ok={ok("handover")}
         />
 
-        <Button type="submit" variant="primary" arrow className="w-full lg:w-auto lg:self-start">
+        <Button type="submit" variant="primary" arrow magnetic className="w-full lg:w-auto lg:self-start">
           Miete vergleichen
         </Button>
       </form>
@@ -188,7 +188,7 @@ export function QuickRentForm() {
           onChange={(e) => setV({ ...v, netRent: e.target.value })}
         />
       </div>
-      <Button type="submit" variant="primary" arrow className="mt-1 w-full">
+      <Button type="submit" variant="primary" arrow magnetic className="mt-1 w-full">
         Miete vergleichen
       </Button>
     </form>

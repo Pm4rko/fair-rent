@@ -1,12 +1,15 @@
 @import "tailwindcss";
 
-/* Brand palette from the FairRent logo (cream ground, forest, green, amber). Amber is a fill, never text. */
+/* Brand palette from the FairRent logo on a white ground: forest is the one colour field (hero, footer),
+   green marks action and "good", amber is a fill for "fair?" and deadlines, never text. Structure comes
+   from hairlines, not shadows; shadows are kept for surfaces that float (dialogs, the hero form). */
 :root {
-  --bg: #f7f4ec;
-  --paper: #fffdf8;
-  --surface: #efeadf;
-  --line: #e4decf;
-  --line-strong: #cbc3af;
+  --bg: #ffffff;
+  --paper: #ffffff;
+  --surface: #f1f5f3;
+  --line: #e2e8e5;
+  --line-strong: #c3ccc8;
+  --edge: #879490; /* input borders: 3.15:1 on white (WCAG 1.4.11) */
   --ink: #0c2e28;
   --ink-2: #34504a;
   --muted: #5b6b65;
@@ -19,8 +22,14 @@
   --warn: #8a5300;
   --bad: #b0261c;
   --bad-soft: #fae5e2;
-  --shadow-card: 0 1px 2px rgb(12 46 40 / 0.05), 0 8px 24px rgb(12 46 40 / 0.06);
-  --shadow-float: 0 18px 48px rgb(12 46 40 / 0.16);
+  --shadow-float: 0 2px 4px rgb(11 43 37 / 0.06), 0 18px 44px rgb(11 43 37 / 0.14);
+  --shadow-hover: 0 10px 24px rgb(11 43 37 / 0.08);
+  /* Motion: one UI curve, one entrance curve; hover in 150, out 120, press 90 (taste motion layer). */
+  --ease-ui: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-enter: cubic-bezier(0.22, 1, 0.36, 1);
+  --t-in: 150ms;
+  --t-out: 120ms;
+  --t-press: 90ms;
 }
 
 @theme inline {
@@ -29,6 +38,7 @@
   --color-surface: var(--surface);
   --color-line: var(--line);
   --color-line-strong: var(--line-strong);
+  --color-edge: var(--edge);
   --color-ink: var(--ink);
   --color-ink-2: var(--ink-2);
   --color-muted: var(--muted);
@@ -48,10 +58,12 @@
   --font-sans: var(--font-schibsted), system-ui, sans-serif;
   --radius-input: 12px;
   --radius-button: 14px;
-  --radius-card: 20px;
+  --radius-card: 18px;
   --radius-sheet: 28px;
-  --shadow-card: var(--shadow-card);
   --shadow-float: var(--shadow-float);
+  --shadow-hover: var(--shadow-hover);
+  --ease-ui: var(--ease-ui);
+  --ease-enter: var(--ease-enter);
 }
 
 /* Keep focused and scrolled-to elements clear of the sticky header and the fixed tab bar (WCAG 2.4.11). */
@@ -118,7 +130,7 @@ a { text-underline-offset: 3px; }
 
 /* Translucent bars (top nav, tab bar); solid paper when the user asks for less transparency. */
 .glass {
-  background: rgb(247 244 236 / 0.82);
+  background: rgb(255 255 255 / 0.86);
   -webkit-backdrop-filter: blur(24px);
   backdrop-filter: blur(24px);
 }
@@ -129,6 +141,73 @@ a { text-underline-offset: 3px; }
     backdrop-filter: none;
   }
 }
+
+/* ---------- Hover and press layer: one language for every control ----------
+   Movement only for a mouse (hover + fine pointer); keyboard focus shows the ring, never a transition.
+   In 150 ms, out 120 ms, press 90 ms, one curve. Elements keep their hit area: a lifted card extends
+   its target downward so it never slides out from under the pointer. */
+
+/* Buttons: the fill steps toward ink, the box steps up 1 px; a press sinks it 1 px and scales .985. */
+.btn-step {
+  transition-property: translate, scale, background-color, border-color, color, box-shadow;
+  transition-duration: var(--t-out);
+  transition-timing-function: var(--ease-ui);
+}
+.btn-step:active { translate: 0 1px; scale: 0.985; transition-duration: var(--t-press); }
+@media (hover: hover) and (pointer: fine) {
+  .btn-step:hover { transition-duration: var(--t-in); }
+  .btn-step:not([data-magnet="on"]):not(:active):hover { translate: 0 -1px; }
+}
+/* Magnetic buttons: the spring writes translate every frame, so only colour and the press transition here. */
+.btn-step[data-magnet="on"] { transition-property: scale, background-color, border-color, color, box-shadow; }
+
+/* Linked cards and rows: lift 2 px, edge darkens, a soft shadow appears; the ::after keeps the hit area. */
+.lift {
+  position: relative;
+  transition-property: translate, scale, border-color, box-shadow, background-color;
+  transition-duration: var(--t-out);
+  transition-timing-function: var(--ease-ui);
+}
+.lift::after { content: ""; position: absolute; inset: auto 0 -4px 0; height: 4px; }
+.lift:active { scale: 0.99; transition-duration: var(--t-press); }
+@media (hover: hover) and (pointer: fine) {
+  .lift:hover { translate: 0 -2px; border-color: var(--line-strong); box-shadow: var(--shadow-hover); transition-duration: var(--t-in); }
+}
+
+/* Text links: the label (.ld) rests on a faint hairline; on hover an ink line draws left to right and leaves
+   to the right. On the label, not the 44 px tap box, so the line sits under the words. */
+.link-draw { text-decoration: none; transition: color var(--t-out) var(--ease-ui); }
+.link-draw .ld {
+  padding-bottom: 2px;
+  background:
+    linear-gradient(currentColor, currentColor) 100% 100% / 0 1px no-repeat,
+    linear-gradient(color-mix(in srgb, currentColor 32%, transparent), color-mix(in srgb, currentColor 32%, transparent)) 0 100% / 100% 1px no-repeat;
+  transition: background-size var(--t-out) var(--ease-ui);
+}
+.link-draw:hover .ld { background-position: 0 100%, 0 100%; background-size: 100% 1px, 100% 1px; transition-duration: var(--t-in); }
+.link-draw:hover { color: var(--forest); }
+
+/* Words without a resting line (main nav, footer): the line draws on hover only. */
+.word-draw {
+  background: linear-gradient(currentColor, currentColor) 100% 100% / 0 1px no-repeat;
+  transition: background-size var(--t-out) var(--ease-ui), color var(--t-out) var(--ease-ui);
+}
+.word-draw:hover { background-position: 0 100%; background-size: 100% 1px; transition-duration: var(--t-in); }
+
+/* An arrow or chevron inside a hovered control travels 3 px toward where it leads. */
+.nudge { transition: translate var(--t-out) var(--ease-ui); }
+.group:hover .nudge { translate: 3px 0; transition-duration: var(--t-in); }
+.group:hover .nudge-back { translate: -3px 0; transition-duration: var(--t-in); }
+.nudge-back { transition: translate var(--t-out) var(--ease-ui); }
+
+/* Small controls (chips, options, icon buttons): colour on hover, a short press. */
+.tap {
+  transition-property: scale, background-color, border-color, color, box-shadow;
+  transition-duration: var(--t-out);
+  transition-timing-function: var(--ease-ui);
+}
+.tap:active { scale: 0.97; transition-duration: var(--t-press); }
+@media (hover: hover) and (pointer: fine) { .tap:hover { transition-duration: var(--t-in); } }
 
 /* Dialogs: a sheet that rises from the bottom on phones and sinks back the same way; on desktop it grows from 96 %.
    Exit runs too (allow-discrete keeps the closing dialog rendered until its transition ends). */
@@ -178,7 +257,12 @@ a { text-underline-offset: 3px; }
 @media (prefers-reduced-motion: reduce) {
   *, ::before, ::after {
     animation: none !important;
-    transition: none !important;
     scroll-behavior: auto !important;
   }
+  /* Colour feedback stays; nothing moves. */
+  .btn-step, .btn-step:hover, .btn-step:active, .lift, .lift:hover, .lift:active, .tap:active,
+  .group:hover .nudge, .group:hover .nudge-back { translate: none !important; scale: none !important; }
+  .sheet, .sheet:not([open]) { translate: none !important; scale: none !important; }
+  .sheet:not([open]) { opacity: 0; }
+  @starting-style { .sheet[open] { translate: none; scale: none; opacity: 0; } }
 }
