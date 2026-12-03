@@ -5,7 +5,7 @@ import { selectClock } from "./clock";
 import { DemoContractAnalyzer } from "./contract-analyzer";
 import { DemoExpertReview } from "./expert-review";
 import { DemoPayment } from "./payment";
-import { DemoRentData } from "./rent-data";
+import { BfsRentData } from "./rent-data";
 import { DemoReminders } from "./reminders";
 
 const clock: Clock = selectClock(process.env.NEXT_PUBLIC_DEMO_TODAY);
@@ -19,7 +19,7 @@ export const services: {
   reminders: ReminderService;
 } = {
   clock,
-  rentData: new DemoRentData(),
+  rentData: new BfsRentData(),
   contractAnalyzer: new DemoContractAnalyzer(clock),
   payment: new DemoPayment(),
   expertReview: new DemoExpertReview(clock),

@@ -25,3 +25,9 @@ describe("compareAllCantons", () => {
     expect(all.at(-1)!.canton).toBe("JU");
   });
 });
+
+import { ratingLabel } from "./compare";
+describe("ratingLabel", () => {
+  it("names the three levels", () =>
+    expect(["ueblich", "eher-hoch", "deutlich-hoeher"].map((r) => ratingLabel(r as never))).toEqual(["Üblich", "Eher hoch", "Deutlich höher"]));
+});

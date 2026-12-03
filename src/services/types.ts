@@ -1,3 +1,4 @@
+import type { CantonComparison } from "@/domain/rent/compare";
 import type { Clause, ClauseStatus } from "@/domain/contract/types";
 import type { IsoDate } from "@/domain/date";
 
@@ -11,7 +12,7 @@ export interface Clock extends Simulatable {
 }
 
 export interface RentDataSource extends Simulatable {
-  comparables(q: { plz: string; rooms: number }): Promise<number[]>;
+  compare(netRent: number, rooms: number): CantonComparison[];
   describe(): string;
 }
 
