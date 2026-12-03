@@ -45,3 +45,7 @@ next-env.d.ts
 
 # downloaded raw geodata (rebuilt by npm run data:map)
 data/cache/
+
+# local database
+data/*.db
+data/*.db-*

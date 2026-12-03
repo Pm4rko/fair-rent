@@ -1,0 +1,39 @@
+import "server-only";
+import { betterAuth } from "better-auth";
+import { drizzleAdapter } from "better-auth/adapters/drizzle";
+import { nextCookies } from "better-auth/next-js";
+import { DemoMailer } from "@/services/mailer";
+import type { Mailer } from "@/services/types";
+import { db } from "./db";
+import * as schema from "./schema";
+
+// Swap for a real provider (SMTP, Postmark) here; with a real mailer, email confirmation becomes mandatory.
+export const mailer: Mailer = new DemoMailer();
+
+export const auth = betterAuth({
+  baseURL: process.env.BETTER_AUTH_URL,
+  secret: process.env.BETTER_AUTH_SECRET,
+  database: drizzleAdapter(db, { provider: "sqlite", schema }),
+  emailAndPassword: {
+    enabled: true,
+    minPasswordLength: 10,
+    maxPasswordLength: 128,
+    requireEmailVerification: !mailer.isSimulated,
+    sendResetPassword: async ({ user, url }) =>
+      mailer.send({ to: user.email, subject: "Passwort zurücksetzen", text: `Neues Passwort festlegen: ${url}`, link: url }),
+  },
+  emailVerification: {
+    sendOnSignUp: !mailer.isSimulated,
+    sendVerificationEmail: async ({ user, url }) =>
+      mailer.send({ to: user.email, subject: "E-Mail-Adresse bestätigen", text: `Bitte bestätige deine Adresse: ${url}`, link: url }),
+  },
+  user: {
+    additionalFields: { rentSharedYear: { type: "number", required: false, input: false } },
+    deleteUser: { enabled: true },
+  },
+  session: { expiresIn: 60 * 60 * 24 * 30 },
+  rateLimit: { enabled: true, window: 60, max: 30 },
+  plugins: [nextCookies()],
+});
+
+export type Session = typeof auth.$Infer.Session;

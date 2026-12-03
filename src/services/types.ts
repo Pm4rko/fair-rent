@@ -50,3 +50,8 @@ export interface ReminderService extends Simulatable {
 }
 
 export const prices = { vorabcheck: 0, details: 19, expertAddon: 20, begleitung: 49 };
+
+export type MailMessage = { to: string; subject: string; text: string; link?: string };
+export interface Mailer extends Simulatable {
+  send(m: MailMessage): Promise<void>;
+}
