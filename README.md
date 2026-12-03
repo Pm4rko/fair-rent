@@ -18,7 +18,7 @@ Dazu kommen «Nächste Schritte» (`/naechste-schritte`), die «Mietrecht-Hilfe�
 
 ```bash
 npm install
-cp .env.example .env.local     # dann BETTER_AUTH_SECRET setzen, z. B. mit: openssl rand -base64 32
+cp .env.example .env.local     # Windows: copy .env.example .env.local – dann BETTER_AUTH_SECRET setzen (Befehl steht in der Datei)
 npm run db:migrate             # legt data/fairrent.db mit allen Tabellen an
 npm run dev                    # http://localhost:3000
 ```
