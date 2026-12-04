@@ -1,16 +1,14 @@
 "use client";
 import { useId, useState, useSyncExternalStore, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
-import { AlertCircle, CircleHelp } from "lucide-react";
 import { Button } from "@/components/ui/Button";
-import { Card } from "@/components/ui/Card";
-import { Chip } from "@/components/ui/Chip";
 import { Field } from "@/components/ui/Field";
 import { formatChf } from "@/domain/money";
 import { useFlow } from "@/state/FlowProvider";
 import type { RentInput } from "@/state/flow";
 import { NettomieteDialog } from "./NettomieteDialog";
-import { prefillHash, readPrefill, ROOM_OPTIONS, validateRentForm, type RentFormErrors, type RentFormValues } from "./rent-form";
+import { firstOpen, SearchCards, type StepKey } from "./SearchCards";
+import { prefillHash, readPrefill, validateRentForm, type RentFormErrors, type RentFormValues } from "./rent-form";
 
 const EMPTY: RentFormValues = { location: "", rooms: "", netRent: "", handover: "", canton: "", area: "" };
 // Fields of the comparison form, in visual order; location and canton belong to the petition mini-form.
@@ -35,7 +33,7 @@ const fromRent = (r: RentInput): RentFormValues => ({
 export function RentForm() {
   const { state, ready } = useFlow();
   const hash = useSyncExternalStore(onHashChange, () => window.location.hash, () => null);
-  if (!ready || hash === null) return <div className="h-[640px] motion-safe:animate-pulse rounded-card bg-paper" aria-hidden />;
+  if (!ready || hash === null) return <div className="h-[420px] motion-safe:animate-pulse rounded-card bg-surface" aria-hidden />;
   const query: Partial<RentFormValues> = readPrefill(hash);
   const fromQuery = KEYS.some((k) => query[k]);
   const base = fromQuery
@@ -59,19 +57,22 @@ function FullForm({ initial, initialErrors, initialNewBuild }: FullFormProps) {
   const [errors, setErrors] = useState(initialErrors);
   const [helpOpen, setHelpOpen] = useState(false);
   const [newBuild, setNewBuild] = useState(initialNewBuild);
-  const live = validateRentForm(v);
-  const ok = (k: keyof RentFormValues) => (v[k] ?? "").trim() !== "" && (live.ok || !live.errors[k]);
-  const set = (k: keyof RentFormValues) => (value: string) => {
+  // A field with an error from the start page opens first; else the first empty one.
+  const [open, setOpen] = useState<StepKey | null>(() => KEYS.find((k) => initialErrors[k]) ?? firstOpen([...KEYS], initial));
+  const set = (k: StepKey, value: string) => {
     setV((old) => ({ ...old, [k]: value }));
     setErrors((old) => ({ ...old, [k]: undefined }));
   };
 
   function submit(e: FormEvent) {
     e.preventDefault();
+    const live = validateRentForm(v);
     if (!live.ok) {
       setErrors(live.errors);
-      const first = KEYS.find((k) => live.errors[k]);
-      document.getElementById(`${id}-${first}`)?.focus();
+      const first = KEYS.find((k) => live.errors[k]) ?? null;
+      setOpen(first);
+      // After the card has opened and rendered its control.
+      requestAnimationFrame(() => document.getElementById(`${id}-${first}`)?.focus());
       return;
     }
     // Keep the canton and an address already given for the petition: the same flat, new numbers.
@@ -80,97 +81,31 @@ function FullForm({ initial, initialErrors, initialNewBuild }: FullFormProps) {
     router.push("/vergleich/ergebnis", { transitionTypes: ["nav-forward"] });
   }
 
+  function clear() {
+    setV({ ...EMPTY, canton: v.canton });
+    setNewBuild(false);
+    setErrors({});
+    setOpen("rooms");
+  }
+
   return (
-    <Card>
-      <form onSubmit={submit} noValidate className="flex flex-col gap-7">
-        <div role="group" aria-labelledby={`${id}-rooms-label`} aria-describedby={errors.rooms ? `${id}-rooms-error` : undefined} className="flex flex-col gap-2">
-          <p id={`${id}-rooms-label`} className="text-sm/5 font-semibold text-ink">Anzahl Zimmer</p>
-          <div className="flex flex-wrap gap-2">
-            {ROOM_OPTIONS.map((o, i) => (
-              <Chip key={o} id={i === 0 ? `${id}-rooms` : undefined} selected={v.rooms === o} onClick={() => set("rooms")(o)}>
-                {o}
-              </Chip>
-            ))}
-          </div>
-          {errors.rooms && (
-            <p id={`${id}-rooms-error`} className="t-body-s flex items-start gap-1.5 text-bad">
-              <AlertCircle size={16} className="mt-0.5 shrink-0" aria-hidden />
-              {errors.rooms}
-            </p>
-          )}
-        </div>
-
-        <div className="flex flex-col gap-1">
-          <Field
-            id={`${id}-netRent`}
-            label="Nettomiete pro Monat"
-            placeholder="z. B. CHF 2'150"
-            inputMode="decimal"
-            autoComplete="off"
-            hint="Ohne Nebenkosten. Im Vertrag steht meist «Nettomietzins»."
-            value={v.netRent}
-            onChange={(e) => set("netRent")(e.target.value)}
-            error={errors.netRent}
-            ok={ok("netRent")}
-          />
-          <button
-            type="button"
-            onClick={() => setHelpOpen(true)}
-            className="inline-flex h-11 items-center gap-2 self-start text-[15px]/5 font-medium text-green-ink link-draw"
-          >
-            <CircleHelp size={18} strokeWidth={2} aria-hidden />
-            <span className="ld">Wo finde ich die Nettomiete?</span>
-          </button>
-        </div>
-
-        {/* Optional facts that sharpen the reference: the result shows how each one changed it. */}
-        <fieldset className="flex flex-col gap-5 border-t border-line pt-6">
-          <legend className="float-left mb-1 w-full">
-            <span className="block text-lg/7 font-bold text-ink">Genauer vergleichen</span>
-            <span className="t-body-s block text-ink-2">Optional. Mit Fläche und Mietbeginn vergleichen wir mit Wohnungen, die deiner ähnlicher sind.</span>
-          </legend>
-          <Field
-            id={`${id}-area`}
-            label="Wohnfläche (optional)"
-            placeholder="z. B. 78 m²"
-            inputMode="decimal"
-            autoComplete="off"
-            hint="Steht im Mietvertrag oder im Inserat."
-            value={v.area ?? ""}
-            onChange={(e) => set("area")(e.target.value)}
-            error={errors.area}
-            ok={ok("area")}
-          />
-          <Field
-            id={`${id}-handover`}
-            type="date"
-            label="Mietbeginn (optional)"
-            hint="Neue Mietverträge sind meist teurer als alte. Ausserdem zeigen wir dir, ob du die Anfangsmiete noch anfechten kannst."
-            value={v.handover}
-            onChange={(e) => set("handover")(e.target.value)}
-            error={errors.handover}
-            ok={ok("handover")}
-          />
-          <label className="flex min-h-11 cursor-pointer items-start gap-3">
-            <input
-              type="checkbox"
-              checked={newBuild}
-              onChange={(e) => setNewBuild(e.target.checked)}
-              className="mt-0.5 size-5 shrink-0 cursor-pointer accent-[var(--ink)]"
-            />
-            <span>
-              <span className="block text-[15px]/5 font-semibold text-ink">Erstbezug eines Neubaus</span>
-              <span className="t-body-s block text-ink-2">Das Haus ist höchstens zwei Jahre alt und du wohnst als Erste oder Erster in der Wohnung.</span>
-            </span>
-          </label>
-        </fieldset>
-
-        <Button type="submit" variant="primary" arrow magnetic className="w-full lg:w-auto lg:self-start">
-          Miete vergleichen
-        </Button>
-      </form>
+    <form onSubmit={submit} noValidate>
+      <SearchCards
+        id={id}
+        steps={[...KEYS]}
+        values={v}
+        onChange={set}
+        newBuild={newBuild}
+        onNewBuild={setNewBuild}
+        errors={errors}
+        open={open}
+        onOpen={setOpen}
+        onClear={clear}
+        onHelp={() => setHelpOpen(true)}
+        sticky
+      />
       <NettomieteDialog open={helpOpen} onClose={() => setHelpOpen(false)} />
-    </Card>
+    </form>
   );
 }
 
