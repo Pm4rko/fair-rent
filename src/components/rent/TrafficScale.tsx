@@ -53,7 +53,8 @@ export function TrafficScale({ rent, avg, avgLabel = "Durchschnitt", className }
 
   return (
     <figure className={cn("flex flex-col", className)}>
-      <div className="relative h-[68px]" aria-hidden>
+      {/* The marker's box starts at its point and would reach past the right edge (a wider page on phones): clip it. */}
+      <div className="relative h-[68px] overflow-x-clip" aria-hidden>
         <m.span className="absolute top-0 flex flex-col items-start" style={{ left }}>
           <m.span
             className="t-num inline-flex h-9 items-center rounded-[10px] bg-ink px-3 text-[15px]/5 font-bold whitespace-nowrap text-paper"

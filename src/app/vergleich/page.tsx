@@ -25,7 +25,7 @@ function VergleichPage() {
 
       <h1 className="t-h1 mt-5 lg:mt-8">Erzähl uns kurz von deiner Wohnung</h1>
       <p className="mt-2 text-base/6 text-ink-2 lg:mt-3 lg:text-lg/7">
-        Drei Angaben genügen. Mit dem Mietbeginn zeigen wir dir auch, ob eine Frist läuft.
+        Zwei Angaben genügen. Mit Fläche und Mietbeginn wird der Vergleich genauer, und wir zeigen dir, ob eine Frist läuft.
       </p>
 
       <div className={cn(columns, "mt-6 lg:mt-10")}>

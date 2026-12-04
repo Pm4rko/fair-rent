@@ -1,13 +1,12 @@
 "use client";
 import { useId, useState, useSyncExternalStore, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
-import { Button } from "@/components/ui/Button";
-import { Field } from "@/components/ui/Field";
 import { formatChf } from "@/domain/money";
 import { useFlow } from "@/state/FlowProvider";
 import type { RentInput } from "@/state/flow";
 import { NettomieteDialog } from "./NettomieteDialog";
 import { firstOpen, SearchCards, type StepKey } from "./SearchCards";
+import { PhoneSearch, SearchBar } from "./SearchBar";
 import { prefillHash, readPrefill, validateRentForm, type RentFormErrors, type RentFormValues } from "./rent-form";
 
 const EMPTY: RentFormValues = { location: "", rooms: "", netRent: "", handover: "", canton: "", area: "" };
@@ -109,11 +108,14 @@ function FullForm({ initial, initialErrors, initialNewBuild }: FullFormProps) {
   );
 }
 
-/** Short form on the start page: complete input goes straight to the result, anything else to /vergleich prefilled. */
+/** Start page: Airbnb's search bar from sm up, a pill with a full-screen sheet on phones. Complete input goes straight
+ *  to the result, anything else to /vergleich prefilled. */
 export function QuickRentForm() {
   const { dispatch, ready } = useFlow();
   const router = useRouter();
+  const id = useId();
   const [v, setV] = useState({ rooms: "", netRent: "" });
+  const onChange = (k: "rooms" | "netRent", value: string) => setV((o) => ({ ...o, [k]: value }));
 
   function submit(e: FormEvent) {
     e.preventDefault();
@@ -128,27 +130,13 @@ export function QuickRentForm() {
   }
 
   return (
-    <form onSubmit={submit} noValidate className="flex flex-col gap-5">
-      <div className="grid grid-cols-2 gap-3">
-        <Field
-          label="Zimmer"
-          placeholder="z. B. 3.5"
-          inputMode="decimal"
-          value={v.rooms}
-          onChange={(e) => setV({ ...v, rooms: e.target.value })}
-        />
-        <Field
-          label="Nettomiete"
-          placeholder="CHF pro Monat"
-          inputMode="decimal"
-          autoComplete="off"
-          value={v.netRent}
-          onChange={(e) => setV({ ...v, netRent: e.target.value })}
-        />
+    <>
+      <div className="hidden sm:block">
+        <SearchBar id={`${id}-bar`} values={v} onChange={onChange} onSubmit={submit} />
       </div>
-      <Button type="submit" variant="primary" arrow magnetic className="mt-1 w-full">
-        Miete vergleichen
-      </Button>
-    </form>
+      <div className="sm:hidden">
+        <PhoneSearch id={`${id}-phone`} values={v} onChange={onChange} onSubmit={submit} />
+      </div>
+    </>
   );
 }

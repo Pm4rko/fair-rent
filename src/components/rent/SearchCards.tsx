@@ -51,7 +51,7 @@ export function SearchCards(p: Props) {
   const optionalFrom = p.steps.findIndex((k) => COPY[k].optional);
 
   return (
-    <div className="flex flex-col">
+    <div className={cn("flex flex-col", p.inSheet && "flex-1")}>
       <div className="flex flex-col gap-3">
         {p.steps.map((key, i) => (
           <div key={key} className="contents">
@@ -65,9 +65,10 @@ export function SearchCards(p: Props) {
 
       <div
         className={cn(
-          "z-20 mt-6 flex items-center justify-between gap-4",
+          "z-20 flex items-center justify-between gap-4",
+          p.inSheet ? "mt-auto" : "mt-6",
           p.sticky && "max-lg:sticky max-lg:bottom-[calc(64px+env(safe-area-inset-bottom))] max-lg:-mx-4 max-lg:border-t max-lg:border-line max-lg:bg-paper/95 max-lg:px-4 max-lg:py-3 max-lg:backdrop-blur",
-          p.inSheet && "sticky bottom-0 -mx-5 border-t border-line bg-paper px-5 pt-3 pb-[max(12px,env(safe-area-inset-bottom))]",
+          p.inSheet && "sticky bottom-0 -mx-5 mt-6 border-t border-line bg-paper px-5 pt-3 pb-[max(12px,env(safe-area-inset-bottom))]",
         )}
       >
         <button type="button" onClick={p.onClear} className="h-11 text-[15px]/5 font-semibold text-ink underline underline-offset-4 hover:text-ink-2">
@@ -168,7 +169,7 @@ function Control({ k, ...p }: Props & { k: StepKey }) {
     const shown = v.trim().replace(",", ".");
     const i = ROOM_OPTIONS.indexOf(shown);
     return (
-      <div className="flex items-center justify-between gap-4 py-2">
+      <div className="flex items-center justify-center gap-8 py-2">
         <RoundButton label="Weniger Zimmer" disabled={i === 0} onClick={() => p.onChange("rooms", stepRooms(v, -1))}>
           <Minus size={20} strokeWidth={2.25} aria-hidden />
         </RoundButton>
