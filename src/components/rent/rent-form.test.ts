@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { prefillHash, readPrefill, validateRentForm } from "./rent-form";
+import { prefillHash, readPrefill, stepRooms, summarise, validateRentForm } from "./rent-form";
 
 const demo = { location: "", rooms: "3.5", netRent: "2'150", handover: "2026-11-01", canton: "" };
 const petition = { ...demo, location: "8004 Zürich", canton: "ZH" };
@@ -112,5 +112,36 @@ describe("validateRentForm – living area", () => {
     expect(err("gross")).toBe("Bitte gib die Wohnfläche in m² an, z. B. 78.");
     expect(err("4")).toBe("Bitte prüfe die Wohnfläche – wir rechnen mit 10 bis 400 m².");
     expect(err("4000")).toBe("Bitte prüfe die Wohnfläche – wir rechnen mit 10 bis 400 m².");
+  });
+});
+
+describe("stepRooms", () => {
+  it("starts at a typical flat and steps in half rooms", () => {
+    expect(stepRooms("", 1)).toBe("3.5");
+    expect(stepRooms("", -1)).toBe("3");
+    expect(stepRooms("3,5", 1)).toBe("4");
+    expect(stepRooms("4.5", 1)).toBe("5+");
+  });
+  it("stops at 1 and 5+", () => {
+    expect(stepRooms("5+", 1)).toBe("5+");
+    expect(stepRooms("1", -1)).toBe("1");
+  });
+});
+
+describe("summarise", () => {
+  const v = { ...demo, area: "85" };
+  it("shows each value the way the closed card reads it", () => {
+    expect(summarise("rooms", v)).toBe("3.5 Zimmer");
+    expect(summarise("rooms", { ...v, rooms: "1" })).toBe("1 Zimmer");
+    expect(summarise("netRent", { ...v, netRent: "2150" })).toBe("CHF 2'150");
+    expect(summarise("area", v)).toBe("85 m²");
+    expect(summarise("handover", v)).toBe("01.11.2026");
+    expect(summarise("handover", v, true)).toBe("01.11.2026 · Neubau");
+  });
+  it("is null for an empty field and keeps text it cannot read", () => {
+    expect(summarise("area", { ...v, area: "" })).toBeNull();
+    expect(summarise("handover", { ...v, handover: "" })).toBeNull();
+    expect(summarise("handover", { ...v, handover: "" }, true)).toBe("Neubau");
+    expect(summarise("netRent", { ...v, netRent: "viel" })).toBe("viel");
   });
 });

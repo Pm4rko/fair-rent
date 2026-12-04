@@ -1,5 +1,5 @@
-import { isIsoDate } from "@/domain/date";
-import { parseChf } from "@/domain/money";
+import { formatDateCh, isIsoDate } from "@/domain/date";
+import { formatChf, parseChf } from "@/domain/money";
 import { MAX_AREA, MAX_PLACE, MAX_RENT, MIN_AREA, type RentInput } from "@/state/flow";
 import { isCantonCode } from "@/domain/rent/cantons";
 
@@ -31,6 +31,29 @@ export function readPrefill(hash: string): Partial<Prefill> {
 }
 
 export const ROOM_OPTIONS = ["1", "1.5", "2", "2.5", "3", "3.5", "4", "4.5", "5+"];
+
+/** Room stepper: half rooms from 1 to «5+». An empty value starts at a typical flat (3.5 up, 3 down). */
+export function stepRooms(current: string, dir: 1 | -1): string {
+  const i = ROOM_OPTIONS.indexOf(current.trim().replace(",", "."));
+  if (i < 0) return dir === 1 ? "3.5" : "3";
+  return ROOM_OPTIONS[Math.min(ROOM_OPTIONS.length - 1, Math.max(0, i + dir))];
+}
+
+export type StepKey = "rooms" | "netRent" | "area" | "handover";
+
+/** What a closed card shows for its field; null when it is empty. Text that does not parse is shown as typed. */
+export function summarise(key: StepKey, v: RentFormValues, newBuild = false): string | null {
+  const raw = (v[key] ?? "").trim();
+  if (!raw) return key === "handover" && newBuild ? "Neubau" : null;
+  if (key === "rooms") return `${raw.replace(",", ".")} Zimmer`;
+  if (key === "netRent") {
+    const n = parseChf(raw);
+    return n === null ? raw : formatChf(n);
+  }
+  if (key === "area") return `${raw.replace(/\s*m(²|2)$/i, "")} m²`;
+  const date = isIsoDate(raw) ? formatDateCh(raw) : raw;
+  return newBuild ? `${date} · Neubau` : date;
+}
 
 function parseRooms(s: string): number | null {
   const t = s.trim().replace(",", ".");
