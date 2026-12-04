@@ -7,7 +7,7 @@ const points = [
   "Wir vergleichen deine Nettomiete mit dem Durchschnitt für die gleiche Zimmerzahl in jedem Kanton – genauer, wenn du Wohnfläche und Mietbeginn angibst.",
   "Daten: Bundesamt für Statistik (BFS), Strukturerhebung 2024 – monatlicher Nettomietzins aller bewohnten Miet- und Genossenschaftswohnungen.",
   "Halbe Zimmer liegen zwischen zwei Klassen: 3½ Zimmer = Mittel aus 3 und 4 Zimmern, «5+» = Mittel aus 5 und 6 oder mehr.",
-  "Mit Wohnfläche rechnen wir mit dem Durchschnitt pro m² für die gleiche Zimmerzahl im Kanton, mal deine Fläche.",
+  "Mit Wohnfläche passen wir den Durchschnitt deiner Zimmerzahl an deine Fläche an: Mehr Fläche als typisch für diese Zimmerzahl macht die Miete höher, weniger macht sie tiefer. 10 % mehr Fläche ergibt rund 6 % mehr Miete, wie in den Mietpreismodellen der Schweiz.",
   "Mit Mietbeginn berücksichtigen wir, wie lange du schon dort wohnst: Neue Mietverträge und Neubauten sind im Schnitt teurer, sehr alte Verträge günstiger. Den Unterschied veröffentlicht das BFS je Kanton.",
   "Bis 10 % über dem Durchschnitt gilt als üblich, bis 25 % als eher hoch, darüber als deutlich höher.",
   "Ohne Mietbeginn liegen neue Mietverträge meist über diesen Durchschnitten. Der Vergleich ist eine Orientierung, kein rechtlicher Beweis.",

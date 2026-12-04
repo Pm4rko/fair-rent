@@ -229,34 +229,40 @@ function Stat({ label, value, strong }: { label: string; value: string; strong?:
   );
 }
 
-const perM2 = (v: number) => `CHF ${v.toFixed(2)}`;
+
+/** A change in francs with its sign: «− CHF 448», «+ CHF 90». */
+const delta = (n: number) => `${n < 0 ? "−" : "+"} ${formatChf(Math.abs(n))}`;
+const percent = (f: number) => {
+  const p = Math.round((f - 1) * 100);
+  return p === 0 ? "±0 %" : `${p > 0 ? "+" : "−"}${Math.abs(p)} %`;
+};
 
 /**
- * How the reference came about, as one calculation read top to bottom: the starting price, each fact you gave applied
- * to the line above it, and the result below a rule. Every step counts; the total is all of them together.
+ * How the reference came about, as one calculation read top to bottom: the average for your number of rooms, then your
+ * area against the typical area for those rooms, then your tenancy; each as a change in francs, the total below a rule.
  */
 function Working({ steps, rooms, canton }: { steps: Step[]; rooms: string; canton: string }) {
   const flats = rooms.endsWith("+") ? `Wohnungen ab ${rooms.slice(0, -1)} Zimmern` : `${rooms}-Zimmer-Wohnungen`;
-  const base = steps.find((s) => s.kind === "rooms")!;
-  const area = steps.find((s) => s.kind === "area");
-  const tenure = steps.find((s) => s.kind === "tenure");
-  const total = steps[steps.length - 1].value;
-
-  const rows: { label: string; value: string }[] = area
-    ? [
-        { label: `Preis pro m² für ${flats} im Kanton ${canton}`, value: perM2(area.perM2) },
-        { label: `× deine Wohnfläche ${area.area} m²`, value: formatChf(area.value) },
-      ]
-    : [{ label: `Durchschnitt für ${flats} im Kanton ${canton}`, value: formatChf(base.value) }];
-  if (tenure) {
-    const change = Math.round((tenure.factor - 1) * 100);
-    const before = area ? area.value : base.value;
-    const how = change === 0 ? "gleich hoch" : `${Math.abs(change)} % ${change > 0 ? "höher" : "tiefer"}`;
-    rows.push({
-      label: `${tenureLabel(tenure.tenure).replace(/^./, (c) => c.toUpperCase())}: solche Mieten liegen im Kanton ${how}`,
-      value: `${tenure.value < before ? "−" : "+"} ${formatChf(Math.abs(tenure.value - before))}`,
-    });
+  const rows: { label: string; value: string }[] = [];
+  let before = 0;
+  for (const s of steps) {
+    if (s.kind === "rooms") rows.push({ label: `Durchschnitt für ${flats} im Kanton ${canton}`, value: formatChf(s.value) });
+    if (s.kind === "area")
+      rows.push({
+        label: `Deine Fläche: ${s.area} m² statt typisch ${s.typical} m², Miete ${percent(s.factor)}`,
+        value: delta(s.value - before),
+      });
+    if (s.kind === "tenure") {
+      const p = Math.round((s.factor - 1) * 100);
+      const how = p === 0 ? "gleich hoch" : `${Math.abs(p)} % ${p > 0 ? "höher" : "tiefer"}`;
+      rows.push({
+        label: `${tenureLabel(s.tenure).replace(/^./, (c) => c.toUpperCase())}: solche Mieten liegen im Kanton ${how}`,
+        value: delta(s.value - before),
+      });
+    }
+    before = s.value;
   }
+  const area = steps.some((s) => s.kind === "area");
 
   return (
     <section aria-labelledby="rechnung" className="mt-6">
@@ -278,12 +284,12 @@ function Working({ steps, rooms, canton }: { steps: Step[]; rooms: string; canto
       </ol>
       <p className="flex items-baseline justify-between gap-4 border-t-2 border-ink pt-2.5 font-bold">
         <span>Vergleichswert für deine Wohnung</span>
-        <span className="t-num whitespace-nowrap">{formatChf(total)}</span>
+        <span className="t-num whitespace-nowrap">{formatChf(before)}</span>
       </p>
       {area && (
         <p className="t-body-s mt-3 text-ink-2">
-          Zum Vergleich: Der Durchschnitt aller {flats} im Kanton {canton} liegt bei {formatChf(base.value)}. Mit der Fläche vergleichen wir mit
-          Wohnungen, die so gross sind wie deine.
+          Mehr Fläche kostet mehr, aber pro m² weniger: 10 % mehr Fläche bei gleicher Zimmerzahl macht rund 6 % mehr Miete
+          (hedonische Mietpreismodelle der Schweiz).
         </p>
       )}
     </section>

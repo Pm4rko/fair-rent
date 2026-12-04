@@ -34,6 +34,21 @@ export const averageRent = (canton: CantonCode, n: number) => byRooms(rooms.cant
 /** Average net rent per m² (BFS 2024, francs with one decimal) for this many rooms in a canton. */
 export const averageRentPerM2 = (canton: CantonCode, n: number) => byRooms(perM2.cantons as Table<Klass>, canton, n, 1);
 
+/** Typical living area for this many rooms in a canton: average rent ÷ average rent per m² (BFS 2024). */
+export function typicalArea(canton: CantonCode, n: number): { area: number; uncertain: boolean } | null {
+  const rent = averageRent(canton, n);
+  const m2 = averageRentPerM2(canton, n);
+  return rent && m2 ? { area: rent.avg / m2.avg, uncertain: rent.uncertain || m2.uncertain } : null;
+}
+
+/**
+ * How rent grows with living area at the same number of rooms: +1 % area ≈ +0.6 % rent. Swiss hedonic rent models
+ * that control for rooms find 0.54–0.63 (Djurdjevic, Eugster & Haase 2010, Swiss rental market: 0.603; Univ. St. Gallen
+ * 2015, canton of Zürich: 0.54–0.63). Below 1 because bigger flats cost less per m²; below the slope across room
+ * classes (≈ 0.76 in BFS 2024) because that slope also contains the extra rooms, which the rooms average already covers.
+ */
+export const SIZE_ELASTICITY = 0.6;
+
 /**
  * How much a tenancy of this length pays against all tenancies in the canton, e.g. 1.05 = 5 % more.
  * BFS publishes tenancy by canton but not by rooms, so the factor is applied to the rooms (or m²) average.

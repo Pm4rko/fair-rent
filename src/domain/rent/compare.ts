@@ -1,4 +1,4 @@
-import { averageRent, averageRentPerM2, tenureFactor, type Tenure } from "./bfs";
+import { averageRent, SIZE_ELASTICITY, tenureFactor, typicalArea, type Tenure } from "./bfs";
 import { CANTONS, type CantonCode } from "./cantons";
 
 export type Rating = "ueblich" | "eher-hoch" | "deutlich-hoeher";
@@ -18,7 +18,7 @@ export type Refine = { area?: number | null; tenure?: Tenure | null };
 /** How the reference was built, step by step, so the result can show its working. */
 export type Step =
   | { kind: "rooms"; value: number }
-  | { kind: "area"; perM2: number; area: number; value: number }
+  | { kind: "area"; area: number; typical: number; factor: number; value: number }
   | { kind: "tenure"; tenure: Tenure; factor: number; value: number };
 
 export type CantonComparison = {
@@ -33,8 +33,10 @@ export type CantonComparison = {
 };
 
 /**
- * The rent to compare with in one canton (BFS 2024): the average for the number of rooms; with a living area, the
- * average per m² for those rooms times the area; with a tenancy, scaled by what such tenancies pay in the canton.
+ * The rent to compare with in one canton (BFS 2024), using every fact given:
+ *   rooms average × (area ÷ typical area for those rooms) ^ SIZE_ELASTICITY × tenancy factor.
+ * The rooms set the level; a flat smaller or bigger than usual for its rooms moves it (less than in proportion, as
+ * bigger flats cost less per m²); the tenancy scales it to what tenancies of the same length pay in the canton.
  * A refinement BFS has no value for is skipped, so the comparison never gets worse than by rooms alone.
  */
 export function referenceRent(canton: CantonCode, rooms: number, refine: Refine = {}) {
@@ -42,12 +44,13 @@ export function referenceRent(canton: CantonCode, rooms: number, refine: Refine 
   if (!base) return null;
   let { avg, ci, uncertain } = base;
   const steps: Step[] = [{ kind: "rooms", value: base.avg }];
-  const m2 = refine.area ? averageRentPerM2(canton, rooms) : null;
-  if (m2 && refine.area) {
-    avg = m2.avg * refine.area;
-    ci = m2.ci * refine.area;
-    uncertain = m2.uncertain;
-    steps.push({ kind: "area", perM2: m2.avg, area: refine.area, value: Math.round(avg) });
+  const typical = refine.area ? typicalArea(canton, rooms) : null;
+  if (typical && refine.area) {
+    const factor = (refine.area / typical.area) ** SIZE_ELASTICITY;
+    avg *= factor;
+    ci *= factor;
+    uncertain ||= typical.uncertain;
+    steps.push({ kind: "area", area: refine.area, typical: Math.round(typical.area), factor, value: Math.round(avg) });
   }
   const t = refine.tenure ? tenureFactor(canton, refine.tenure) : null;
   if (t && refine.tenure) {
