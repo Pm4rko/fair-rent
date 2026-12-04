@@ -46,7 +46,7 @@ describe("contract checkout", () => {
     await waitFor(() => expect(push).toHaveBeenCalledWith("/vertrag/ergebnis", { transitionTypes: ["nav-forward"] }));
     expect(pay).toHaveBeenCalledWith({ plan: "details-expert", method: "card", amountChf: 39 });
     expect(request).toHaveBeenCalledWith({ topic: "vertrag" });
-    expect(stored().contract).toMatchObject({ paid: true, expertAnswerBy: "2026-11-11" });
+    await waitFor(() => expect(stored().contract).toMatchObject({ paid: true, expertAnswerBy: "2026-11-11" }));
 
     cleanup();
     render(<VertragErgebnisPage />, { wrapper: Wrapper });
@@ -92,6 +92,7 @@ describe("Begleitung", () => {
     fireEvent.click(screen.getByRole("button", { name: /Mit Begleitung einreichen/ }));
     await waitFor(() => expect(push).toHaveBeenCalledWith("/anfechtung/bereit", { transitionTypes: ["nav-forward"] }));
     expect(pay).toHaveBeenCalledWith({ plan: "begleitung", method: "postfinance", amountChf: 49 });
-    expect(stored().challenge.begleitungPaid).toBe(true);
+    // The flow is written to storage in an effect after the state update: wait for it rather than race it.
+    await waitFor(() => expect(stored().challenge.begleitungPaid).toBe(true));
   });
 });
