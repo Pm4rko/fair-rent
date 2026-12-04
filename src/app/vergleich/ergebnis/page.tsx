@@ -232,27 +232,61 @@ function Stat({ label, value, strong }: { label: string; value: string; strong?:
 const pct = (f: number) => signed(Math.round((f - 1) * 100), " %");
 const perM2 = (v: number) => `CHF ${v.toFixed(2)}`;
 
-/** How the reference came about: the rooms average, then each fact you gave, each with the value it leads to. */
+/**
+ * How the reference came about, as one calculation read top to bottom: the starting price, each fact you gave applied
+ * to the line above it, and the result below a rule. Every step counts; the total is all of them together.
+ */
 function Working({ steps, rooms, canton }: { steps: Step[]; rooms: string; canton: string }) {
-  const label = (s: Step) =>
-    s.kind === "rooms"
-      ? `Durchschnitt ${rooms} Zimmer, Kanton ${canton}`
-      : s.kind === "area"
-        ? `Nach Fläche: ${perM2(s.perM2)} pro m² × ${s.area} m²`
-        : `${tenureLabel(s.tenure).replace(/^./, (c) => c.toUpperCase())}: ${pct(s.factor)}`;
+  const flats = rooms.endsWith("+") ? `Wohnungen ab ${rooms.slice(0, -1)} Zimmern` : `${rooms}-Zimmer-Wohnungen`;
+  const base = steps.find((s) => s.kind === "rooms")!;
+  const area = steps.find((s) => s.kind === "area");
+  const tenure = steps.find((s) => s.kind === "tenure");
+  const total = steps[steps.length - 1].value;
+
+  const rows: { label: string; value: string }[] = area
+    ? [
+        { label: `Preis pro m² für ${flats} im Kanton ${canton}`, value: perM2(area.perM2) },
+        { label: `× deine Wohnfläche ${area.area} m²`, value: formatChf(area.value) },
+      ]
+    : [{ label: `Durchschnitt für ${flats} im Kanton ${canton}`, value: formatChf(base.value) }];
+  if (tenure) {
+    const change = Math.round((tenure.factor - 1) * 100);
+    const before = area ? area.value : base.value;
+    const how = change === 0 ? "gleich hoch" : `${Math.abs(change)} % ${change > 0 ? "höher" : "tiefer"}`;
+    rows.push({
+      label: `${tenureLabel(tenure.tenure).replace(/^./, (c) => c.toUpperCase())}: solche Mieten liegen im Kanton ${how}`,
+      value: `${tenure.value < before ? "−" : "+"} ${formatChf(Math.abs(tenure.value - before))}`,
+    });
+  }
+
   return (
     <section aria-labelledby="rechnung" className="mt-6">
       <h3 id="rechnung" className="font-bold">
         So haben wir gerechnet
       </h3>
       <ol className="mt-2 flex flex-col">
-        {steps.map((s, i) => (
-          <li key={s.kind} className={cn("flex items-baseline justify-between gap-4 border-b border-line py-2.5 last:border-b-0", i === steps.length - 1 && "font-bold")}>
-            <span className={cn("t-body-s", i === steps.length - 1 ? "text-ink" : "text-ink-2")}>{label(s)}</span>
-            <span className="t-num whitespace-nowrap">{formatChf(s.value)}</span>
+        {rows.map((r, i) => (
+          <li key={i} className="flex items-baseline justify-between gap-4 border-b border-line py-2.5">
+            <span className="t-body-s flex gap-2.5 text-ink-2">
+              <span className="t-num w-4 shrink-0 text-muted" aria-hidden>
+                {i + 1}
+              </span>
+              {r.label}
+            </span>
+            <span className="t-num whitespace-nowrap">{r.value}</span>
           </li>
         ))}
       </ol>
+      <p className="flex items-baseline justify-between gap-4 border-t-2 border-ink pt-2.5 font-bold">
+        <span>Vergleichswert für deine Wohnung</span>
+        <span className="t-num whitespace-nowrap">{formatChf(total)}</span>
+      </p>
+      {area && (
+        <p className="t-body-s mt-3 text-ink-2">
+          Zum Vergleich: Der Durchschnitt aller {flats} im Kanton {canton} liegt bei {formatChf(base.value)}. Mit der Fläche vergleichen wir mit
+          Wohnungen, die so gross sind wie deine.
+        </p>
+      )}
     </section>
   );
 }

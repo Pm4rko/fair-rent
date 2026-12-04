@@ -70,9 +70,14 @@ describe("result on the canton map", () => {
     seed({ ...initialFlowState, rent: { ...rent, rooms: 3, netRent: 1900, area: 85, handover: "2026-11-01", canton: "ZH" } });
     render(<ErgebnisPage />, { wrapper: Wrapper });
     expect(await screen.findByRole("heading", { name: "So haben wir gerechnet" })).toBeInTheDocument();
-    expect(screen.getByText("Durchschnitt 3 Zimmer, Kanton Zürich")).toBeInTheDocument();
-    expect(screen.getByText("Nach Fläche: CHF 21.40 pro m² × 85 m²")).toBeInTheDocument();
-    expect(screen.getByText("Neuer Mietvertrag: +5 %")).toBeInTheDocument();
+    // One calculation: price per m², times the area, then the tenancy on top of that, then the total.
+    expect(screen.getByText("Preis pro m² für 3-Zimmer-Wohnungen im Kanton Zürich")).toBeInTheDocument();
+    expect(screen.getByText("CHF 21.40")).toBeInTheDocument();
+    expect(screen.getByText("× deine Wohnfläche 85 m²")).toBeInTheDocument();
+    expect(screen.getByText("CHF 1'819")).toBeInTheDocument();
+    expect(screen.getByText("Neuer Mietvertrag: solche Mieten liegen im Kanton 5 % höher")).toBeInTheDocument();
+    expect(screen.getByText("Vergleichswert für deine Wohnung")).toBeInTheDocument();
+    expect(screen.getByText(/Zum Vergleich: Der Durchschnitt aller 3-Zimmer-Wohnungen im Kanton Zürich/)).toBeInTheDocument();
     expect(screen.getByText("Vergleichswert im Kanton")).toBeInTheDocument();
     expect(screen.getByRole("heading", { level: 1, name: /üblich/i })).toBeInTheDocument();
     expect(screen.queryByText(/Neue Mietverträge liegen meist darüber/)).not.toBeInTheDocument();
