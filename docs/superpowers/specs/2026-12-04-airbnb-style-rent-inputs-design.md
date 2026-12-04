@@ -1,5 +1,14 @@
 # Airbnb-style rent inputs — design
 
+> **Revised 2026-12-04 after review:** the card stack on `/vergleich` felt unconventional. `/vergleich` is a plain
+> single form again, with every field visible, and only an Airbnb touch:
+> - Labels sit inside rounded fields, and Wohnfläche | Mietbeginn are joined in one box.
+> - The room pills turn black when selected.
+> - Neubau is a switch.
+> - The submit button runs the full width, with a reassurance line.
+>
+> The start page bar and the phone sheet stay as designed below. The card stack is used only inside that sheet.
+
 ## Intent
 
 The two rent inputs should look and behave like Airbnb's search: the short form on the start page and the full

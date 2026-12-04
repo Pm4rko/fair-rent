@@ -36,8 +36,6 @@ type Props = {
   onClear: () => void;
   onHelp?: () => void;
   submitLabel?: string;
-  /** Phones: the bottom bar sticks above the tab bar while the cards scroll. */
-  sticky?: boolean;
   /** Bottom bar inside a full-screen sheet: sticks to the very bottom. */
   inSheet?: boolean;
 };
@@ -67,7 +65,6 @@ export function SearchCards(p: Props) {
         className={cn(
           "z-20 flex items-center justify-between gap-4",
           p.inSheet ? "mt-auto" : "mt-6",
-          p.sticky && "max-lg:sticky max-lg:bottom-[calc(64px+env(safe-area-inset-bottom))] max-lg:-mx-4 max-lg:border-t max-lg:border-line max-lg:bg-paper/95 max-lg:px-4 max-lg:py-3 max-lg:backdrop-blur",
           p.inSheet && "sticky bottom-0 -mx-5 mt-6 border-t border-line bg-paper px-5 pt-3 pb-[max(12px,env(safe-area-inset-bottom))]",
         )}
       >

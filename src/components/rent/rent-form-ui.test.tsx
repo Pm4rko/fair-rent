@@ -14,35 +14,37 @@ afterEach(() => {
 
 const saved = (rent: object) => sessionStorage.setItem(STORAGE_KEY, JSON.stringify({ ...initialFlowState, rent: { rooms: 3.5, netRent: 2150, handover: null, canton: "ZH", plz: null, place: null, ...rent } }));
 const submit = () => fireEvent.click(screen.getByRole("button", { name: "Miete vergleichen" }));
+const stored = () => JSON.parse(sessionStorage.getItem(STORAGE_KEY)!).rent;
 
-describe("RentForm (card stack)", () => {
-  it("shows a saved comparison in the closed cards and compares straight away", async () => {
+describe("RentForm", () => {
+  it("shows a saved comparison and compares straight away", async () => {
     saved({ area: 85 });
     render(<FlowProvider><RentForm /></FlowProvider>);
-    expect(await screen.findByRole("button", { name: /^Nettomiete/ })).toHaveTextContent("CHF 2'150");
-    expect(screen.getByRole("button", { name: /^Wohnfläche/ })).toHaveTextContent("85 m²");
+    expect(await screen.findByLabelText("Nettomiete pro Monat")).toHaveValue("CHF 2'150");
+    expect(screen.getByLabelText("Wohnfläche")).toHaveValue("85");
+    expect(screen.getByRole("button", { name: "3.5" })).toHaveAttribute("aria-pressed", "true");
     submit();
     expect(push).toHaveBeenCalledWith("/vergleich/ergebnis", expect.anything());
-    const rent = JSON.parse(sessionStorage.getItem(STORAGE_KEY)!).rent;
-    expect(rent).toMatchObject({ rooms: 3.5, netRent: 2150, area: 85, canton: "ZH" });
-    expect("newBuild" in rent).toBe(false);
+    expect(stored()).toMatchObject({ rooms: 3.5, netRent: 2150, area: 85, canton: "ZH" });
+    expect("newBuild" in stored()).toBe(false);
   });
 
-  it("opens the card with the error instead of submitting", async () => {
+  it("explains what is missing and focuses the first field instead of submitting", async () => {
     render(<FlowProvider><RentForm /></FlowProvider>);
-    fireEvent.click(await screen.findByRole("button", { name: "Mehr Zimmer" }));
-    fireEvent.click(screen.getByRole("button", { name: /^Mietbeginn/ }));
+    fireEvent.click(await screen.findByRole("button", { name: "4" }));
     submit();
     expect(push).not.toHaveBeenCalled();
-    expect(screen.getByRole("button", { name: /Wie hoch ist deine Nettomiete/ })).toHaveAttribute("aria-expanded", "true");
     expect(screen.getByText("Bitte gib die Nettomiete in Franken an, z. B. 2'150.")).toBeInTheDocument();
+    expect(screen.getByLabelText("Nettomiete pro Monat")).toHaveFocus();
   });
 
-  it("«Alles löschen» empties every card and opens Zimmer", async () => {
+  it("saves the Neubau switch", async () => {
     saved({});
     render(<FlowProvider><RentForm /></FlowProvider>);
-    fireEvent.click(await screen.findByRole("button", { name: "Alles löschen" }));
-    expect(screen.getByRole("button", { name: /Wie viele Zimmer/ })).toHaveAttribute("aria-expanded", "true");
-    expect(screen.getByRole("button", { name: /^Nettomiete/ })).toHaveTextContent("Hinzufügen");
+    const sw = await screen.findByRole("switch", { name: "Erstbezug eines Neubaus" });
+    fireEvent.click(sw);
+    expect(sw).toHaveAttribute("aria-checked", "true");
+    submit();
+    expect(stored().newBuild).toBe(true);
   });
 });
