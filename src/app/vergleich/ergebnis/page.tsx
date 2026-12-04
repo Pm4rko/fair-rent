@@ -229,7 +229,6 @@ function Stat({ label, value, strong }: { label: string; value: string; strong?:
   );
 }
 
-const pct = (f: number) => signed(Math.round((f - 1) * 100), " %");
 const perM2 = (v: number) => `CHF ${v.toFixed(2)}`;
 
 /**
