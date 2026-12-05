@@ -6,7 +6,7 @@ export const navItems: NavItem[] = [
   { key: "start", href: "/", label: "Start", icon: Home },
   { key: "vergleich", href: "/vergleich", label: "Miete vergleichen", short: "Vergleich", icon: BarChart3 },
   { key: "vertrag", href: "/vertrag", label: "Vertrag prüfen", short: "Vertrag", icon: FileText },
-  { key: "anfechten", href: "/anfechtung", label: "Anfangsmiete anfechten", short: "Anfechten", icon: Gavel },
+  { key: "anfechten", href: "/anfechtung", label: "Miete anfechten", short: "Anfechten", icon: Gavel },
   { key: "hilfe", href: "/hilfe", label: "Mietrecht-Hilfe", short: "Hilfe", icon: CircleHelp },
 ];
 

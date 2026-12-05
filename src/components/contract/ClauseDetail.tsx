@@ -1,4 +1,5 @@
 import { Scale } from "lucide-react";
+import { LawLink } from "@/components/LawLink";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Notice } from "@/components/ui/Notice";
@@ -33,7 +34,7 @@ export function ClauseDetail({ clause, source, onLetter }: Props) {
         <div className="mt-4 rounded-[14px] bg-green-soft px-4 py-3.5">
           <p className="flex items-center gap-2 text-[15px]/5 font-semibold text-ink">
             <Scale size={18} aria-hidden />
-            {clause.law.article}
+            <LawLink article={clause.law.article} />
           </p>
           <p className="t-body-s mt-1 text-ink-2">{clause.law.text}</p>
         </div>

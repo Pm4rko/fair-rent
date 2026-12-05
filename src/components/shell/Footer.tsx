@@ -1,12 +1,22 @@
 import Link from "next/link";
 import { BrandMark } from "./BrandMark";
+import { ShareButton } from "./ShareButton";
 
-const columns: { title: string; links: { label: string; href: string }[] }[] = [
+const columns: { title: string; links: { label: string; href: string }[]; share?: boolean }[] = [
   {
     title: "Unterstützung",
     links: [
       { label: "Miete teilen", href: "/miete-teilen" },
-      { label: "Wichtig zu wissen", href: "/hilfe" },
+      { label: "Mietrecht-Hilfe", href: "/hilfe" },
+      { label: "Beratungsstellen", href: "/beratung" },
+    ],
+    share: true,
+  },
+  {
+    title: "FairRent",
+    links: [
+      { label: "Über uns", href: "/ueber-uns" },
+      { label: "Quellen", href: "/quellen" },
     ],
   },
   {
@@ -27,7 +37,7 @@ export function Footer() {
   return (
     <footer className="bg-green text-ink">
       <div className="mx-auto w-full max-w-[1344px] px-4 pt-10 pb-8 lg:px-8 lg:pt-16 lg:pb-10">
-        <div className="grid gap-8 sm:grid-cols-2 lg:max-w-[720px] lg:gap-16">
+        <div className="grid gap-8 sm:grid-cols-3 lg:max-w-[960px] lg:gap-16">
           {columns.map((c) => (
             <section key={c.title} aria-labelledby={`footer-${c.title}`}>
               <h2 id={`footer-${c.title}`} className="text-base/6 font-bold text-ink">
@@ -41,6 +51,11 @@ export function Footer() {
                     </Link>
                   </li>
                 ))}
+                {c.share && (
+                  <li>
+                    <ShareButton className={`${linkCls} cursor-pointer`} />
+                  </li>
+                )}
               </ul>
             </section>
           ))}

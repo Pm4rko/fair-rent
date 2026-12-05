@@ -38,7 +38,7 @@ function GesuchPage() {
         <EmptyState
           level="h2"
           title="Zuerst die Voraussetzungen prüfen"
-          text="Für das Gesuch brauchen wir Mietbeginn und Nettomiete, und die Frist muss noch laufen. Prüfe zuerst, ob eine Anfechtung möglich ist."
+          text="Für das Gesuch brauchen wir Mietbeginn, Nettomiete und die Adresse der Wohnung, und die Frist darf noch nicht abgelaufen sein."
           href="/anfechtung"
           cta="Zur Prüfung"
         />

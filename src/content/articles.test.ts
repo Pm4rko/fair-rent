@@ -9,17 +9,13 @@ describe("articles", () => {
 
   it("gives every live article at least 2 sections and 1 law entry", () => {
     const live = articles.filter((a) => a.status === "live");
-    expect(live.map((a) => a.slug)).toEqual(["anfangsmiete", "depot"]);
+    expect(live.map((a) => a.slug)).toEqual(["anfangsmiete", "depot", "nebenkosten", "maengel", "kuendigung", "auszug"]);
     for (const a of live) {
       expect(a.sections.length, a.slug).toBeGreaterThanOrEqual(2);
       expect(a.law.length, a.slug).toBeGreaterThanOrEqual(1);
     }
   });
 
-  it("marks the remaining topics as bald", () => {
-    const bald = articles.filter((a) => a.status === "bald").map((a) => a.slug);
-    expect(bald).toEqual(["nebenkosten", "maengel", "kuendigung", "auszug"]);
-  });
 
   it("links the Anfangsmiete article to the challenge flow", () => {
     expect(getArticle("anfangsmiete")?.cta?.href).toBe("/anfechtung");

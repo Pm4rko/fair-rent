@@ -12,10 +12,15 @@ import { PageTransition } from "@/components/motion/PageTransition";
 
 export const metadata = { title: "Mietrecht-Hilfe – FairRent" };
 
-// Only questions with a live article; «Darf die Miete einfach erhöht werden?» returns when that article exists.
 const faq = [
   { title: "Kann ich die Anfangsmiete anfechten?", href: "/hilfe/anfangsmiete" },
+  { title: "Darf die Miete einfach erhöht werden?", href: "/anfechtung/erhoehung" },
   { title: "Wie hoch darf das Depot sein?", href: "/hilfe/depot" },
+  { title: "Wer zahlt kleine Reparaturen?", href: "/hilfe/maengel" },
+  { title: "Wie lange darf ich die Nebenkostenabrechnung prüfen?", href: "/hilfe/nebenkosten" },
+  { title: "Muss eine Kündigung begründet sein?", href: "/hilfe/kuendigung" },
+  { title: "Kann ich früher ausziehen?", href: "/hilfe/kuendigung" },
+  { title: "Muss ich das Abnahmeprotokoll unterschreiben?", href: "/hilfe/auszug" },
 ];
 
 function TopicCard({ article: a }: { article: Article }) {
@@ -66,7 +71,7 @@ function HilfePage() {
             <h2 id="faq" className="t-h3 mb-4">Häufige Fragen</h2>
             <ul className="flex flex-col gap-3">
               {faq.map((q) => (
-                <li key={q.href}>
+                <li key={q.title}>
                   <ListRow icon={CircleHelp} title={q.title} subtitle="Antwort in 1 Minute lesen" href={q.href} />
                 </li>
               ))}
@@ -79,7 +84,7 @@ function HilfePage() {
             <h2 id="mensch" className="t-h3 mb-4">Lieber mit einem Menschen?</h2>
             <div className="flex flex-col gap-3">
               <ExpertRow />
-              <ListRow icon={MapPin} title="Beratungsstellen in deiner Nähe" subtitle="Mieterverband, Schlichtungsbehörde" href="/naechste-schritte#beratung" />
+              <ListRow icon={MapPin} title="Beratungsstellen in deiner Nähe" subtitle="Mieterverband, Schlichtungsbehörde" href="/beratung" />
             </div>
           </section>
           <Notice tone="info" title="Keine Rechtsberatung">

@@ -1,12 +1,11 @@
 "use client";
 import { useRouter } from "next/navigation";
 import type { ReactNode } from "react";
-import { Info, Scale, Users } from "lucide-react";
+import { Scale, Users } from "lucide-react";
 import { Page, PageTop } from "@/components/challenge/PageTop";
 import { Skeleton } from "@/components/Skeleton";
 import { columns } from "@/components/layout";
 import { useChallenge } from "@/components/challenge/useChallenge";
-import { isZurich } from "@/state/flow";
 import { cantonName } from "@/domain/rent/cantons";
 import { EXPERT_ANSWER_TIME, useExpertDialog } from "@/components/shell/ExpertDialog";
 import { Badge } from "@/components/ui/Badge";
@@ -84,7 +83,7 @@ function NaechsteSchrittePage() {
       text: "Mieterverband und Beratungsstellen helfen dir weiter, wenn du unsicher bist.",
       meta: "Aufwand mittel · Kosten je nach Stelle",
       cta: "Stellen anzeigen",
-      href: "#beratung",
+      href: "/beratung",
     },
     {
       key: "begleitung",
@@ -100,7 +99,6 @@ function NaechsteSchrittePage() {
   ];
   // Expired deadline: the challenge is no longer the most urgent step, so it moves to the end.
   const steps = expired ? [...others, challenge] : [challenge, ...others];
-  const zh = rent ? isZurich(rent) : false;
 
   return (
     <Page>
@@ -165,24 +163,14 @@ function NaechsteSchrittePage() {
             <h2 id="beratung-title" className="t-h3">
               Beratung in deiner Nähe
             </h2>
-            <p className="t-meta mt-2">
-              {rent?.canton ? `Kanton ${cantonName(rent.canton)} · ` : rent?.plz ? `Region ${rent.plz} ${rent.place ?? ""} · ` : ""}Beispiele
-            </p>
-            <ul className="mt-5 flex flex-col gap-3">
-              <li>
-                <ListRow icon={Users} title="Mieterinnen- und Mieterverband" subtitle="Beratung für Mitglieder, Erstberatung möglich" />
-              </li>
-              <li>
-                <ListRow
-                  icon={Scale}
-                  title="Schlichtungsbehörde für Mietsachen"
-                  subtitle={zh ? "Offizielle Stelle des Bezirks, kostenlos" : "Offizielle Stelle am Ort der Wohnung, kostenlos"}
-                />
-              </li>
-              <li>
-                <ListRow icon={Info} title="Unentgeltliche Rechtsauskunft" subtitle="Kurze Auskunft, je nach Gemeinde" />
-              </li>
-            </ul>
+            <div className="mt-5">
+              <ListRow
+                icon={Scale}
+                title={rent?.canton ? `Stellen im Kanton ${cantonName(rent.canton)}` : "Stellen in deinem Kanton"}
+                subtitle="Mieterverband und Schlichtungsbehörde, mit Link"
+                href="/beratung"
+              />
+            </div>
           </section>
           <ListRow
             icon={Users}

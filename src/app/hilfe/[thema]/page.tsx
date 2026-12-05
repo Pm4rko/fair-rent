@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { LawLink } from "@/components/LawLink";
 import { Scale } from "lucide-react";
 import { BackLink } from "@/components/BackLink";
 import { columns, frame } from "@/components/layout";
@@ -36,7 +37,7 @@ export default async function ArtikelPage({ params }: Props) {
               Wir schreiben diesen Artikel gerade. Bis dahin helfen dir Fachpersonen und Beratungsstellen weiter.
             </Notice>
             <div className="flex flex-wrap gap-3">
-              <Button variant="primary" href="/naechste-schritte#beratung">Beratung in deiner Nähe</Button>
+              <Button variant="primary" href="/beratung">Beratung in deiner Nähe</Button>
               <Button variant="secondary" href="/hilfe">Zur Mietrecht-Hilfe</Button>
             </div>
           </div>
@@ -57,7 +58,7 @@ export default async function ArtikelPage({ params }: Props) {
                 <div key={l.article} className="rounded-[12px] bg-green-soft p-4">
                   <p className="flex items-center gap-2 text-[15px]/5 font-semibold text-ink">
                     <Scale size={18} aria-hidden />
-                    {l.article}
+                    <LawLink article={l.article} />
                   </p>
                   <p className="t-body-s mt-1.5 text-ink-2">{l.text}</p>
                 </div>

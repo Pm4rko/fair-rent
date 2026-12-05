@@ -1,5 +1,4 @@
 "use client";
-import { useState } from "react";
 import { CircleCheck, Info, ShieldCheck, Users } from "lucide-react";
 import { AssessmentNotice, ChallengeFacts, DeadlineCard } from "@/components/challenge/ChallengeFacts";
 import { Page, PageTop } from "@/components/challenge/PageTop";
@@ -9,8 +8,7 @@ import { useChallenge } from "@/components/challenge/useChallenge";
 import { useExpertDialog } from "@/components/shell/ExpertDialog";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
-import { Notice } from "@/components/ui/Notice";
-import { Option } from "@/components/ui/Option";
+import { KindPicker } from "@/components/challenge/KindPicker";
 import { PageTransition } from "@/components/motion/PageTransition";
 
 const facts = [
@@ -27,23 +25,19 @@ const facts = [
 function AnfechtungPage() {
   const { ready, rent, deadline, assessment, canPrepare } = useChallenge();
   const { open } = useExpertDialog();
-  const [kind, setKind] = useState<"anfangsmiete" | "erhoehung">("anfangsmiete");
   if (!ready)
     return (
       <Skeleton />
     );
 
-  const canGo = kind === "anfangsmiete" && canPrepare;
-  const reason =
-    kind === "erhoehung"
-      ? "Für Mietzinserhöhungen gibt es diesen Ablauf noch nicht."
-      : !deadline
-        ? "Erfasse zuerst deine Angaben."
-        : deadline.status === "expired"
-          ? "Die Frist ist abgelaufen. Eine Beratungsstelle sagt dir, was du jetzt noch tun kannst."
-          : !canPrepare
-            ? "Ergänze PLZ und Ort der Wohnung: Das Gesuch geht an die Schlichtungsbehörde dort."
-            : null;
+  const canGo = canPrepare;
+  const reason = !deadline
+    ? "Erfasse zuerst deine Angaben."
+    : deadline.status === "expired"
+      ? "Die Frist ist abgelaufen. Eine Beratungsstelle sagt dir, was du jetzt noch tun kannst."
+      : !canPrepare
+        ? "Ergänze PLZ und Ort der Wohnung: Das Gesuch geht an die Schlichtungsbehörde dort."
+        : null;
 
   return (
     <Page>
@@ -56,46 +50,15 @@ function AnfechtungPage() {
       {/* Mobile order follows the Handy design (deadline first); `contents` lets `order` act on the grandparent. */}
       <div className={columns}>
         <div className="contents lg:flex lg:flex-col lg:gap-6">
-          <Card as="section" className="order-2">
-            <fieldset className="flex flex-col gap-3">
-              <legend className="t-h3 mb-4">Was möchtest du anfechten?</legend>
-              <Option
-                name="art"
-                value="anfangsmiete"
-                checked={kind === "anfangsmiete"}
-                onChange={() => setKind("anfangsmiete")}
-                title="Anfangsmiete"
-                description="Du bist neu eingezogen und findest die Miete zu hoch. Frist: 30 Tage nach Einzug."
-              />
-              <Option
-                name="art"
-                value="erhoehung"
-                checked={kind === "erhoehung"}
-                onChange={() => setKind("erhoehung")}
-                title="Mietzinserhöhung"
-                description="Du hast eine Erhöhung auf dem amtlichen Formular erhalten. Frist: 30 Tage nach Erhalt."
-              />
-            </fieldset>
-          </Card>
-          {kind === "erhoehung" ? (
-            <div className="order-3">
-              <Notice tone="info" title="Folgt bald">
-                Für eine Mietzinserhöhung gelten eigene Regeln (Art. 270b OR). Diesen Ablauf bietet FairRent noch nicht an –
-                lass dich beraten und beachte die Frist von 30 Tagen nach Erhalt.
-              </Notice>
+          <KindPicker current="anfangsmiete" className="order-2" />
+          <div className="order-3">
+            <ChallengeFacts />
+          </div>
+          {/* After the deadline a verdict like «Gute Gründe» would mislead; the deadline card explains instead. */}
+          {assessment && rent?.handover && deadline?.status !== "expired" && (
+            <div className="order-4" aria-live="polite">
+              <AssessmentNotice assessment={assessment} />
             </div>
-          ) : (
-            <>
-              <div className="order-3">
-                <ChallengeFacts />
-              </div>
-              {/* After the deadline a verdict like «Anfechtung möglich» would mislead; the deadline card explains instead. */}
-              {assessment && rent?.handover && deadline?.status !== "expired" && (
-                <div className="order-4" aria-live="polite">
-                  <AssessmentNotice assessment={assessment} />
-                </div>
-              )}
-            </>
           )}
         </div>
 
