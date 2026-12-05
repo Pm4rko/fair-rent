@@ -36,11 +36,25 @@ describe("Miete teilen", () => {
     expect(await community.shareRent(id, { canton: "BE", rooms: 3.3, netRent: 2000, leaseStartYear: 2024 })).toEqual({ error: "invalid" });
     expect(await community.shareRent(id, { canton: "BE", rooms: 3.5, netRent: 0, leaseStartYear: 2024 })).toEqual({ error: "invalid" });
     expect(await community.shareRent(id, { canton: "BE", rooms: 3.5, netRent: 2000, leaseStartYear: 3024 })).toEqual({ error: "invalid" });
+    expect(await community.shareRent(id, { canton: "BE", rooms: 3.5, netRent: 2000, leaseStartYear: 2024, area: 3 })).toEqual({ error: "invalid" });
+    expect(await community.shareRent(id, { canton: "BE", rooms: 3.5, netRent: 2000, leaseStartYear: 2024, extraCosts: -5 })).toEqual({ error: "invalid" });
+  });
+
+  it("keeps the optional details, and null when they are left out", async () => {
+    const { db } = await import("./db");
+    const { eq } = await import("drizzle-orm");
+    const id = await newUser();
+    expect(await community.shareRent(id, { canton: "GL", rooms: 4, netRent: 1777, leaseStartYear: 2023, extraCosts: 210, area: 92, nonProfit: true, furnished: false })).toEqual({ ok: true });
+    const [row] = await db.select().from(schema.rentContribution).where(eq(schema.rentContribution.netRent, 1777));
+    expect(row).toMatchObject({ extraCosts: 210, area: 92, nonProfit: true, furnished: false });
+    await share(await newUser(), 1778, "GL", 4);
+    const [plain] = await db.select().from(schema.rentContribution).where(eq(schema.rentContribution.netRent, 1778));
+    expect(plain).toMatchObject({ extraCosts: null, area: null, nonProfit: null, furnished: null });
   });
 
   it("stores contributions without any link to the person", () => {
     expect(Object.keys(getTableColumns(schema.rentContribution)).sort()).toEqual(
-      ["canton", "createdMonth", "id", "leaseStartYear", "netRent", "rooms"].sort(),
+      ["area", "canton", "createdMonth", "extraCosts", "furnished", "id", "leaseStartYear", "netRent", "nonProfit", "rooms"].sort(),
     );
   });
 

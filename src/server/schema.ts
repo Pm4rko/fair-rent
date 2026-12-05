@@ -91,6 +91,11 @@ export const rentContribution = sqliteTable(
     rooms: real("rooms").notNull(),
     netRent: integer("net_rent").notNull(),
     leaseStartYear: integer("lease_start_year").notNull(),
+    // Optional details for sharper comparisons later (like with like): null when not given.
+    extraCosts: integer("extra_costs"),
+    area: integer("area"),
+    nonProfit: integer("non_profit", { mode: "boolean" }),
+    furnished: integer("furnished", { mode: "boolean" }),
     createdMonth: text("created_month").notNull(),
   },
   (t) => [index("contribution_group_idx").on(t.canton, t.rooms)],

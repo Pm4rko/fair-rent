@@ -9,7 +9,17 @@ import { rentContribution, user } from "./schema";
 
 export const MIN_GROUP = 10;
 
-export type ShareInput = { canton: string; rooms: number; netRent: number; leaseStartYear: number };
+/** Required: canton, rooms, net rent, lease year. The rest is optional and stays null when not given. */
+export type ShareInput = {
+  canton: string;
+  rooms: number;
+  netRent: number;
+  leaseStartYear: number;
+  extraCosts?: number | null;
+  area?: number | null;
+  nonProfit?: boolean | null;
+  furnished?: boolean | null;
+};
 export type ShareResult = { ok: true } | { error: "already-shared" | "invalid" };
 
 const validRooms = (r: number) => Number.isFinite(r) && r >= 1 && r <= 5.5 && Number.isInteger(r * 2);
@@ -25,7 +35,11 @@ export async function shareRent(userId: string, input: ShareInput): Promise<Shar
     !isCantonCode(input.canton) ||
     !validRooms(input.rooms) ||
     !Number.isFinite(input.netRent) || input.netRent <= 0 || input.netRent > MAX_RENT ||
-    !Number.isInteger(input.leaseStartYear) || input.leaseStartYear < 1950 || input.leaseStartYear > year
+    !Number.isInteger(input.leaseStartYear) || input.leaseStartYear < 1950 || input.leaseStartYear > year ||
+    (input.extraCosts != null && !(input.extraCosts >= 0 && input.extraCosts <= 5000)) ||
+    (input.area != null && !(input.area >= 10 && input.area <= 500)) ||
+    (input.nonProfit != null && typeof input.nonProfit !== "boolean") ||
+    (input.furnished != null && typeof input.furnished !== "boolean")
   )
     return { error: "invalid" };
 
@@ -40,6 +54,10 @@ export async function shareRent(userId: string, input: ShareInput): Promise<Shar
       rooms: input.rooms,
       netRent: Math.round(input.netRent),
       leaseStartYear: input.leaseStartYear,
+      extraCosts: input.extraCosts == null ? null : Math.round(input.extraCosts),
+      area: input.area == null ? null : Math.round(input.area),
+      nonProfit: input.nonProfit ?? null,
+      furnished: input.furnished ?? null,
       createdMonth: today.slice(0, 7),
     });
     // Keep updated_at as it was: a fresh timestamp would tell when this person shared.

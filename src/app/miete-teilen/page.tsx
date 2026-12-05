@@ -13,7 +13,7 @@ import { hasSharedThisYear, MIN_GROUP } from "@/server/community";
 export const metadata: Metadata = { title: "Miete teilen – FairRent" };
 
 const points = [
-  { Icon: EyeOff, title: "Anonym", text: "Wir speichern Kanton, Zimmer, Nettomiete und das Jahr des Mietbeginns – ohne Bezug zu deinem Konto." },
+  { Icon: EyeOff, title: "Anonym", text: "Wir speichern Kanton, Zimmer, Nettomiete, das Jahr des Mietbeginns und, wenn du willst, ein paar Details. Nie mit deinem Konto verknüpft." },
   { Icon: Users, title: `Erst ab ${MIN_GROUP} Mieten sichtbar`, text: "Werte erscheinen auf der Karte nur zusammengefasst und erst, wenn genug Mieten pro Kanton und Zimmerzahl da sind." },
   { Icon: Scale, title: "Ergänzt die Statistik", text: "Die BFS-Zahlen zeigen bestehende Mietverhältnisse. Geteilte Mieten zeigen, was heute bezahlt wird." },
 ];
