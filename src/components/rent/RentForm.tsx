@@ -138,12 +138,9 @@ function FullForm({ initial, initialErrors, initialNewBuild }: FullFormProps) {
           <Switch id={`${id}-newBuild`} checked={newBuild} onChange={setNewBuild} label="Erstbezug eines Neubaus" description="Das Haus ist höchstens zwei Jahre alt und du wohnst als Erste oder Erster darin. Solche Wohnungen kosten im Schnitt mehr, darum vergleichen wir sie mit anderen Neubauten." />
         </fieldset>
 
-        <div className="flex flex-col gap-3">
-          <Button type="submit" variant="primary" arrow magnetic className="w-full">
-            Miete vergleichen
-          </Button>
-          <p className="t-body-s text-center text-ink-2">Das Ergebnis siehst du sofort.</p>
-        </div>
+        <Button type="submit" variant="primary" arrow magnetic className="w-full">
+          Miete vergleichen
+        </Button>
       </form>
     </Card>
   );
