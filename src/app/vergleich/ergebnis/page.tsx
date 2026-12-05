@@ -2,7 +2,7 @@
 import { IS_PREVIEW } from "@/lib/preview";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { Check, ChevronDown, FileText, HeartHandshake, Info } from "lucide-react";
+import { Check, ChevronDown, FileText, Info } from "lucide-react";
 import { SelectField } from "@/components/ui/Field";
 import { AnimatePresence, m } from "motion/react";
 import { TrafficScale } from "@/components/rent/TrafficScale";
@@ -33,9 +33,7 @@ import { useFlow } from "@/state/FlowProvider";
 import { DemoDateHint } from "@/components/DemoDateHint";
 import { hasRentInput, type RentInput } from "@/state/flow";
 import { PageTransition } from "@/components/motion/PageTransition";
-import { ShareRentForm } from "@/components/account/ShareRentForm";
 
-const SHARE_LATER = "fairrent-share-later";
 
 const tone: Record<Rating, "ok" | "warn" | "bad"> = { ueblich: "ok", "eher-hoch": "warn", "deutlich-hoeher": "bad" };
 const headline: Record<Rating, string> = {
@@ -75,13 +73,6 @@ function Result({ rent }: { rent: RentInput }) {
   const { dispatch } = useFlow();
   const [mitteOpen, setMitteOpen] = useState(false);
   const [community, setCommunity] = useState<Community | undefined>();
-  // «Nicht jetzt» puts the share card aside for this visit; a quiet row stays, so it is never gone.
-  // Result renders only after the flow is ready (client side), so reading sessionStorage here cannot mismatch hydration.
-  const [shareLater, setShareLater] = useState(() => typeof window !== "undefined" && sessionStorage.getItem(SHARE_LATER) === "1");
-  const later = () => {
-    sessionStorage.setItem(SHARE_LATER, "1");
-    setShareLater(true);
-  };
   // Community medians (n ≥ 10) add to the tooltip when available; the page never waits for them.
   useEffect(() => {
     if (IS_PREVIEW) return; // the static preview has no server
@@ -224,11 +215,6 @@ function Result({ rent }: { rent: RentInput }) {
 
         {/* One column of its own: rows of a shared grid would stretch to the map's height. */}
         <div className="flex flex-col gap-5 lg:sticky lg:top-24 lg:self-start">
-          {mine && !shareLater && !IS_PREVIEW ? (
-            <ShareRentForm variant="card" onLater={later} />
-          ) : (
-            <ListRow icon={HeartHandshake} title="Hilf anderen: Teile deine Miete" subtitle="Anonym, ohne Bezug zu deinem Konto" href="/miete-teilen" />
-          )}
           <ListRow icon={FileText} title="Mietvertrag prüfen lassen" subtitle="Auffällige Klauseln finden · Vorabcheck gratis" href="/vertrag" />
           <Feedback />
         </div>
