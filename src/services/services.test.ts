@@ -46,7 +46,7 @@ describe("services (demo)", () => {
   });
 
   it("selectClock validates the demo date config", () => {
-    for (const bad of [undefined, "", "today", "2026-13-45"]) expect(selectClock(bad).today()).toBe("2026-11-09");
+    for (const unset of [undefined, "", "today", "2026-13-45", "system"]) expect(selectClock(unset).isSimulated).toBe(false);
     expect(selectClock("2026-12-24").today()).toBe("2026-12-24");
     expect(isIsoDate(selectClock("system").today())).toBe(true);
   });

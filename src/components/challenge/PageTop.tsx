@@ -9,12 +9,12 @@ export function Page({ children }: { children: ReactNode }) {
   return <div className={frame}>{children}</div>;
 }
 
-type TopProps = { back: string; historyBack?: boolean; step?: number; title: ReactNode; lead?: ReactNode; badge?: ReactNode };
-export function PageTop({ back, historyBack, step, title, lead, badge }: TopProps) {
+type TopProps = { back: string; step?: number; title: ReactNode; lead?: ReactNode; badge?: ReactNode };
+export function PageTop({ back, step, title, lead, badge }: TopProps) {
   return (
     <div className="mb-6 flex flex-col gap-5 lg:mb-10 lg:gap-10">
       <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-        <BackLink href={back} historyBack={historyBack}>
+        <BackLink href={back}>
           Zurück
         </BackLink>
         {step && (

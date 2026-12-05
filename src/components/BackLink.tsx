@@ -1,19 +1,35 @@
 "use client";
+import { useEffect } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { ChevronLeft } from "lucide-react";
 
-type Props = { href: string; children: string; historyBack?: boolean };
+// Pages visited inside the app this session. Empty after a reload or when arriving from another site.
+// shortcut: a forward step to the page before the last one counts as "back", fine for one back link per page.
+const visited: string[] = [];
 
-/** The one back link (44 px circle). `historyBack`: go back in the browser history if there is one, else to `href`. */
-export function BackLink({ href, children, historyBack }: Props) {
+/** Mounted once in the root layout: records in-app navigation for the back links. */
+export function NavHistory() {
+  const path = usePathname();
+  useEffect(() => {
+    if (visited.at(-2) === path) visited.pop();
+    else if (visited.at(-1) !== path) visited.push(path);
+  }, [path]);
+  return null;
+}
+
+type Props = { href: string; children: string };
+
+/** The one back link (44 px circle). «Zurück» goes one step back inside the app, or to `href` when the visit
+ *  started on this page. A link named after its target («Alle Kantone») always goes to `href`. */
+export function BackLink({ href, children }: Props) {
   const router = useRouter();
   return (
     <Link
       href={href}
       transitionTypes={["nav-back"]}
       onClick={(e) => {
-        if (historyBack && window.history.length > 1) {
+        if (children === "Zurück" && visited.length > 1) {
           e.preventDefault();
           router.back();
         }

@@ -194,7 +194,7 @@ function Result({ rent }: { rent: RentInput }) {
           {!rated && <p className="t-body-s mt-5 text-ink-2">{honest}</p>}
           <p className="t-caption mt-2 text-muted">Quelle: {services.rentData.describe()} · Kantonsgrenzen: © swisstopo</p>
           <details className="group mt-4 border-t border-line pt-3">
-            <summary className="tap flex min-h-11 cursor-pointer list-none items-center gap-2 text-[15px]/5 font-semibold text-ink">
+            <summary className="tap flex min-h-11 cursor-pointer list-none items-center [&::-webkit-details-marker]:hidden gap-2 text-[15px]/5 font-semibold text-ink">
               <ChevronDown size={18} className="transition-transform duration-150 group-open:rotate-180" aria-hidden />
               <span className="word-draw">Alle Kantone als Liste</span>
             </summary>

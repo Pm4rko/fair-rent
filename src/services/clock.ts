@@ -17,8 +17,7 @@ export class SystemClock implements Clock {
   }
 }
 
-// Invalid or missing config falls back to the fixed demo date so addDays never throws.
+// Only a valid ISO date pins the clock (demo, tests); anything else is the real Swiss date.
 export function selectClock(value: string | undefined): Clock {
-  if (value === "system") return new SystemClock();
-  return new FixedClock(value !== undefined && isIsoDate(value) ? value : "2026-11-09");
+  return value !== undefined && isIsoDate(value) ? new FixedClock(value) : new SystemClock();
 }

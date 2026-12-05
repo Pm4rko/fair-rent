@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { render, screen, fireEvent } from "@testing-library/react";
 import { mockMatchMedia } from "@/test/match-media";
-import { magneticOffset } from "./magnetic";
+import { magneticOffset } from "./magnetic-offset";
 import { Magnetic } from "./Magnetic";
 import { MotionProvider } from "./MotionProvider";
 

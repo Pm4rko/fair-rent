@@ -7,6 +7,7 @@ import { TabBar } from "@/components/shell/TabBar";
 import { FlowProvider } from "@/state/FlowProvider";
 import { MotionProvider } from "@/components/motion/MotionProvider";
 import { AccountSync } from "@/components/account/AccountSync";
+import { NavHistory } from "@/components/BackLink";
 import "./globals.css";
 import "./print.css";
 
@@ -39,6 +40,7 @@ export default function RootLayout({ children }: {
         <MotionProvider>
           <FlowProvider>
             <AccountSync />
+            <NavHistory />
             <ExpertDialogProvider>
               <DesktopNav />
               <main className="flex-1">{children}</main>

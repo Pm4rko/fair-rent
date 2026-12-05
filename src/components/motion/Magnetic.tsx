@@ -2,7 +2,7 @@
 
 import { useMotionValueEvent, useSpring, type MotionValue } from "motion/react";
 import { createContext, useCallback, useContext, useRef, type PointerEvent, type ReactNode } from "react";
-import { magneticOffset } from "./magnetic";
+import { magneticOffset } from "./magnetic-offset";
 import { spring } from "./springs";
 import { useFinePointer } from "./useFinePointer";
 

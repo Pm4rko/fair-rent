@@ -106,7 +106,6 @@ function NaechsteSchrittePage() {
     <Page>
       <PageTop
         back="/"
-        historyBack
         title="Was du jetzt tun kannst"
         lead={
           running

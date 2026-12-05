@@ -8,5 +8,5 @@ export default defineConfig({
       "server-only": fileURLToPath(new URL("./src/test/server-only-stub.ts", import.meta.url)),
     },
   },
-  test: { environment: "jsdom", setupFiles: ["./src/test/setup.ts"], exclude: [...configDefaults.exclude, ".claude/**"] },
+  test: { env: { NEXT_PUBLIC_DEMO_TODAY: "2026-11-09" }, environment: "jsdom", setupFiles: ["./src/test/setup.ts"], exclude: [...configDefaults.exclude, ".claude/**"] },
 });

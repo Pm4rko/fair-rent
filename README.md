@@ -77,23 +77,22 @@ Für eine Vorschau ohne Server (statischer Export) mit `NEXT_PUBLIC_PREVIEW=1` b
 
 ## Demo-Datum: `NEXT_PUBLIC_DEMO_TODAY`
 
-Damit die Demo-Werte (Frist bis 01.12.2026, «noch 22 Tage») stabil bleiben, rechnet die App standardmässig mit dem festen Datum **2026-11-09**.
+Die App rechnet Fristen mit dem heutigen Datum in der Schweiz (Zeitzone Europe/Zurich). Für eine Demo mit festen Werten lässt sich ein Datum vorgeben.
 
 | Wert | Wirkung |
 | --- | --- |
-| nicht gesetzt | heute = 2026-11-09 (Demo) |
-| `2026-11-25` (beliebiges Datum `JJJJ-MM-TT`) | heute = dieses Datum |
-| `system` | heute = aktuelles Datum in der Schweiz (Zeitzone Europe/Zurich) |
+| nicht gesetzt, `system` oder ungültig | heute = aktuelles Datum in der Schweiz |
+| `2026-11-09` (beliebiges Datum `JJJJ-MM-TT`) | heute = dieses Datum (Demo) |
 
-Ein ungültiger Wert fällt auf das Demo-Datum zurück. Setzen zum Beispiel in `.env.local`:
+Die Tests setzen `2026-11-09` fest (`vitest.config.ts`), damit sie unabhängig vom Tag laufen. Für eine Demo zum Beispiel in `.env.local`:
 
 ```bash
-NEXT_PUBLIC_DEMO_TODAY=system
+NEXT_PUBLIC_DEMO_TODAY=2026-11-09
 ```
 
 Variablen mit `NEXT_PUBLIC_` werden beim Build eingebaut: nach einer Änderung den Dev-Server neu starten bzw. neu bauen.
 
-Solange das feste Demo-Datum gilt, ist auch die Uhr ein simulierter Dienst (`clock.isSimulated === true`): Neben jeder Frist steht dann «Beispieldatum: heute = 09.11.2026 – für deine echte Frist zählt das heutige Datum.» **Für Tests mit echten Mieterinnen und Mietern mit `NEXT_PUBLIC_DEMO_TODAY=system` bauen**, sonst rechnet die App Fristen mit dem Demo-Datum.
+Ist ein festes Datum gesetzt, ist die Uhr ein simulierter Dienst (`clock.isSimulated === true`): Neben jeder Frist steht dann «Beispieldatum: heute = … – für deine echte Frist zählt das heutige Datum.» **Für Tests mit echten Mieterinnen und Mietern kein Datum setzen.**
 
 ## Design & Bewegung
 
