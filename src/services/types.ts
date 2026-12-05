@@ -16,7 +16,8 @@ export interface RentDataSource extends Simulatable {
   describe(): string;
 }
 
-export type ContractInput = { kind: "sample" } | { kind: "file"; file: File };
+/** `files`: one PDF, or up to 10 photos (one per page) already shrunk to JPEG in the browser. */
+export type ContractInput = { kind: "sample" } | { kind: "file"; files: File[] };
 export type Precheck = {
   source: "sample" | "analyzed";
   fileName: string;

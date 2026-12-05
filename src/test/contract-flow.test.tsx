@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import VertragPage from "@/app/vertrag/page";
 import { ClauseDetail } from "@/components/contract/ClauseDetail";
 import { sampleContract } from "@/services/sample-contract";
-import { setContractFile } from "@/state/contract-file";
+import { setContractFiles } from "@/state/contract-file";
 import { FlowProvider } from "@/state/FlowProvider";
 import { initialFlowState, STORAGE_KEY, type FlowState } from "@/state/flow";
 
@@ -23,7 +23,7 @@ function upload(file: File) {
 afterEach(() => {
   cleanup();
   sessionStorage.clear();
-  setContractFile(null);
+  setContractFiles([]);
   push.mockClear();
 });
 

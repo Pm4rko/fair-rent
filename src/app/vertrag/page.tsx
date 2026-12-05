@@ -12,7 +12,7 @@ import { Skeleton } from "@/components/Skeleton";
 import { formatChfDash } from "@/domain/money";
 import { services } from "@/services";
 import { prices } from "@/services/types";
-import { setContractFile } from "@/state/contract-file";
+import { setContractFiles } from "@/state/contract-file";
 import { useFlow } from "@/state/FlowProvider";
 import type { ContractRef } from "@/state/flow";
 import { PageTransition } from "@/components/motion/PageTransition";
@@ -36,7 +36,7 @@ function VertragPage() {
   if (!ready) return <Skeleton />;
 
   function start(input: ContractRef) {
-    if (input.kind === "sample") setContractFile(null);
+    if (input.kind === "sample") setContractFiles([]);
     // A new contract starts a new check (drops plan and payment); re-uploading the same file after a reload keeps them.
     const prev = state.contract.input;
     const same = prev?.kind === "file" && input.kind === "file" && prev.name === input.name && prev.size === input.size;
@@ -107,7 +107,7 @@ function VertragPage() {
           <Notice tone="vertrauen" title="Sicher & vertraulich">
             {services.contractAnalyzer.isSimulated
               ? "Im Testmodus bleibt deine Datei auf deinem Gerät – sie wird weder hochgeladen noch gespeichert."
-              : "Verschlüsselte Übertragung, Namen und Adressen werden geschwärzt. Gespeichert in der Schweiz, automatisch gelöscht nach 30 Tagen."}
+              : "Verschlüsselt übertragen und nicht gespeichert. Namen, Adressen und Kontonummern schwärzen wir vor der Prüfung. Fotos liest die KI dafür einmal ungeschwärzt. Die KI läuft bei Cloudflare, nutzt deine Daten nicht zum Training und behält nichts."}
           </Notice>
           <Notice tone="info" title="Keine Rechtsberatung">
             Bei Unsicherheit bestätigt eine Fachperson die Einschätzung oder wir zeigen dir passende Beratungsstellen.

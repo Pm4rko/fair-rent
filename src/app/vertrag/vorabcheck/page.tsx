@@ -39,7 +39,7 @@ function VorabcheckPage() {
   const router = useRouter();
   const ref = state.contract.input;
   const input = contractInput(ref);
-  const [result, setResult] = useState<{ for: typeof input; precheck: Precheck | null; failed?: boolean } | null>(null);
+  const [result, setResult] = useState<{ for: typeof input; precheck: Precheck | null; error?: string } | null>(null);
   const [paying, setPaying] = useState(false);
   const [payError, setPayError] = useState<string | null>(null);
 
@@ -49,7 +49,7 @@ function VorabcheckPage() {
     services.contractAnalyzer
       .precheck(input)
       .then((precheck) => live && setResult({ for: input, precheck }))
-      .catch(() => live && setResult({ for: input, precheck: null, failed: true }));
+      .catch((e: Error) => live && setResult({ for: input, precheck: null, error: e.message }));
     return () => {
       live = false;
     };
@@ -68,10 +68,21 @@ function VorabcheckPage() {
         <EmptyState title="Bitte lade deinen Vertrag nochmals hoch" text="Nach dem Neuladen der Seite ist deine Datei nicht mehr verfügbar." href="/vertrag" cta="Vertrag hochladen" />
       </div>
     );
-  if (result?.for !== input) return <Skeleton />;
+  if (result?.for !== input)
+    return input.kind === "file" && !services.contractAnalyzer.isSimulated ? (
+      <div className={frame}>
+        <div role="status" className="mx-auto mt-16 flex max-w-[44ch] flex-col items-center gap-4 text-center">
+          <span className="size-10 animate-spin rounded-full border-4 border-green-soft border-t-green-ink motion-reduce:animate-none" aria-hidden />
+          <p className="t-h3">Wir prüfen deinen Vertrag</p>
+          <p className="text-ink-2">Text lesen, Namen und Adressen schwärzen, jede Klausel mit dem Mietrecht vergleichen. Das dauert etwa eine Minute.</p>
+        </div>
+      </div>
+    ) : (
+      <Skeleton />
+    );
   if (!result.precheck)
     return <div className={frame}>
-        <EmptyState title="Der Vorabcheck hat nicht geklappt" text="Bitte lade deinen Vertrag nochmals hoch." href="/vertrag" cta="Vertrag hochladen" />
+        <EmptyState title="Der Vorabcheck hat nicht geklappt" text={result.error ?? "Bitte lade deinen Vertrag nochmals hoch."} href="/vertrag" cta="Vertrag hochladen" />
       </div>;
 
   const pre = result.precheck;

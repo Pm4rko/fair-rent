@@ -3,6 +3,8 @@
 import type { Clock, ContractAnalyzer, ExpertReviewService, PaymentProvider, ReminderService, RentDataSource } from "./types";
 import { selectClock } from "./clock";
 import { DemoContractAnalyzer } from "./contract-analyzer";
+import { AiContractAnalyzer } from "./ai-contract-analyzer";
+import { IS_PREVIEW } from "@/lib/preview";
 import { DemoExpertReview } from "./expert-review";
 import { DemoPayment } from "./payment";
 import { BfsRentData } from "./rent-data";
@@ -20,7 +22,8 @@ export const services: {
 } = {
   clock,
   rentData: new BfsRentData(),
-  contractAnalyzer: new DemoContractAnalyzer(clock),
+  // The static preview has no server, so no AI: it keeps the demo. Tests opt in with NEXT_PUBLIC_AI_ANALYSIS.
+  contractAnalyzer: IS_PREVIEW || process.env.NEXT_PUBLIC_AI_ANALYSIS === "off" ? new DemoContractAnalyzer(clock) : new AiContractAnalyzer(new DemoContractAnalyzer(clock)),
   payment: new DemoPayment(),
   expertReview: new DemoExpertReview(clock),
   reminders: new DemoReminders(),

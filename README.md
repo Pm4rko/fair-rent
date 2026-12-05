@@ -59,6 +59,17 @@ Vorlage: `.env.example`. Echte Werte gehören in `.env.local` (nicht versioniert
 - **Konto löschen** unter `/konto`: entfernt Konto, Sitzungen, gespeicherten Stand und Erinnerung. Geteilte Mieten bleiben, weil sie ohne Bezug zur Person gespeichert sind.
 - **E-Mails** (Bestätigung, Passwort zurücksetzen) laufen über den `mailer` in `src/server/auth.ts`. Solange er simuliert ist, wird nichts verschickt und die E-Mail-Bestätigung ist ausgeschaltet; im Entwicklungsmodus steht der Link im Terminal. Mit einem echten Mailer (`isSimulated = false`) wird die Bestätigung automatisch Pflicht.
 
+## KI-Vertragsprüfung
+
+Eigene Verträge (ein PDF oder bis zu 10 Fotos) prüft `/api/vertrag/analyse` mit Gemma 4 auf Cloudflare Workers AI (`CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_AI_TOKEN`). Ablauf in `src/server/contract/`:
+
+1. `guard.ts`: Dateien anhand der Bytes prüfen (PDF, JPEG, PNG), höchstens 4 MB, 10 Prüfungen pro Stunde und IP.
+2. `check.ts`: PDF-Text mit `unpdf` lesen; Fotos liest das Modell (ohne «Nachdenken», ist schneller). `redact.ts` schwärzt Namen, Adressen, Telefon, E-Mail, IBAN und AHV-Nummer.
+3. Prüfung gegen den Wortlaut von OR Art. 253–273c und VMWG Art. 1–21 (`src/data/mietrecht.json`, von fedlex), Antwort als JSON-Schema.
+4. `review.ts`: Jeder zitierte Artikel muss im Gesetzestext existieren, sonst wird er verworfen; das Depot rechnet der Code nach (Art. 257e Abs. 2 OR).
+
+Nichts wird gespeichert. Der Beispielvertrag und die statische Vorschau nutzen weiter die Demo. Modellvergleich: `docs/ki-modellvergleich.md`.
+
 ## Miete teilen
 
 Unter `/miete-teilen` teilen angemeldete Personen Kanton, Zimmerzahl, Nettomiete und das Jahr des Mietbeginns – ohne Bezug zum Konto (`src/server/community.ts`). Pro Person zählt eine Miete pro Jahr. Auf der Karte erscheint der Median erst ab 10 Mieten pro Kanton und Zimmerzahl.

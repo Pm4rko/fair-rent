@@ -22,7 +22,7 @@ import { formatDateCh } from "@/domain/date";
 import { formatChfDash } from "@/domain/money";
 import { services } from "@/services";
 import { prices, type Analysis } from "@/services/types";
-import { contractInput, setContractFile } from "@/state/contract-file";
+import { contractInput, setContractFiles } from "@/state/contract-file";
 import { useFlow } from "@/state/FlowProvider";
 import { PageTransition } from "@/components/motion/PageTransition";
 
@@ -104,7 +104,7 @@ function ErgebnisPage() {
 
   function deleteNow() {
     setDeleting(true);
-    setContractFile(null);
+    setContractFiles([]);
     dispatch({ type: "clearContract" });
     router.push("/vertrag", { transitionTypes: ["nav-back"] });
   }
@@ -145,10 +145,10 @@ function ErgebnisPage() {
                 <Lock size={18} className="shrink-0 text-ok lg:hidden" aria-hidden />
                 {services.contractAnalyzer.isSimulated
                   ? "Im Testmodus bleibt deine Datei auf deinem Gerät – sie wird weder hochgeladen noch gespeichert."
-                  : `Gespeichert in der Schweiz · wird am ${formatDateCh(a.deletesOn)} automatisch gelöscht`}
+                  : "Nicht gespeichert: Deine Dateien wurden nach der Prüfung verworfen."}
               </p>
               {!services.contractAnalyzer.isSimulated && (
-                <p className="t-body-s mt-0.5 text-ink-2">Namen und Adressen wurden vor der Analyse geschwärzt.</p>
+                <p className="t-body-s mt-0.5 text-ink-2">Namen, Adressen und Kontonummern wurden vor der Prüfung geschwärzt.</p>
               )}
             </div>
             <button type="button" onClick={deleteNow} className={cn(link, "t-body-s self-start lg:self-center")}>

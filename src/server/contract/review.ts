@@ -1,0 +1,93 @@
+import "server-only";
+import { checkDeposit } from "@/domain/contract/rules";
+import type { Clause, ClauseStatus } from "@/domain/contract/types";
+import { formatChf } from "@/domain/money";
+import { findArticle } from "./law";
+
+/** What the model must return (JSON schema, strict). */
+export const REVIEW_SCHEMA = {
+  type: "object",
+  additionalProperties: false,
+  required: ["facts", "clauses"],
+  properties: {
+    facts: {
+      type: "object",
+      additionalProperties: false,
+      required: ["netRent", "extraCosts", "deposit"],
+      properties: { netRent: { type: ["number", "null"] }, extraCosts: { type: ["number", "null"] }, deposit: { type: ["number", "null"] } },
+    },
+    clauses: {
+      type: "array",
+      items: {
+        type: "object",
+        additionalProperties: false,
+        required: ["paragraph", "title", "quote", "status", "headline", "explanation", "article", "articleSummary", "action"],
+        properties: {
+          paragraph: { type: "string" },
+          title: { type: "string" },
+          quote: { type: "string" },
+          status: { type: "string", enum: ["ok", "pruefen", "auffaellig"] },
+          headline: { type: "string" },
+          explanation: { type: "string" },
+          article: { type: ["string", "null"] },
+          articleSummary: { type: ["string", "null"] },
+          action: { type: ["string", "null"] },
+        },
+      },
+    },
+  },
+} as const;
+
+type Raw = {
+  facts?: { netRent?: number | null; extraCosts?: number | null; deposit?: number | null };
+  clauses?: { paragraph?: string; title?: string; quote?: string; status?: string; headline?: string; explanation?: string; article?: string | null; articleSummary?: string | null; action?: string | null }[];
+};
+
+const STATUSES: ClauseStatus[] = ["ok", "pruefen", "auffaellig"];
+const str = (v: unknown, max: number) => (typeof v === "string" ? v.trim().slice(0, max) : "");
+const DISAGREE = " Unsere Kontrolle kommt hier zu einem anderen Ergebnis als die KI. Lass die Klausel von einer Beratungsstelle anschauen.";
+
+/**
+ * The model's answer is untrusted: shape and lengths are checked, every cited article must exist in the law text
+ * (otherwise it is dropped and the clause is downgraded to «prüfen»), and the deposit is recomputed in code.
+ */
+export function toClauses(raw: unknown): Clause[] {
+  const r = (raw ?? {}) as Raw;
+  const clauses: Clause[] = (Array.isArray(r.clauses) ? r.clauses : []).slice(0, 60).map((c, i) => {
+    let status = STATUSES.includes(c.status as ClauseStatus) ? (c.status as ClauseStatus) : "pruefen";
+    let explanation = str(c.explanation, 900);
+    const cited = str(c.article, 40);
+    const art = cited ? findArticle(cited) : undefined;
+    if (cited && !art) {
+      status = status === "ok" ? "ok" : "pruefen";
+      explanation += " Den genannten Gesetzesartikel konnten wir nicht bestätigen.";
+    }
+    return {
+      id: `k${i + 1}`,
+      paragraph: str(c.paragraph, 20) || `${i + 1}.`,
+      title: str(c.title, 80) || "Klausel",
+      text: str(c.quote, 400),
+      status,
+      headline: str(c.headline, 120) || undefined,
+      explanation: explanation || undefined,
+      law: art ? { article: cited.replace(/\s+/g, " "), text: str(c.articleSummary, 300) || art.text.slice(0, 280) } : undefined,
+      action: str(c.action, 400) || undefined,
+    };
+  });
+
+  // Control in code: deposit at most three monthly rents (Art. 257e Abs. 2 OR), counted with the gross rent.
+  const f = r.facts ?? {};
+  if (typeof f.deposit === "number" && typeof f.netRent === "number" && f.deposit > 0 && f.netRent > 0) {
+    const gross = f.netRent + (typeof f.extraCosts === "number" ? f.extraCosts : 0);
+    const { ok, max } = checkDeposit(f.deposit, gross);
+    const clause = clauses.find((c) => c.law?.article.startsWith("Art. 257e")) ?? clauses.find((c) => /depot|kaution|sicherheit/i.test(c.title + c.text));
+    const note = `Unsere Kontrolle: Das Depot von ${formatChf(f.deposit)} ist ${ok ? "nicht höher" : "höher"} als drei Monatsmieten (${formatChf(max)}).`;
+    const law = { article: "Art. 257e Abs. 2 OR", text: "Bei Wohnungen darf das Depot höchstens drei Monatsmieten betragen." };
+    if (!clause && !ok)
+      clauses.push({ id: `k${clauses.length + 1}`, paragraph: "–", title: "Depot", text: "", status: "auffaellig", headline: "Das Depot ist zu hoch", explanation: note, law, action: "Bitte die Vermieterin schriftlich, das Depot auf höchstens drei Monatsmieten zu senken." });
+    else if (clause && !ok && clause.status !== "auffaellig") Object.assign(clause, { status: "auffaellig", explanation: `${clause.explanation ?? ""} ${note}`.trim(), law });
+    else if (clause && ok && clause.status === "auffaellig" && clause.law?.article.startsWith("Art. 257e"))
+      Object.assign(clause, { status: "pruefen", explanation: `${clause.explanation ?? ""} ${note}${DISAGREE}`.trim() });
+  }
+  return clauses;
+}

@@ -12,7 +12,7 @@ export class DemoContractAnalyzer implements ContractAnalyzer {
     for (const c of sampleContract) counts[c.status]++;
     return {
       source: "sample",
-      fileName: i.kind === "file" ? i.file.name : "Mietvertrag_Beispiel.pdf",
+      fileName: i.kind === "file" ? i.files[0].name : "Mietvertrag_Beispiel.pdf",
       totalClauses: sampleContract.length,
       counts,
     };
