@@ -110,7 +110,7 @@ export default async function KantonPage({ params }: Props) {
             <h2 id="vergleichen" className="t-h2">
               Zahlst du mehr als {formatChf(lead.canton!.avg)}?
             </h2>
-            <p className="mt-2 text-lg/7">Vergleiche deine Miete mit dem Kanton {name}. Gratis und ohne Anmeldung.</p>
+            <p className="mt-2 text-lg/7">Vergleiche deine Miete mit dem Kanton {name}.</p>
           </div>
           <Button variant="primary" arrow href={`/vergleich${prefillHash({ canton: code })}`} className="shrink-0">
             Meine Miete vergleichen

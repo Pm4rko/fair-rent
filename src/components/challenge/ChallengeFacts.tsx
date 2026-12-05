@@ -8,9 +8,10 @@ import { Chip } from "@/components/ui/Chip";
 import { Field, SelectField } from "@/components/ui/Field";
 import { Notice } from "@/components/ui/Notice";
 import type { Assessment } from "@/domain/challenge/assess";
-import { daysLeftText, WEEKEND_HINT, type DeadlineInfo } from "@/domain/deadline/deadline";
+import { computeChallengeDeadline, daysLeftText, WEEKEND_HINT, type DeadlineInfo } from "@/domain/deadline/deadline";
+import { services } from "@/services";
 import { DemoDateHint } from "@/components/DemoDateHint";
-import { formatDateCh, type IsoDate } from "@/domain/date";
+import { formatDateCh, isIsoDate, type IsoDate } from "@/domain/date";
 import { formatChf, formatChfDash, parseChf } from "@/domain/money";
 import { hasAddress, isZurich, MAX_RENT, type RentInput } from "@/state/flow";
 import { CANTONS, cantonName } from "@/domain/rent/cantons";
@@ -67,25 +68,25 @@ export function DeadlineCard({ deadline, handover, onAdvice }: { deadline: Deadl
 export function AssessmentNotice({ assessment }: { assessment: Assessment }) {
   if (assessment.verdict === "moeglich")
     return (
-      <Notice tone="erfolg" title="Anfechtung möglich">
+      <Notice tone="erfolg" title="Gute Gründe für eine Anfechtung">
         {assessment.reasons.includes("erhoehung") &&
-          "Deine Miete ist deutlich höher als die Vormiete – ein möglicher Grund für eine Anfechtung (Art. 270 OR). "}
+          "Deine Miete ist mindestens 10 % höher als die Vormiete. Das ist ein Grund für eine Anfechtung (Art. 270 OR). "}
         {assessment.reasons.includes("zwangslage") &&
-          "Du hast eine Zwangslage angegeben – auch das ist ein möglicher Grund (Art. 270 OR). "}
+          "Du hast die Wohnung aus einer Zwangslage gemietet. Auch das ist ein Grund (Art. 270 OR). "}
         Ob die Miete sinkt, entscheidet die Schlichtungsbehörde.
       </Notice>
     );
   if (assessment.verdict === "eher-nicht")
     return (
-      <Notice tone="hinweis" title="Eher kein Grund aus der Vormiete">
-        Die Erhöhung gegenüber der Vormiete liegt unter 10 %. Ohne Zwangslage spricht wenig für eine Anfechtung. Im
-        Zweifel lass dich beraten.
+      <Notice tone="hinweis" title="Eher wenig Gründe für eine Anfechtung">
+        Deine Miete ist weniger als 10 % höher als die Vormiete, und eine Zwangslage hast du nicht angegeben. Das Gesuch
+        kannst du trotzdem vorbereiten. Lass dich im Zweifel vorher beraten.
       </Notice>
     );
   return (
-    <Notice tone="info" title="Vormiete fehlt noch">
-      Die Vormiete steht auf dem amtlichen Formular, das du mit dem Mietvertrag erhalten hast (Formularpflicht u. a. im
-      Kanton Zürich). Hast du kein Formular erhalten, lass dich beraten.
+    <Notice tone="info" title="Für die Einschätzung fehlt die Vormiete">
+      Die Vormiete ist die Miete, die die Person vor dir bezahlt hat. Sie steht auf dem amtlichen Formular, das du mit
+      dem Mietvertrag erhalten hast (Pflicht u. a. im Kanton Zürich). Hast du kein Formular erhalten, lass dich beraten.
     </Notice>
   );
 }
@@ -178,7 +179,7 @@ export function ChallengeFacts() {
   
             <Field
               label="Vormiete laut amtlichem Formular"
-              hint="Steht auf dem amtlichen Formular, das du mit dem Mietvertrag erhalten hast."
+              hint="Die Miete der Person vor dir. Sie steht auf dem amtlichen Formular, das du mit dem Mietvertrag erhalten hast."
               inputMode="decimal"
               autoComplete="off"
               placeholder="z. B. 1'890"
@@ -221,6 +222,15 @@ export function ChallengeFacts() {
   );
 }
 
+/** Shown while typing, so a past move-in date tells at once whether the 30 days are already over. */
+function handoverHint(value: string): string | undefined {
+  if (!isIsoDate(value)) return undefined;
+  const d = computeChallengeDeadline(value, services.clock.today());
+  if (d.status === "expired") return `Die Frist für die Anfechtung ist am ${formatDateCh(d.deadline)} abgelaufen.`;
+  if (d.status === "not-started") return `Die 30 Tage beginnen mit der Übergabe. Frist: bis ${formatDateCh(d.deadline)}.`;
+  return `Frist: bis ${formatDateCh(d.deadline)}.`;
+}
+
 type FormProps = { initial: RentInput | null; onSave: (r: RentInput) => void; onCancel?: () => void };
 function RentMiniForm({ initial, onSave, onCancel }: FormProps) {
   const id = useId();
@@ -251,7 +261,7 @@ function RentMiniForm({ initial, onSave, onCancel }: FormProps) {
         Schlichtungsbehörde dort. Die Angaben bleiben nur in diesem Browser.
       </p>
       <div className="grid gap-5 sm:grid-cols-2">
-        <Field id={`${id}-handover`} label="Mietbeginn / Übergabe" type="date" value={values.handover} onChange={set("handover")} error={errors.handover} />
+        <Field id={`${id}-handover`} label="Mietbeginn / Übergabe" type="date" value={values.handover} onChange={set("handover")} hint={handoverHint(values.handover)} error={errors.handover} />
         <Field
           id={`${id}-netRent`}
           label="Nettomiete pro Monat"

@@ -51,3 +51,28 @@ describe("challenge asks for the flat's address", () => {
     expect((await screen.findByRole("article", { name: "Gesuch" })).textContent).toContain("8004 Zürich");
   });
 });
+
+describe("preparing the petition (demo today 2026-11-09)", () => {
+  const rent = { rooms: 3.5, netRent: 2150, canton: "ZH" as const, plz: "8004", place: "Zürich" };
+  const next = () => screen.findByRole("link", { name: /Gesuch vorbereiten/ });
+
+  it("stays open when the assessment speaks against it, and before the handover", async () => {
+    seed({ ...initialFlowState, rent: { ...rent, handover: "2026-11-01" }, previousRent: 2100, hardship: false });
+    const { unmount } = render(<AnfechtungPage />, { wrapper: Wrapper });
+    expect(await next()).toBeInTheDocument();
+    expect(screen.getByText("Eher wenig Gründe für eine Anfechtung")).toBeInTheDocument();
+    unmount();
+    seed({ ...initialFlowState, rent: { ...rent, handover: "2026-12-01" } });
+    render(<AnfechtungPage />, { wrapper: Wrapper });
+    expect(await next()).toBeInTheDocument();
+  });
+
+  it("closes once the deadline has passed and says so under the date", async () => {
+    seed({ ...initialFlowState, rent: { ...rent, handover: "2026-09-01" } });
+    render(<AnfechtungPage />, { wrapper: Wrapper });
+    expect(await screen.findByText(/Die Frist ist abgelaufen/)).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: /Gesuch vorbereiten/ })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Ändern" }));
+    expect(screen.getByText("Die Frist für die Anfechtung ist am 01.10.2026 abgelaufen.")).toBeInTheDocument();
+  });
+});

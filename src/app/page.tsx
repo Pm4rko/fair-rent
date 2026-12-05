@@ -7,7 +7,7 @@ import { QuickRentForm } from "@/components/rent/RentForm";
 import { TrafficScale } from "@/components/rent/TrafficScale";
 import { PageTransition } from "@/components/motion/PageTransition";
 import { cn } from "@/components/ui/cn";
-import { articles } from "@/content/articles";
+import { articles, type Article } from "@/content/articles";
 
 const wrap = "mx-auto w-full max-w-[1344px] px-4 lg:px-8";
 
@@ -20,7 +20,7 @@ export default function StartPage() {
           {/* a highlighter stroke over the lower part of the word only, so it never covers the line above */}
           <mark className="bg-transparent bg-[linear-gradient(transparent_22%,var(--yellow)_22%,var(--yellow)_92%,transparent_92%)] px-[0.06em] text-ink">fair?</mark>
         </h1>
-        <p className="mt-5 max-w-[440px] text-lg/7">Vergleiche deine Nettomiete mit dem Durchschnitt in deinem Kanton. Gratis und ohne Anmeldung.</p>
+        <p className="mt-5 max-w-[440px] text-lg/7">Gib Zimmer und Nettomiete ein. Auf der Karte siehst du dann, wie deine Miete in jedem Kanton dasteht.</p>
         <div className="mt-8">
           <QuickRentForm />
         </div>
@@ -29,7 +29,7 @@ export default function StartPage() {
       {/* The story: three places where tenants lose money, each with the fix right next to it. */}
       <section aria-labelledby="story" className={cn(wrap, "py-16 lg:py-28")}>
         <h2 id="story" className="max-w-[16ch] text-[34px]/[38px] font-bold tracking-[-0.03em] lg:text-[56px]/[58px]">
-          Wo es oft hakt – und wie du es löst.
+          Wo es oft hakt und wie du es löst.
         </h2>
         <div className="mt-12 flex flex-col gap-16 lg:mt-20 lg:gap-28">
           <Story
@@ -37,8 +37,6 @@ export default function StartPage() {
             title="Zu hoch? Das sieht man ihr nicht an."
             problem="Mieten unterscheiden sich stark von Kanton zu Kanton. Ohne Vergleich weisst du nicht, ob deine üblich ist."
             fix="Wir legen deine Nettomiete neben den Durchschnitt deines Kantons und zeigen dir auf einer Ampel, wo du stehst."
-            href="#mieten"
-            cta="Was Wohnungen kosten"
             tint="bg-green-soft"
             visual={
               <div className="w-full rounded-card bg-paper p-5 shadow-hover lg:p-7" aria-hidden>
@@ -47,6 +45,16 @@ export default function StartPage() {
               </div>
             }
           />
+          {/* Right under the rent story: what flats cost, so the story needs no link to it. */}
+          <section aria-labelledby="mieten-titel" id="mieten" className="scroll-mt-24">
+            <h3 id="mieten-titel" className="text-[28px]/[32px] font-bold tracking-[-0.025em] lg:text-[40px]/[44px]">
+              Was Wohnungen kosten
+            </h3>
+            <p className="mt-3 max-w-[56ch] text-lg/7 text-ink-2">Durchschnittliche Nettomiete nach Kanton. Wähle die Zimmerzahl und öffne einen Kanton für alle Zahlen.</p>
+            <div className="mt-6 rounded-[28px] border border-line bg-paper px-3 py-5 lg:mt-10 lg:p-10">
+              <RentExplorer />
+            </div>
+          </section>
           <Story
             eyebrow="Der Vertrag"
             title="Manche Klauseln gelten nicht, auch wenn du unterschrieben hast."
@@ -71,48 +79,25 @@ export default function StartPage() {
         </div>
       </section>
 
-      <section aria-labelledby="mieten-titel" id="mieten" className="scroll-mt-24 bg-surface py-16 lg:py-24">
-        <div className={wrap}>
-          <h2 id="mieten-titel" className="text-[34px]/[38px] font-bold tracking-[-0.03em] lg:text-[56px]/[58px]">
-            Was Wohnungen kosten
-          </h2>
-          <p className="mt-3 max-w-[56ch] text-lg/7 text-ink-2">Durchschnittliche Nettomiete nach Kanton. Wähle die Zimmerzahl und öffne einen Kanton für alle Zahlen.</p>
-          <div className="mt-8 rounded-card bg-paper p-5 lg:mt-12 lg:p-10">
-            <RentExplorer />
-          </div>
-        </div>
-      </section>
-
       <section aria-labelledby="wissen" className={cn(wrap, "py-16 lg:py-24")}>
         <h2 id="wissen" className="t-h2">
           Mietrecht einfach erklärt
         </h2>
-        <ul className="mt-6 grid gap-x-10 border-t border-line md:grid-cols-2 lg:mt-8">
-          {articles.map((a) =>
-            a.status === "live" ? (
-              <li key={a.slug} className="border-b border-line">
-                <Link href={`/hilfe/${a.slug}`} className="group flex min-h-16 items-center justify-between gap-3 py-4">
-                  <span>
-                    <span className="block font-semibold">{a.title}</span>
-                    <span className="t-body-s text-ink-2">{a.teaser}</span>
-                  </span>
-                  <ArrowRight size={18} className="nudge shrink-0" aria-hidden />
-                </Link>
-              </li>
-            ) : (
-              <li key={a.slug} className="flex min-h-16 items-center justify-between border-b border-line py-4 text-muted">
-                {a.title}
-                <span className="t-caption">folgt</span>
-              </li>
-            ),
-          )}
+        <p className="mt-3 max-w-[56ch] text-lg/7 text-ink-2">Die häufigsten Fragen rund ums Mieten, kurz beantwortet und mit dem passenden Gesetzesartikel.</p>
+        {/* The two most asked topics as wide tiles, the rest in a row of four: no empty cell at any width. */}
+        <ul className="mt-8 grid grid-cols-2 gap-3 lg:mt-12 lg:grid-cols-4 lg:gap-5">
+          {articles.map((a, i) => (
+            <li key={a.slug} className={cn(i < 2 && "col-span-2")}>
+              <TopicTile article={a} big={i < 2} />
+            </li>
+          ))}
         </ul>
       </section>
     </PageTransition>
   );
 }
 
-type StoryProps = { eyebrow: string; title: string; problem: string; fix: string; href: string; cta: string; tint: string; visual: ReactNode; flip?: boolean };
+type StoryProps = { eyebrow: string; title: string; problem: string; fix: string; href?: string; cta?: string; tint: string; visual: ReactNode; flip?: boolean };
 
 /** One problem and its fix: words on one side, a large picture on the other; every second row is mirrored on desktop. */
 function Story({ eyebrow, title, problem, fix, href, cta, tint, visual, flip }: StoryProps) {
@@ -127,12 +112,42 @@ function Story({ eyebrow, title, problem, fix, href, cta, tint, visual, flip }: 
           <p className="font-bold">So löst du es</p>
           <p className="mt-1 text-lg/7">{fix}</p>
         </div>
-        <Link href={href} className="group mt-6 inline-flex min-h-11 items-center gap-2 text-lg/7 font-bold text-green-ink">
-          <span className="word-draw">{cta}</span>
-          <ArrowRight size={20} className="nudge" aria-hidden />
-        </Link>
+        {href && (
+          <Link href={href} className="group mt-6 inline-flex min-h-11 items-center gap-2 text-lg/7 font-bold text-green-ink">
+            <span className="word-draw">{cta}</span>
+            <ArrowRight size={20} className="nudge" aria-hidden />
+          </Link>
+        )}
       </div>
     </article>
+  );
+}
+
+/** One topic of the tenancy-law articles: a tinted picture field with the topic's icon, then title and teaser. */
+function TopicTile({ article: a, big }: { article: Article; big?: boolean }) {
+  const Icon = a.icon;
+  const live = a.status === "live";
+  const body = (
+    <>
+      <span className={cn("grid place-items-center rounded-[14px]", big ? "h-40 lg:h-48" : "h-24 lg:h-28", live ? (big ? "bg-yellow-soft" : "bg-green-soft") : "bg-surface")}>
+        <Icon size={big ? 56 : 36} strokeWidth={1.5} className={live ? "text-ink" : "text-muted"} aria-hidden />
+      </span>
+      <span className="mt-4 flex items-start justify-between gap-2">
+        <span>
+          <span className={cn("block font-semibold", big ? "text-xl/7" : "text-base/6", !live && "text-muted")}>{a.title}</span>
+          <span className="t-body-s mt-1 block text-ink-2">{live ? a.teaser : "Folgt bald"}</span>
+        </span>
+        {live && <ArrowRight size={18} className="nudge mt-1 shrink-0" aria-hidden />}
+      </span>
+    </>
+  );
+  const box = "flex h-full flex-col rounded-card border border-line bg-paper p-3 lg:p-4";
+  return live ? (
+    <Link href={`/hilfe/${a.slug}`} className={cn(box, "group lift")}>
+      {body}
+    </Link>
+  ) : (
+    <div className={box}>{body}</div>
   );
 }
 

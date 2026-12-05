@@ -40,12 +40,10 @@ function AnfechtungPage() {
       : !deadline
         ? "Erfasse zuerst deine Angaben."
         : deadline.status === "expired"
-          ? "Die Frist ist abgelaufen."
-          : deadline.status === "not-started"
-            ? "Das Gesuch kannst du nach der Übergabe einreichen."
-            : assessment?.verdict === "eher-nicht"
-              ? "Aus deinen Angaben ergibt sich eher kein Grund."
-              : null;
+          ? "Die Frist ist abgelaufen. Eine Beratungsstelle sagt dir, was du jetzt noch tun kannst."
+          : !canPrepare
+            ? "Ergänze PLZ und Ort der Wohnung: Das Gesuch geht an die Schlichtungsbehörde dort."
+            : null;
 
   return (
     <Page>

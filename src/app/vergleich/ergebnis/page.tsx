@@ -2,7 +2,7 @@
 import { IS_PREVIEW } from "@/lib/preview";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { Check, ChevronDown, FileText, Info } from "lucide-react";
+import { Check, ChevronDown, FileText, HeartHandshake, Info } from "lucide-react";
 import { SelectField } from "@/components/ui/Field";
 import { AnimatePresence, m } from "motion/react";
 import { TrafficScale } from "@/components/rent/TrafficScale";
@@ -213,6 +213,7 @@ function Result({ rent }: { rent: RentInput }) {
         </Card>
 
         <ListRow icon={FileText} title="Mietvertrag prüfen lassen" subtitle="Auffällige Klauseln finden · Vorabcheck gratis" href="/vertrag" />
+        <ListRow icon={HeartHandshake} title="Hilf anderen: Teile deine Miete" subtitle="Anonym, ohne Bezug zu deinem Konto" href="/miete-teilen" />
         <Feedback />
       </div>
       <MitteDialog open={mitteOpen} onClose={() => setMitteOpen(false)} />

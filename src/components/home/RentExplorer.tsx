@@ -48,7 +48,7 @@ export function RentExplorer() {
               aria-pressed={k === klass}
               onClick={() => setKlass(k)}
               className={cn(
-                "tap h-10 min-w-11 rounded-full px-3 text-[15px]/5 font-semibold transition-colors duration-150",
+                "tap h-10 min-w-11 whitespace-nowrap rounded-full px-2 text-[15px]/5 font-semibold transition-colors duration-150 sm:px-3",
                 k === klass ? "bg-ink text-paper" : "text-ink-2 hover:text-ink",
               )}
             >

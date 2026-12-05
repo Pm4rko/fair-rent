@@ -1,6 +1,6 @@
 "use client";
 import { useId, useState, useSyncExternalStore, type ChangeEvent, type FormEvent } from "react";
-import { AlertCircle, CircleHelp } from "lucide-react";
+import { AlertCircle } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { cn } from "@/components/ui/cn";
@@ -9,7 +9,6 @@ import { useRouter } from "next/navigation";
 import { formatChf } from "@/domain/money";
 import { useFlow } from "@/state/FlowProvider";
 import type { RentInput } from "@/state/flow";
-import { NettomieteDialog } from "./NettomieteDialog";
 import { PhoneSearch, SearchBar } from "./SearchBar";
 import { prefillHash, readPrefill, ROOM_OPTIONS, validateRentForm, type RentFormErrors, type RentFormValues } from "./rent-form";
 
@@ -58,7 +57,6 @@ function FullForm({ initial, initialErrors, initialNewBuild }: FullFormProps) {
   const id = useId();
   const [v, setV] = useState(initial);
   const [errors, setErrors] = useState(initialErrors);
-  const [helpOpen, setHelpOpen] = useState(false);
   const [newBuild, setNewBuild] = useState(initialNewBuild);
   const set = (k: keyof RentFormValues) => (value: string) => {
     setV((old) => ({ ...old, [k]: value }));
@@ -122,10 +120,6 @@ function FullForm({ initial, initialErrors, initialNewBuild }: FullFormProps) {
           </InsetGroup>
           <ErrorLine id={`${id}-netRent-error`} text={errors.netRent} />
           <p className="t-body-s text-ink-2">Ohne Nebenkosten. Im Vertrag steht meist «Nettomietzins».</p>
-          <button type="button" onClick={() => setHelpOpen(true)} className="-mt-1 inline-flex h-11 items-center gap-2 self-start text-[15px]/5 font-medium text-green-ink link-draw">
-            <CircleHelp size={18} strokeWidth={2} aria-hidden />
-            <span className="ld">Wo finde ich die Nettomiete?</span>
-          </button>
         </div>
 
         {/* Optional facts that sharpen the reference: the result shows how each one changed it. */}
@@ -141,17 +135,16 @@ function FullForm({ initial, initialErrors, initialNewBuild }: FullFormProps) {
           <ErrorLine id={`${id}-area-error`} text={errors.area} />
           <ErrorLine id={`${id}-handover-error`} text={errors.handover} />
           <p className="t-body-s text-ink-2">Neue Mietverträge sind meist teurer als alte. Mit dem Mietbeginn zeigen wir dir auch, ob du die Anfangsmiete noch anfechten kannst.</p>
-          <Switch id={`${id}-newBuild`} checked={newBuild} onChange={setNewBuild} label="Erstbezug eines Neubaus" description="Das Haus ist höchstens zwei Jahre alt und du wohnst als Erste oder Erster in der Wohnung." />
+          <Switch id={`${id}-newBuild`} checked={newBuild} onChange={setNewBuild} label="Erstbezug eines Neubaus" description="Das Haus ist höchstens zwei Jahre alt und du wohnst als Erste oder Erster darin. Solche Wohnungen kosten im Schnitt mehr, darum vergleichen wir sie mit anderen Neubauten." />
         </fieldset>
 
         <div className="flex flex-col gap-3">
           <Button type="submit" variant="primary" arrow magnetic className="w-full">
             Miete vergleichen
           </Button>
-          <p className="t-body-s text-center text-ink-2">Gratis und ohne Anmeldung. Das Ergebnis siehst du sofort.</p>
+          <p className="t-body-s text-center text-ink-2">Das Ergebnis siehst du sofort.</p>
         </div>
       </form>
-      <NettomieteDialog open={helpOpen} onClose={() => setHelpOpen(false)} />
     </Card>
   );
 }

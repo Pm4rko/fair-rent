@@ -200,7 +200,7 @@ function Control({ k, ...p }: Props & { k: StepKey }) {
           <input type="checkbox" checked={p.newBuild} onChange={(e) => p.onNewBuild(e.target.checked)} className="mt-0.5 size-5 shrink-0 cursor-pointer accent-[var(--ink)]" />
           <span>
             <span className="block text-[15px]/5 font-semibold text-ink">Erstbezug eines Neubaus</span>
-            <span className="t-body-s block text-ink-2">Das Haus ist höchstens zwei Jahre alt und du wohnst als Erste oder Erster in der Wohnung.</span>
+            <span className="t-body-s block text-ink-2">Das Haus ist höchstens zwei Jahre alt und du wohnst als Erste oder Erster darin. Solche Wohnungen kosten im Schnitt mehr, darum vergleichen wir sie mit anderen Neubauten.</span>
           </span>
         </label>
       </>

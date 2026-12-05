@@ -2,14 +2,40 @@
 
 import Image from "next/image";
 import { useEffect, useRef, type ReactNode } from "react";
+import { Ruler, TriangleAlert } from "lucide-react";
 import path from "./flat-camera.json";
 import { asset } from "@/lib/preview";
 
 type Three = typeof import("three");
 
+// Each card shows what the camera is passing: the whole flat (its size), then the lease on the dining table.
 const CAPTIONS = [
-  { at: "top-[80svh] lg:top-[135vh]", title: "Fläche, Zimmer, Kanton.", text: "Das prägt, was eine Wohnung kostet. Wir vergleichen deine Miete mit Wohnungen wie deiner." },
-  { at: "top-[190svh] lg:top-[215vh]", title: "Und dein Vertrag?", text: "Klauseln, die nicht gelten, markieren wir und erklären sie in einfacher Sprache." },
+  {
+    at: "top-[80svh] lg:top-[135vh]",
+    title: "Fläche, Zimmer, Kanton.",
+    text: "Das bestimmt, was eine Wohnung kostet. Wir vergleichen deine Miete mit Wohnungen wie deiner.",
+    detail: (
+      <span className="flex flex-wrap items-center gap-2">
+        <Ruler size={18} strokeWidth={2} className="text-green-ink" aria-hidden />
+        {["81 m²", "3 Zimmer", "Kanton Zürich"].map((f) => (
+          <span key={f} className="t-num rounded-full bg-green-soft px-3 py-1 text-[15px]/5 font-semibold">{f}</span>
+        ))}
+      </span>
+    ),
+  },
+  {
+    at: "top-[190svh] lg:top-[215vh]",
+    title: "Und dein Vertrag?",
+    text: "Klauseln, die nicht gelten, markieren wir und erklären sie dir in einfacher Sprache.",
+    detail: (
+      <span className="flex items-center gap-3 rounded-[12px] bg-yellow px-3 py-2">
+        <TriangleAlert size={18} strokeWidth={2} className="shrink-0" aria-hidden />
+        <span className="text-[15px]/5">
+          <span className="font-semibold">§ 6 Depot: 4 Monatsmieten.</span> Erlaubt sind höchstens 3.
+        </span>
+      </span>
+    ),
+  },
 ];
 
 /**
@@ -59,8 +85,8 @@ export function FlatHero({ children }: { children: ReactNode }) {
       <div ref={track} className="group/track relative max-lg:data-play:h-[260svh] lg:h-[300vh] motion-reduce:lg:h-auto">
         <div ref={stage} aria-hidden className={`relative aspect-[4/3] overflow-hidden sm:aspect-[16/10] ${play} lg:sticky lg:top-[72px] lg:aspect-auto lg:h-[calc(100svh-72px)]`}>
           <div ref={shift} className="group absolute inset-0 lg:translate-x-[20%]">
-            {/* Phones: the whole flat fits the tall screen (the poster is transparent round the model). */}
-            <Image src={asset("/3d/flat-poster.webp")} alt="" fill preload sizes="100vw" className="object-contain transition-opacity duration-700 group-data-gl:opacity-0 lg:object-cover" />
+            {/* Phones: object-contain, scaled to the 6:5 frame the live model uses (the poster is transparent round the model). */}
+            <Image src={asset("/3d/flat-poster.webp")} alt="" fill preload sizes="100vw" className="object-contain transition-opacity duration-700 group-data-gl:opacity-0 max-lg:scale-[1.3333] lg:object-cover" />
             <div ref={host} className="absolute inset-0 opacity-0 transition-opacity duration-700 group-data-gl:opacity-100" />
           </div>
         </div>
@@ -68,9 +94,11 @@ export function FlatHero({ children }: { children: ReactNode }) {
         {CAPTIONS.map((c) => (
           <div key={c.title} className={`absolute inset-x-0 hidden max-lg:group-data-play/track:block lg:block motion-reduce:lg:hidden ${c.at}`}>
             <div className="mx-auto max-w-[1344px] px-4 lg:px-8">
-              <p className="max-w-[380px] rounded-card bg-yellow p-5 shadow-float lg:p-7">
+              {/* Glass over the moving scene: the flat stays visible behind; solid paper for reduced transparency. */}
+              <p className="max-w-[400px] rounded-card border border-white/70 bg-white/75 p-5 shadow-float backdrop-blur-xl backdrop-saturate-150 lg:p-7 [@media(prefers-reduced-transparency:reduce)]:bg-paper [@media(prefers-reduced-transparency:reduce)]:backdrop-blur-none">
                 <span className="t-h3 block">{c.title}</span>
-                <span className="mt-2 block text-base/6 lg:text-lg/7">{c.text}</span>
+                <span className="mt-2 block text-base/6 text-ink-2 lg:text-lg/7">{c.text}</span>
+                <span className="mt-4 block">{c.detail}</span>
               </p>
             </div>
           </div>
@@ -82,6 +110,8 @@ export function FlatHero({ children }: { children: ReactNode }) {
 
 // The sticky header (DesktopNav: h-14 on phones, lg:h-[72px]); the stage pins below it.
 const HEADER = { phone: 56, desktop: 72 };
+// The phone tab bar (60 px + 16 px padding, as the body's bottom padding); the safe area is left out.
+const TAB_BAR = 76;
 
 type Els = { track: HTMLElement; stage: HTMLElement; shift: HTMLElement; host: HTMLElement };
 
@@ -125,21 +155,26 @@ function mount(THREE: Three, loader: import("three/addons/loaders/GLTFLoader.js"
     camera.lookAt(aims.getPoint(t, aim));
     renderer.render(scene, camera);
     // The model starts right of the headline and slides to the centre over the first third of the scroll.
-    const s = desktop.matches ? 20 * (1 - Math.min(1, shown / 0.3)) : 0;
-    shift.style.translate = `${s}% 0`; // `translate`, not `transform`: it replaces Tailwind's lg:translate-x
+    if (desktop.matches) shift.style.translate = `${20 * (1 - Math.min(1, shown / 0.3))}% 0`; // replaces Tailwind's lg:translate-x
     if (shown !== target) frame = requestAnimationFrame(draw);
   };
   const request = () => {
+    if (!desktop.matches) {
+      // Phones, before the stage pins: centre the flat in the part of the stage above the tab bar, not under it.
+      const { top, height } = stage.getBoundingClientRect();
+      shift.style.translate = `0 ${Math.min(0, (innerHeight - TAB_BAR - top - height) / 2)}px`;
+    }
     target = progress();
     if (ready && !frame) frame = requestAnimationFrame(draw);
   };
   const resize = () => {
     const { width, height } = stage.getBoundingClientRect();
     const aspect = width / height;
-    // Matches the poster: desktop object-cover (below 16:10 the height is fixed, above it the width is); phones
-    // object-contain (the width of the 16:10 frame always fits, a tall screen shows more above and below).
+    // Desktop matches the poster's object-cover (below 16:10 the height is fixed, above it the width is). Phones fit
+    // the width of a 6:5 frame: the flat fills the tall screen and only its outer walls leave the sides.
+    const frameAspect = desktop.matches ? 1.6 : 1.2;
     const fitWidth = aspect > 1.6 || !desktop.matches;
-    camera.fov = fitWidth ? (2 * Math.atan((Math.tan((path.fov * Math.PI) / 360) * 1.6) / aspect) * 180) / Math.PI : path.fov;
+    camera.fov = fitWidth ? (2 * Math.atan((Math.tan((path.fov * Math.PI) / 360) * frameAspect) / aspect) * 180) / Math.PI : path.fov;
     camera.aspect = aspect;
     camera.updateProjectionMatrix();
     renderer.setSize(width, height);

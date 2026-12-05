@@ -43,7 +43,7 @@ function BereitPage() {
         <EmptyState
           level="h2"
           title="Zuerst das Gesuch vorbereiten"
-          text="Für das Gesuch brauchen wir Mietbeginn und Nettomiete, und die Frist muss noch laufen. Prüfe zuerst, ob eine Anfechtung möglich ist."
+          text="Für das Gesuch brauchen wir Mietbeginn, Nettomiete und die Adresse der Wohnung, und die Frist darf noch nicht abgelaufen sein."
           href="/anfechtung"
           cta="Zur Prüfung"
         />
@@ -64,9 +64,10 @@ function BereitPage() {
       : {
           title: "Unterschreiben und per Einschreiben senden",
           text:
+            (deadline.status === "not-started" ? `Abschicken kannst du es ab der Übergabe am ${formatDateCh(rent.handover)}. ` : "") +
             (sendBy >= today
-              ? `Am besten bis ${formatDateCh(sendBy)} abschicken – dann kommt es rechtzeitig vor dem ${formatDateCh(end)} an.`
-              : `Schicke es so bald wie möglich ab – die Frist endet am ${formatDateCh(end)}.`) +
+              ? `Am besten bis ${formatDateCh(sendBy)} abschicken, dann kommt es rechtzeitig vor dem ${formatDateCh(end)} an.`
+              : `Schicke es so bald wie möglich ab. Die Frist endet am ${formatDateCh(end)}.`) +
             (deadline.endsOnWeekend ? ` ${WEEKEND_HINT}` : ""),
         },
     {
