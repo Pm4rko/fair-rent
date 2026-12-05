@@ -10,11 +10,15 @@ import * as schema from "./schema";
 // Swap for a real provider (SMTP, Postmark) here; with a real mailer, email confirmation becomes mandatory.
 export const mailer: Mailer = new DemoMailer();
 
-// On Vercel without BETTER_AUTH_URL: the production domain, or the branch URL of a preview deployment.
-const vercelUrl = process.env.VERCEL_ENV === "production" ? process.env.VERCEL_PROJECT_PRODUCTION_URL : (process.env.VERCEL_BRANCH_URL ?? process.env.VERCEL_URL);
+// One Vercel deployment answers on several addresses (its own URL, the branch URL, the production domain). Better Auth
+// refuses requests from an origin it does not know, so all of them are trusted; the base URL is the production domain.
+const vercelOrigins = [process.env.VERCEL_URL, process.env.VERCEL_BRANCH_URL, process.env.VERCEL_PROJECT_PRODUCTION_URL]
+  .filter((h): h is string => !!h)
+  .map((h) => `https://${h}`);
 
 export const auth = betterAuth({
-  baseURL: process.env.BETTER_AUTH_URL ?? (vercelUrl ? `https://${vercelUrl}` : undefined),
+  baseURL: process.env.BETTER_AUTH_URL ?? (process.env.VERCEL_ENV === "production" ? vercelOrigins.at(-1) : undefined),
+  trustedOrigins: vercelOrigins,
   secret: process.env.BETTER_AUTH_SECRET,
   database: drizzleAdapter(db, { provider: "sqlite", schema }),
   emailAndPassword: {

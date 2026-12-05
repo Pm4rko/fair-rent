@@ -6,6 +6,8 @@
    Green and yellow are never text on white (2.9:1 and 1.1:1). Structure comes from hairlines, not shadows;
    shadows are kept for surfaces that float (dialogs, the hero form). */
 :root {
+  /* Page width incl. padding: 1344 px, wider on large screens so content does not shrink into a strip in the middle. */
+  --page: 1344px;
   --bg: #ffffff;
   --paper: #ffffff;
   --surface: #f3f8f4;
@@ -234,14 +236,18 @@ a { text-underline-offset: 3px; }
    back mirrors it, so a step returns along the path it came. The header stays put as the spatial anchor. */
 ::view-transition { pointer-events: none; }
 ::view-transition-old(.nav-forward) { --slide: -24px; animation: 140ms ease-in both vt-fade reverse, 280ms cubic-bezier(0.22, 1, 0.36, 1) both vt-slide reverse; }
-::view-transition-new(.nav-forward) { --slide: 24px; animation: 200ms ease-out 100ms both vt-fade, 320ms cubic-bezier(0.22, 1, 0.36, 1) both vt-slide; }
+::view-transition-new(.nav-forward) { --slide: 24px; animation: 200ms ease-out 140ms both vt-fade, 320ms cubic-bezier(0.22, 1, 0.36, 1) 140ms both vt-slide; }
 ::view-transition-old(.nav-back) { --slide: 24px; animation: 140ms ease-in both vt-fade reverse, 280ms cubic-bezier(0.22, 1, 0.36, 1) both vt-slide reverse; }
-::view-transition-new(.nav-back) { --slide: -24px; animation: 200ms ease-out 100ms both vt-fade, 320ms cubic-bezier(0.22, 1, 0.36, 1) both vt-slide; }
-::view-transition-old(.nav-fade) { animation: 120ms ease-in both vt-fade reverse; }
-::view-transition-new(.nav-fade) { animation: 180ms ease-out 60ms both vt-fade; }
-::view-transition-group(site-header) { animation: none; z-index: 100; }
-::view-transition-old(site-header) { display: none; }
-::view-transition-new(site-header) { animation: none; }
+::view-transition-new(.nav-back) { --slide: -24px; animation: 200ms ease-out 140ms both vt-fade, 320ms cubic-bezier(0.22, 1, 0.36, 1) 140ms both vt-slide; }
+::view-transition-old(.nav-fade) { animation: 100ms ease-in both vt-fade reverse; }
+::view-transition-new(.nav-fade) { animation: 160ms ease-out 100ms both vt-fade; }
+/* The old page is gone before the new one fades in: two pages never show at once. The rest of the page (background,
+   footer) swaps at once instead of crossfading, and header and tab bar stay put as the spatial anchors. */
+::view-transition-old(root) { display: none; }
+::view-transition-new(root) { animation: none; }
+::view-transition-group(site-header), ::view-transition-group(tab-bar) { animation: none; z-index: 100; }
+::view-transition-old(site-header), ::view-transition-old(tab-bar) { display: none; }
+::view-transition-new(site-header), ::view-transition-new(tab-bar) { animation: none; }
 @keyframes vt-fade { from { opacity: 0; } to { opacity: 1; } }
 @keyframes vt-slide { from { translate: var(--slide) 0; } to { translate: 0 0; } }
 
@@ -249,7 +255,7 @@ a { text-underline-offset: 3px; }
   /* Slides become a short crossfade; nothing moves sideways. */
   ::view-transition-old(*) { animation: 120ms ease-in both vt-fade reverse !important; }
   ::view-transition-new(*) { animation: 150ms ease-out both vt-fade !important; }
-  ::view-transition-new(site-header) { animation: none !important; }
+  ::view-transition-new(site-header), ::view-transition-new(tab-bar) { animation: none !important; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -264,3 +270,6 @@ a { text-underline-offset: 3px; }
   .sheet:not([open]) { opacity: 0; }
   @starting-style { .sheet[open] { translate: none; scale: none; opacity: 0; } }
 }
+
+@media (min-width: 1800px) { :root { --page: 1600px; } }
+@media (min-width: 2300px) { :root { --page: 1840px; } }

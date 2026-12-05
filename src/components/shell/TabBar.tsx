@@ -11,7 +11,7 @@ export function TabBar() {
   return (
     <nav
       aria-label="Hauptnavigation"
-      className="glass fixed inset-x-0 bottom-0 z-30 border-t border-line pb-[env(safe-area-inset-bottom)] lg:hidden"
+      className="glass fixed inset-x-0 bottom-0 z-30 border-t border-line pb-[env(safe-area-inset-bottom)] [view-transition-name:tab-bar] lg:hidden"
     >
       <ul className="flex px-1">
         {navItems.map(({ key, href, label, short, icon: Icon }) => {

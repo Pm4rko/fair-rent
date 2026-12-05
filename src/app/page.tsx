@@ -9,13 +9,13 @@ import { PageTransition } from "@/components/motion/PageTransition";
 import { cn } from "@/components/ui/cn";
 import { articles, type Article } from "@/content/articles";
 
-const wrap = "mx-auto w-full max-w-[1344px] px-4 lg:px-8";
+const wrap = "mx-auto w-full max-w-(--page) px-4 lg:px-8";
 
 export default function StartPage() {
   return (
     <PageTransition>
       <FlatHero>
-        <h1 id="hero" className="text-[44px]/[48px] font-bold tracking-[-0.035em] lg:text-[80px]/[80px]">
+        <h1 id="hero" className="text-[44px]/[48px] font-bold tracking-[-0.035em] lg:text-[80px]/[80px] min-[1800px]:text-[96px]/[96px]">
           Ist deine Miete{" "}
           {/* a highlighter stroke over the lower part of the word only, so it never covers the line above */}
           <mark className="bg-transparent bg-[linear-gradient(transparent_22%,var(--yellow)_22%,var(--yellow)_92%,transparent_92%)] px-[0.06em] text-ink">fair?</mark>

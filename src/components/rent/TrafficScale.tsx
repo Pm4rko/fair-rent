@@ -84,7 +84,16 @@ export function TrafficScale({ rent, avg, avgLabel = "Durchschnitt", className }
         </span>
       </div>
 
-      <div className="mt-1 grid border-t border-line pt-3 text-[13px]/4 font-semibold sm:text-[15px]/5" style={{ gridTemplateColumns: widths.map((w) => `minmax(0,${w}fr)`).join(" ") }} aria-hidden>
+      {/* Phones: the yellow band is too narrow for its word, so a colour legend; from 640 px each word sits under its zone. */}
+      <div className="mt-1 flex flex-wrap gap-x-4 gap-y-1 border-t border-line pt-3 text-[13px]/5 font-semibold sm:hidden" aria-hidden>
+        {zones.map((z) => (
+          <span key={z.rating} className={cn("inline-flex items-center gap-1.5", z.rating === rating ? "text-ink" : "text-muted")}>
+            <span className={cn("size-2.5 rounded-full", z.fill)} />
+            {ratingLabel(z.rating)}
+          </span>
+        ))}
+      </div>
+      <div className="mt-1 hidden border-t border-line pt-3 text-[15px]/5 font-semibold sm:grid" style={{ gridTemplateColumns: widths.map((w) => `minmax(0,${w}fr)`).join(" ") }} aria-hidden>
         {zones.map((z) => (
           <span key={z.rating} className={cn("pr-2", z.rating === rating ? "text-ink" : "text-muted")}>
             {ratingLabel(z.rating)}

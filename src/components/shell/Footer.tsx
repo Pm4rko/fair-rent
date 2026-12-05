@@ -36,7 +36,7 @@ const linkCls = "inline-flex min-h-11 items-center text-[15px]/5 text-ink";
 export function Footer() {
   return (
     <footer className="bg-green text-ink">
-      <div className="mx-auto w-full max-w-[1344px] px-4 pt-10 pb-8 lg:px-8 lg:pt-16 lg:pb-10">
+      <div className="mx-auto w-full max-w-(--page) px-4 pt-10 pb-8 lg:px-8 lg:pt-16 lg:pb-10">
         <div className="grid gap-8 sm:grid-cols-3 lg:max-w-[960px] lg:gap-16">
           {columns.map((c) => (
             <section key={c.title} aria-labelledby={`footer-${c.title}`}>

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Users } from "lucide-react";
+import { MessageCircleQuestionMark } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { cn } from "@/components/ui/cn";
 import { useExpertDialog } from "./ExpertDialog";
@@ -17,7 +17,7 @@ export function DesktopNav() {
 
   return (
     <header className="glass sticky top-0 z-30 border-b border-line [view-transition-name:site-header]">
-      <div className="mx-auto flex h-14 w-full max-w-[1344px] items-center justify-between gap-6 px-4 lg:h-[72px] lg:px-8">
+      <div className="mx-auto flex h-14 w-full max-w-(--page) items-center justify-between gap-6 px-4 lg:h-[72px] lg:px-8">
         <Logo />
         <nav aria-label="Hauptnavigation" className="hidden lg:block">
           <ul className="flex items-center gap-1">
@@ -49,7 +49,7 @@ export function DesktopNav() {
         <div className="hidden items-center gap-2 lg:flex">
           <AccountButton />
           <Button variant="secondary" size="m" onClick={() => open()}>
-            <Users size={18} strokeWidth={2} aria-hidden />
+            <MessageCircleQuestionMark size={18} strokeWidth={2} aria-hidden />
             Fachperson fragen
           </Button>
         </div>
@@ -61,7 +61,8 @@ export function DesktopNav() {
             onClick={() => open()}
             className="tap grid size-11 place-items-center rounded-full bg-surface text-ink hover:bg-line"
           >
-            <Users size={20} strokeWidth={2} aria-hidden />
+            {/* A question bubble, not a person: next to the account icon two people read as «sign in» twice. */}
+            <MessageCircleQuestionMark size={20} strokeWidth={2} aria-hidden />
           </button>
         </div>
       </div>

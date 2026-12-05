@@ -78,8 +78,8 @@ export function FlatHero({ children }: { children: ReactNode }) {
   return (
     <section aria-labelledby="hero" className="relative bg-green text-ink">
       {/* Phones: first, above the flat. Desktop: over the first screen of the pinned stage, scrolling away while it stays. */}
-      <div className="relative mx-auto w-full max-w-[1344px] px-4 pt-6 pb-8 lg:pointer-events-none lg:absolute lg:inset-x-0 lg:top-0 lg:z-10 lg:flex lg:h-[calc(100svh-72px)] lg:items-center lg:px-8 lg:py-0">
-        <div className="lg:pointer-events-auto lg:w-[480px]">{children}</div>
+      <div className="relative mx-auto w-full max-w-(--page) px-4 pt-6 pb-8 lg:pointer-events-none lg:absolute lg:inset-x-0 lg:top-0 lg:z-10 lg:flex lg:h-[calc(100svh-72px)] lg:items-center lg:px-8 lg:py-0">
+        <div className="lg:pointer-events-auto lg:w-[480px] min-[1800px]:w-[560px]">{children}</div>
       </div>
 
       <div ref={track} className="group/track relative max-lg:data-play:h-[260svh] lg:h-[300vh] motion-reduce:lg:h-auto">
@@ -93,7 +93,7 @@ export function FlatHero({ children }: { children: ReactNode }) {
 
         {CAPTIONS.map((c) => (
           <div key={c.title} className={`absolute inset-x-0 hidden max-lg:group-data-play/track:block lg:block motion-reduce:lg:hidden ${c.at}`}>
-            <div className="mx-auto max-w-[1344px] px-4 lg:px-8">
+            <div className="mx-auto max-w-(--page) px-4 lg:px-8">
               {/* Glass over the moving scene: the flat stays visible behind; solid paper for reduced transparency. */}
               <p className="max-w-[400px] rounded-card border border-white/70 bg-white/75 p-5 shadow-float backdrop-blur-xl backdrop-saturate-150 lg:p-7 [@media(prefers-reduced-transparency:reduce)]:bg-paper [@media(prefers-reduced-transparency:reduce)]:backdrop-blur-none">
                 <span className="t-h3 block">{c.title}</span>
@@ -110,8 +110,6 @@ export function FlatHero({ children }: { children: ReactNode }) {
 
 // The sticky header (DesktopNav: h-14 on phones, lg:h-[72px]); the stage pins below it.
 const HEADER = { phone: 56, desktop: 72 };
-// The phone tab bar (60 px + 16 px padding, as the body's bottom padding); the safe area is left out.
-const TAB_BAR = 76;
 
 type Els = { track: HTMLElement; stage: HTMLElement; shift: HTMLElement; host: HTMLElement };
 
@@ -161,8 +159,10 @@ function mount(THREE: Three, loader: import("three/addons/loaders/GLTFLoader.js"
   const request = () => {
     if (!desktop.matches) {
       // Phones, before the stage pins: centre the flat in the part of the stage above the tab bar, not under it.
-      const { top, height } = stage.getBoundingClientRect();
-      shift.style.translate = `0 ${Math.min(0, (innerHeight - TAB_BAR - top - height) / 2)}px`;
+      const { top } = stage.getBoundingClientRect();
+      // Measured against where the pinned stage ends (header + stage, both fixed in svh), not innerHeight: on phones
+      // innerHeight changes while the address bar slides in and out, and the flat would jump with it.
+      shift.style.translate = `0 ${Math.min(0, (HEADER.phone - top) / 2)}px`;
     }
     target = progress();
     if (ready && !frame) frame = requestAnimationFrame(draw);

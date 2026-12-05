@@ -49,7 +49,19 @@ export function AuthForm({ mode, redirectTo }: { mode: Mode; redirectTo: string 
     const body = { email: email.trim(), password };
     const res = mode === "anmelden" ? await authClient.signIn.email(body) : await authClient.signUp.email({ ...body, name: "" });
     setBusy(false);
-    if (res.error) return setError(res.error.status === 429 ? "Zu viele Versuche. Bitte warte eine Minute." : copy[mode].error);
+    if (res.error) {
+      const { status } = res.error;
+      // 4xx about the input keep the careful wording (it never says whether an address has an account); a server or
+      // origin problem says so, instead of sending the person to «reset your password» for nothing.
+      if (status >= 500 || status === 403) console.error("auth failed", status, res.error.code);
+      return setError(
+        status === 429
+          ? "Zu viele Versuche. Bitte warte eine Minute."
+          : status >= 500 || status === 403
+            ? `Das hat auf unserer Seite nicht geklappt (Fehler ${status}). Bitte versuch es später nochmals.`
+            : copy[mode].error,
+      );
+    }
     router.push(redirectTo);
     router.refresh();
   }
