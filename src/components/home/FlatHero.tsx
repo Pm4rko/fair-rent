@@ -56,6 +56,21 @@ export function FlatHero({ children }: { children: ReactNode }) {
     if (matchMedia("(prefers-reduced-motion: reduce)").matches || saveData) return;
     const t = track.current!;
     t.dataset.play = ""; // right away, so the phone layout settles while the stage is still below the fold
+    // Placed from the first frame, not once three.js has loaded: otherwise the poster jumps up when the model arrives.
+    const st = stage.current!;
+    const sh = shift.current!;
+    let placing = 0;
+    const place = () => {
+      placing = 0;
+      if (matchMedia("(min-width: 1024px)").matches) return; // desktop: draw() slides the model sideways
+      sh.style.translate = phoneShift(st);
+    };
+    const book = () => {
+      if (!placing) placing = requestAnimationFrame(place);
+    };
+    place();
+    addEventListener("scroll", book, { passive: true });
+    addEventListener("resize", book);
     let dispose = () => {};
     let gone = false;
     // After the poster has painted: the model never competes with the first screen.
@@ -68,6 +83,9 @@ export function FlatHero({ children }: { children: ReactNode }) {
     );
     return () => {
       gone = true;
+      cancelAnimationFrame(placing);
+      removeEventListener("scroll", book);
+      removeEventListener("resize", book);
       dispose();
       delete t.dataset.play;
     };
@@ -111,6 +129,20 @@ export function FlatHero({ children }: { children: ReactNode }) {
 
 // The sticky header (DesktopNav: h-14 on phones, lg:h-[72px]); the stage pins below it.
 const HEADER = { phone: 56, desktop: 72 };
+// Phones frame the flat in 6:5 across the full width (the poster's max-lg:scale-[1.3333] matches it).
+const PHONE_FRAME = 1.2;
+
+/**
+ * Phones, before the stage pins: centre the flat in the part of the stage above the tab bar, not under it.
+ * Measured against where the pinned stage ends (header + stage, both fixed in svh), not innerHeight: on phones
+ * innerHeight changes while the address bar slides in and out, and the flat would jump with it.
+ * Capped at the room above the 6:5 frame: further up, the stage's overflow-hidden cut off the top of the flat.
+ */
+function phoneShift(stage: HTMLElement) {
+  const { top, width, height } = stage.getBoundingClientRect();
+  const room = Math.max(0, (height - width / PHONE_FRAME) / 2);
+  return `0 ${Math.max(-room, Math.min(0, (HEADER.phone - top) / 2))}px`;
+}
 
 type Els = { track: HTMLElement; stage: HTMLElement; shift: HTMLElement; host: HTMLElement };
 
@@ -149,12 +181,6 @@ function mount(THREE: Three, loader: import("three/addons/loaders/GLTFLoader.js"
     frame = 0;
     // All layout reads first, then the writes: reading after a style write would force a layout on every frame.
     target = progress();
-    if (!desktop.matches) {
-      // Phones, before the stage pins: centre the flat in the part of the stage above the tab bar, not under it.
-      // Measured against where the pinned stage ends (header + stage, both fixed in svh), not innerHeight: on phones
-      // innerHeight changes while the address bar slides in and out, and the flat would jump with it.
-      shift.style.translate = `0 ${Math.min(0, (HEADER.phone - stage.getBoundingClientRect().top) / 2)}px`;
-    }
     if (!ready) return; // model still loading: the poster is placed, nothing to render yet
     // Ease towards the scroll position: trackpads and wheels arrive in steps, the camera should not.
     shown = shown < 0 ? target : shown + (target - shown) * 0.12;
@@ -176,7 +202,7 @@ function mount(THREE: Three, loader: import("three/addons/loaders/GLTFLoader.js"
     const aspect = width / height;
     // Desktop matches the poster's object-cover (below 16:10 the height is fixed, above it the width is). Phones fit
     // the width of a 6:5 frame: the flat fills the tall screen and only its outer walls leave the sides.
-    const frameAspect = desktop.matches ? 1.6 : 1.2;
+    const frameAspect = desktop.matches ? 1.6 : PHONE_FRAME;
     const fitWidth = aspect > 1.6 || !desktop.matches;
     camera.fov = fitWidth ? (2 * Math.atan((Math.tan((path.fov * Math.PI) / 360) * frameAspect) / aspect) * 180) / Math.PI : path.fov;
     camera.aspect = aspect;

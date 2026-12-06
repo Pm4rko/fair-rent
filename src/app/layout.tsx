@@ -35,6 +35,11 @@ export default function RootLayout({ children }: {
 }) {
   return (
     <html lang="de-CH" className={heros.variable}>
+      <head>
+        {/* Phones switch pages instantly: iOS Safari ignored our view-transition styles and blended both pages.
+            Without the API React commits without a transition, as in browsers that lack it. */}
+        <script dangerouslySetInnerHTML={{ __html: `if(matchMedia("(max-width:1023px)").matches)document.startViewTransition=undefined` }} />
+      </head>
       {/* Bottom padding below lg keeps content and footer clear of the fixed tab bar (60 px + safe area). */}
       <body className="flex min-h-screen flex-col pb-[calc(76px+env(safe-area-inset-bottom))] lg:pb-0">
         {/* First stop for keyboard users: past header and navigation straight to the page. */}
