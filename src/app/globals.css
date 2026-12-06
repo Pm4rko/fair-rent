@@ -96,6 +96,10 @@ a { text-underline-offset: 3px; }
 
 /* In the base layer so a utility (e.g. focus-visible:outline-yellow on the dark band) can override it. */
 @layer base {
+  /* Tailwind 4 gives buttons the arrow cursor; links show the hand. Every clickable control gets the hand, so a
+     button that opens a dialog and a link that changes the page feel the same. */
+  button:not(:disabled), [role="button"]:not([aria-disabled="true"]), summary, select:not(:disabled),
+  label:has(> input:is([type="radio"], [type="checkbox"]):not(:disabled)) { cursor: pointer; }
   :focus-visible {
     outline: 2px solid var(--green-ink);
     outline-offset: 2px;
