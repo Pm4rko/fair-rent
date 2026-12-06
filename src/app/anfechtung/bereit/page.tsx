@@ -1,13 +1,14 @@
 "use client";
 import Link from "next/link";
 import { useState } from "react";
-import { FileText, Home, Users } from "lucide-react";
+import { Home, Users } from "lucide-react";
 import { DemoDateHint } from "@/components/DemoDateHint";
 import { EmptyState } from "@/components/EmptyState";
 import { Page, PageTop } from "@/components/challenge/PageTop";
 import { Skeleton } from "@/components/Skeleton";
 import { columns } from "@/components/layout";
 import { PetitionPreview } from "@/components/challenge/PetitionPreview";
+import { HearingChecklist } from "@/components/challenge/HearingChecklist";
 import { useChallenge } from "@/components/challenge/useChallenge";
 import { hasAddress } from "@/state/flow";
 import { useSignedIn } from "@/lib/use-signed-in";
@@ -181,7 +182,7 @@ function BereitPage() {
             Eine Kündigung wegen der Anfechtung ist während des Verfahrens anfechtbar – und bis 3 Jahre danach, wenn du
             weitgehend recht bekommen hast oder ihr euch geeinigt habt (Art. 271a OR).
           </Notice>
-          <ListRow icon={FileText} title="Checkliste für die Verhandlung" subtitle="Was du mitnehmen und sagen kannst – folgt bald" />
+          <HearingChecklist netRent={rent.netRent} previousRent={state.previousRent} hardship={state.hardship} />
           <ListRow icon={Users} title="Fragen? Fachperson fragen" subtitle={EXPERT_ANSWER_TIME} onClick={() => open("anfechtung")} />
         </aside>
       </div>
