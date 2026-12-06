@@ -105,8 +105,8 @@ export function FlatHero({ children }: { children: ReactNode }) {
         <div ref={stage} aria-hidden className={`relative aspect-[4/3] overflow-hidden sm:aspect-[16/10] ${play} lg:sticky lg:top-[72px] lg:aspect-auto lg:h-[calc(100svh-72px)]`}>
           <div ref={shift} className="group absolute inset-0 lg:translate-x-[20%]">
             {/* Phones: object-contain, scaled to the 6:5 frame the live model uses (the poster is transparent round the model). */}
-            <Image src={asset("/3d/flat-poster.webp")} alt="" fill preload sizes="100vw" className="object-contain transition-opacity duration-700 group-data-gl:opacity-0 max-lg:scale-[1.3333] lg:object-cover" />
-            <div ref={host} className="absolute inset-0 opacity-0 transition-opacity duration-700 group-data-gl:opacity-100" />
+            <Image src={asset("/3d/flat-poster.webp")} alt="" fill preload sizes="100vw" className="object-contain group-data-gl:opacity-0 max-lg:scale-[1.3333] lg:object-cover" />
+            <div ref={host} className="absolute inset-0 opacity-0 group-data-gl:opacity-100" />
           </div>
         </div>
 
@@ -189,6 +189,10 @@ function mount(THREE: Three, loader: import("three/addons/loaders/GLTFLoader.js"
     camera.position.copy(eyes.getPoint(t));
     camera.lookAt(aims.getPoint(t, aim));
     renderer.render(scene, camera);
+    // Until the camera moves, the poster shows the same picture. iOS Safari showed the canvas blank while its
+    // toolbar collapsed on the first scroll; the poster, a plain image, stays put. Same frame, so the swap is instant.
+    if (shown > 0) shift.dataset.gl = "";
+    else delete shift.dataset.gl;
     // The model starts right of the headline and slides to the centre over the first third of the scroll.
     if (desktop.matches) shift.style.translate = `${20 * (1 - Math.min(1, shown / 0.3))}% 0`; // replaces Tailwind's lg:translate-x
     if (shown !== target) frame = requestAnimationFrame(draw);
@@ -209,7 +213,9 @@ function mount(THREE: Three, loader: import("three/addons/loaders/GLTFLoader.js"
     camera.updateProjectionMatrix();
     renderer.setSize(width, height);
     shown = -1;
-    request();
+    // Now, not next frame: setSize clears the canvas, and the cleared canvas would show until then.
+    cancelAnimationFrame(frame);
+    draw();
   };
 
   loader.load(asset(`/3d/${desktop.matches ? "desktop" : "mobile"}/flat.gltf`), (gltf) => {
@@ -225,7 +231,6 @@ function mount(THREE: Three, loader: import("three/addons/loaders/GLTFLoader.js"
     scene.add(gltf.scene);
     ready = true;
     resize();
-    shift.dataset.gl = ""; // crossfade: the live model in, the poster out
   });
 
   const ro = new ResizeObserver(resize);
