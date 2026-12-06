@@ -16,7 +16,7 @@ export function DesktopNav() {
   const { open } = useExpertDialog();
 
   return (
-    <header className="glass sticky top-0 z-30 border-b border-line [view-transition-name:site-header]">
+    <header className="site-header glass sticky top-0 z-30 border-b border-line [view-transition-name:site-header]">
       <div className="mx-auto flex h-14 w-full max-w-(--page) items-center justify-between gap-6 px-4 lg:h-[72px] lg:px-8">
         <Logo />
         <nav aria-label="Hauptnavigation" className="hidden lg:block">

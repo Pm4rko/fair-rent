@@ -17,6 +17,7 @@ const CAPTIONS = [
     detail: (
       <span className="flex flex-wrap items-center gap-2">
         <Ruler size={18} strokeWidth={2} className="text-green-ink" aria-hidden />
+        <span className="t-meta">Beispiel</span>
         {["81 m²", "3 Zimmer", "Kanton Zürich"].map((f) => (
           <span key={f} className="t-num rounded-full bg-green-soft px-3 py-1 text-[15px]/5 font-semibold">{f}</span>
         ))}
@@ -31,7 +32,7 @@ const CAPTIONS = [
       <span className="flex items-center gap-3 rounded-[12px] bg-yellow px-3 py-2">
         <TriangleAlert size={18} strokeWidth={2} className="shrink-0" aria-hidden />
         <span className="text-[15px]/5">
-          <span className="font-semibold">§ 6 Depot: 4 Monatsmieten.</span> Erlaubt sind höchstens 3.
+          Beispiel: <span className="font-semibold">§ 6 Depot: 4 Monatsmieten.</span> Erlaubt sind höchstens 3.
         </span>
       </span>
     ),

@@ -37,13 +37,17 @@ export default function RootLayout({ children }: {
     <html lang="de-CH" className={heros.variable}>
       {/* Bottom padding below lg keeps content and footer clear of the fixed tab bar (60 px + safe area). */}
       <body className="flex min-h-screen flex-col pb-[calc(76px+env(safe-area-inset-bottom))] lg:pb-0">
+        {/* First stop for keyboard users: past header and navigation straight to the page. */}
+        <a href="#inhalt" className="sr-only z-50 rounded-full bg-ink px-5 py-3 font-semibold text-paper focus:not-sr-only focus:fixed focus:top-3 focus:left-3">
+          Zum Inhalt springen
+        </a>
         <MotionProvider>
           <FlowProvider>
             <AccountSync />
             <NavHistory />
             <ExpertDialogProvider>
               <DesktopNav />
-              <main className="flex-1">{children}</main>
+              <main id="inhalt" tabIndex={-1} className="flex-1 outline-none">{children}</main>
               <Footer />
               <TabBar />
             </ExpertDialogProvider>

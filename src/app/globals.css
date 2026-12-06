@@ -273,3 +273,9 @@ a { text-underline-offset: 3px; }
 
 @media (min-width: 1800px) { :root { --page: 1600px; } }
 @media (min-width: 2300px) { :root { --page: 1840px; } }
+
+/* Header: no line while the page sits at the top, the hairline fades in once content scrolls under it. */
+@supports (animation-timeline: scroll()) {
+  .site-header { animation: header-edge linear both; animation-timeline: scroll(root); animation-range: 0 48px; }
+  @keyframes header-edge { from { border-bottom-color: transparent; } to { border-bottom-color: var(--line); } }
+}

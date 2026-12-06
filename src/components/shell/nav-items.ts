@@ -13,6 +13,6 @@ export const navItems: NavItem[] = [
 /** Nav key for a pathname, matched on the first path segment; '' when no item matches. */
 export function activeKey(pathname: string): string {
   const first = "/" + pathname.split("/")[1];
-  if (first === "/naechste-schritte") return "hilfe";
+  if (first === "/naechste-schritte" || first === "/beratung") return "hilfe";
   return navItems.find((i) => i.href === first)?.key ?? "";
 }

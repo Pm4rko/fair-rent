@@ -66,7 +66,7 @@ export function Footer() {
             <BrandMark size={44} tile className="shrink-0" />
             <div>
               <p className="t-body-s font-semibold text-ink">FairRent ersetzt keine Rechtsberatung.</p>
-              <p className="t-caption mt-0.5 text-ink">© 2026 FairRent · Schulprojekt M245</p>
+              <p className="t-caption mt-0.5 text-ink">© 2026 FairRent</p>
             </div>
           </div>
           <p className="t-caption text-ink">Mietpreise: BFS, Strukturerhebung 2024 · Kantonsgrenzen: © swisstopo</p>

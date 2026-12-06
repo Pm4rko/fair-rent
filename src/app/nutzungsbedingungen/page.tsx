@@ -7,7 +7,7 @@ const p = "t-body";
 
 export default function Nutzungsbedingungen() {
   return (
-    <LegalPage title="Nutzungsbedingungen" updated="03.12.2026">
+    <LegalPage title="Nutzungsbedingungen" updated="06.12.2026">
       <LegalSection title="Was FairRent ist">
         <p className={p}>
           FairRent hilft Mietenden in der Schweiz, ihre Miete einzuordnen, ihren Mietvertrag zu verstehen und eine Anfechtung
@@ -21,10 +21,17 @@ export default function Nutzungsbedingungen() {
           Mietverhältnisse. Sie sind ein Anhaltspunkt, kein Beweis für eine missbräuchliche Miete.
         </p>
       </LegalSection>
+      <LegalSection title="Vertragsprüfung mit KI">
+        <p className={p}>
+          Die Prüfung eigener Verträge macht eine KI anhand des Mietrechts (OR und VMWG). Sie kann sich irren oder etwas übersehen.
+          Lade nur Verträge hoch, an denen du selbst beteiligt bist. Das Ergebnis ist eine Einschätzung, keine Rechtsberatung;
+          lass wichtige Punkte von einer Beratungsstelle bestätigen.
+        </p>
+      </LegalSection>
       <LegalSection title="Testmodus">
         <p className={p}>
-          Solange FairRent im Testmodus läuft, werden keine Zahlungen ausgeführt, keine E-Mails versendet und keine Verträge
-          ausgewertet. Entsprechende Stellen sind in der App gekennzeichnet.
+          Solange FairRent im Testmodus läuft, werden keine Zahlungen ausgeführt, keine E-Mails versendet und keine Anfragen an
+          Fachpersonen weitergeleitet. Entsprechende Stellen sind in der App gekennzeichnet.
         </p>
       </LegalSection>
       <LegalSection title="Konto">
