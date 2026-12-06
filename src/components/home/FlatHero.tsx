@@ -117,12 +117,13 @@ type Els = { track: HTMLElement; stage: HTMLElement; shift: HTMLElement; host: H
 function mount(THREE: Three, loader: import("three/addons/loaders/GLTFLoader.js").GLTFLoader, { track, stage, shift, host }: Els) {
   let renderer: import("three").WebGLRenderer;
   try {
-    renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "high-performance" });
+    // Phones: no MSAA and a lower pixel ratio; their dense screens hide the edges, their GPUs feel every pixel.
+    renderer = new THREE.WebGLRenderer({ antialias: matchMedia("(min-width: 1024px)").matches, alpha: true, powerPreference: "high-performance" });
   } catch {
     return () => {}; // no WebGL: the poster stays
   }
   const desktop = matchMedia("(min-width: 1024px)");
-  renderer.setPixelRatio(Math.min(devicePixelRatio, desktop.matches ? 2 : 1.5));
+  renderer.setPixelRatio(Math.min(devicePixelRatio, desktop.matches ? 2 : 1.25));
   host.appendChild(renderer.domElement);
 
   // The Blender path is Z up; three is Y up: (x, y, z) -> (x, z, -y), as the glTF exporter does.
@@ -146,6 +147,15 @@ function mount(THREE: Three, loader: import("three/addons/loaders/GLTFLoader.js"
   };
   const draw = () => {
     frame = 0;
+    // All layout reads first, then the writes: reading after a style write would force a layout on every frame.
+    target = progress();
+    if (!desktop.matches) {
+      // Phones, before the stage pins: centre the flat in the part of the stage above the tab bar, not under it.
+      // Measured against where the pinned stage ends (header + stage, both fixed in svh), not innerHeight: on phones
+      // innerHeight changes while the address bar slides in and out, and the flat would jump with it.
+      shift.style.translate = `0 ${Math.min(0, (HEADER.phone - stage.getBoundingClientRect().top) / 2)}px`;
+    }
+    if (!ready) return; // model still loading: the poster is placed, nothing to render yet
     // Ease towards the scroll position: trackpads and wheels arrive in steps, the camera should not.
     shown = shown < 0 ? target : shown + (target - shown) * 0.12;
     if (Math.abs(target - shown) < 1e-4) shown = target;
@@ -157,16 +167,9 @@ function mount(THREE: Three, loader: import("three/addons/loaders/GLTFLoader.js"
     if (desktop.matches) shift.style.translate = `${20 * (1 - Math.min(1, shown / 0.3))}% 0`; // replaces Tailwind's lg:translate-x
     if (shown !== target) frame = requestAnimationFrame(draw);
   };
+  // A scroll only books the next frame; measuring and drawing happen there, at most once per frame.
   const request = () => {
-    if (!desktop.matches) {
-      // Phones, before the stage pins: centre the flat in the part of the stage above the tab bar, not under it.
-      const { top } = stage.getBoundingClientRect();
-      // Measured against where the pinned stage ends (header + stage, both fixed in svh), not innerHeight: on phones
-      // innerHeight changes while the address bar slides in and out, and the flat would jump with it.
-      shift.style.translate = `0 ${Math.min(0, (HEADER.phone - top) / 2)}px`;
-    }
-    target = progress();
-    if (ready && !frame) frame = requestAnimationFrame(draw);
+    if (!frame) frame = requestAnimationFrame(draw);
   };
   const resize = () => {
     const { width, height } = stage.getBoundingClientRect();
@@ -184,7 +187,7 @@ function mount(THREE: Three, loader: import("three/addons/loaders/GLTFLoader.js"
   };
 
   loader.load(asset(`/3d/${desktop.matches ? "desktop" : "mobile"}/flat.gltf`), (gltf) => {
-    const aniso = renderer.capabilities.getMaxAnisotropy();
+    const aniso = Math.min(renderer.capabilities.getMaxAnisotropy(), desktop.matches ? 16 : 4);
     gltf.scene.traverse((o) => {
       if (!(o instanceof THREE.Mesh)) return;
       const old = o.material as import("three").MeshStandardMaterial;

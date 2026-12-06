@@ -239,6 +239,11 @@ a { text-underline-offset: 3px; }
 /* Route transitions (React <ViewTransition>, see PageTransition). Forward: old leaves left, new arrives from the right;
    back mirrors it, so a step returns along the path it came. The header stays put as the spatial anchor. */
 ::view-transition { pointer-events: none; }
+/* Base for every browser: the old page fades out, then the new one fades in; nothing moves or morphs. Browsers without
+   view-transition classes (e.g. older Safari) stop here instead of falling back to a crossfade of both pages. */
+::view-transition-group(*) { animation: none; }
+::view-transition-old(*) { animation: 100ms ease-in both vt-fade reverse; }
+::view-transition-new(*) { animation: 160ms ease-out 100ms both vt-fade; }
 ::view-transition-old(.nav-forward) { --slide: -24px; animation: 140ms ease-in both vt-fade reverse, 280ms cubic-bezier(0.22, 1, 0.36, 1) both vt-slide reverse; }
 ::view-transition-new(.nav-forward) { --slide: 24px; animation: 200ms ease-out 140ms both vt-fade, 320ms cubic-bezier(0.22, 1, 0.36, 1) 140ms both vt-slide; }
 ::view-transition-old(.nav-back) { --slide: 24px; animation: 140ms ease-in both vt-fade reverse, 280ms cubic-bezier(0.22, 1, 0.36, 1) both vt-slide reverse; }
