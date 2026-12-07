@@ -5,6 +5,7 @@ import { AnimatePresence, m } from "motion/react";
 import { AlertCircle, CircleHelp, Minus, Plus } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { cn, press } from "@/components/ui/cn";
+import { EmptyDate } from "@/components/ui/EmptyDate";
 import { usePrefersReducedMotion } from "@/components/motion/useFinePointer";
 import { ROOM_OPTIONS, stepRooms, summarise, type RentFormErrors, type RentFormValues, type StepKey } from "./rent-form";
 
@@ -186,15 +187,19 @@ function Control({ k, ...p }: Props & { k: StepKey }) {
         <label htmlFor={id} className="sr-only">
           Mietbeginn
         </label>
-        <input
-          id={id}
-          type="date"
-          value={v}
-          aria-invalid={error ? true : undefined}
-          aria-describedby={describedBy}
-          onChange={(e) => p.onChange("handover", e.target.value)}
-          className={cn(big, "px-4 text-[20px]/7", error ? "border-bad" : "border-edge")}
-        />
+        <span className="relative block">
+          <input
+            id={id}
+            type="date"
+            value={v}
+            aria-invalid={error ? true : undefined}
+            aria-describedby={describedBy}
+            data-empty={v ? undefined : ""}
+            onChange={(e) => p.onChange("handover", e.target.value)}
+            className={cn(big, "peer px-4 text-[20px]/7", error ? "border-bad" : "border-edge")}
+          />
+          {!v && <EmptyDate className="top-1/2 left-4 -translate-y-1/2 text-[20px]/7" />}
+        </span>
         <p className="t-body-s text-ink-2">Neue Mietverträge sind meist teurer als alte. Ausserdem zeigen wir dir, ob du die Anfangsmiete noch anfechten kannst.</p>
         <label className="flex min-h-11 cursor-pointer items-start gap-3">
           <input type="checkbox" checked={p.newBuild} onChange={(e) => p.onNewBuild(e.target.checked)} className="mt-0.5 size-5 shrink-0 cursor-pointer accent-[var(--ink)]" />

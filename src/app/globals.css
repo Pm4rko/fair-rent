@@ -104,6 +104,12 @@ a { text-underline-offset: 3px; }
     outline: 2px solid var(--green-ink);
     outline-offset: 2px;
   }
+  /* iOS Safari gives date inputs a minimum width of their own and ignores width: 100%, so in two columns they ran
+     over the edge; it also centres the value. */
+  input[type="date"] { -webkit-appearance: none; appearance: none; min-width: 0; display: block; }
+  input[type="date"]::-webkit-date-and-time-value { text-align: left; }
+  /* Empty and not focused: hide Chrome's own «tt.mm.jjjj», the shared placeholder (EmptyDate) shows instead. */
+  input[type="date"][data-empty]:not(:focus)::-webkit-datetime-edit { color: transparent; }
 }
 
 /* Type scale: mobile values, desktop at >= 1024px */

@@ -1,11 +1,13 @@
 import { Children, Fragment, type ComponentProps, type ReactNode } from "react";
 import { cn } from "./cn";
+import { EmptyDate } from "./EmptyDate";
 
 /**
  * Airbnb-style field: the label sits inside the rounded box above the value, and the box gets a 2 px ink outline while
  * focused. Put several in an `InsetGroup` to join them into one box (like check-in | check-out).
  */
 export function InsetField({ id, label, suffix, error, className, ...rest }: ComponentProps<"input"> & { id: string; label: string; suffix?: ReactNode; error?: boolean }) {
+  const emptyDate = rest.type === "date" && !rest.value;
   return (
     <div
       className={cn(
@@ -21,9 +23,11 @@ export function InsetField({ id, label, suffix, error, className, ...rest }: Com
       <input
         id={id}
         aria-invalid={error ? true : undefined}
-        className="h-[60px] w-full min-w-0 bg-transparent px-4 pt-6 pb-2 text-[17px]/6 text-ink outline-none placeholder:text-muted"
+        data-empty={emptyDate ? "" : undefined}
+        className="peer h-[60px] w-full min-w-0 bg-transparent px-4 pt-6 pb-2 text-[17px]/6 text-ink outline-none placeholder:text-muted"
         {...rest}
       />
+      {emptyDate && <EmptyDate className="bottom-2 left-4 text-[17px]/6" />}
       {suffix && <span className="pointer-events-none pr-4 pb-2.5 text-[15px]/5 font-medium text-ink-2">{suffix}</span>}
     </div>
   );

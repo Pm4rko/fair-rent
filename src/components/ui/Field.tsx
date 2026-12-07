@@ -1,6 +1,7 @@
 import { useId, type ComponentProps } from "react";
 import { AlertCircle, CheckCircle2 } from "lucide-react";
 import { cn } from "./cn";
+import { EmptyDate } from "./EmptyDate";
 
 type Props = ComponentProps<"input"> & { label: string; hint?: string; error?: string; ok?: boolean };
 
@@ -11,9 +12,10 @@ export function Field({ label, hint, error, ok, id, className, ...rest }: Props)
   const errorId = error ? `${inputId}-error` : undefined;
   const describedBy = [errorId, hintId].filter(Boolean).join(" ") || undefined;
   const showOk = ok && !error;
+  const emptyDate = rest.type === "date" && !rest.value;
 
   return (
-    <div className={cn("flex flex-col gap-2", className)}>
+    <div className={cn("flex min-w-0 flex-col gap-2", className)}>
       <label htmlFor={inputId} className="text-sm/5 font-semibold text-ink">
         {label}
       </label>
@@ -22,14 +24,16 @@ export function Field({ label, hint, error, ok, id, className, ...rest }: Props)
           id={inputId}
           aria-invalid={error ? true : undefined}
           aria-describedby={describedBy}
+          data-empty={emptyDate ? "" : undefined}
           className={cn(
-            "t-body h-[52px] w-full rounded-input border bg-paper px-4 text-ink placeholder:text-muted",
+            "peer t-body h-[52px] w-full rounded-input border bg-paper px-4 text-ink placeholder:text-muted",
             "transition-[border-color,box-shadow] duration-150 hover:border-ink focus:border-green-ink",
             error ? "border-bad" : "border-edge",
             showOk && "pr-12",
           )}
           {...rest}
         />
+        {emptyDate && <EmptyDate className="t-body top-1/2 left-4 -translate-y-1/2" />}
         {showOk && (
           <CheckCircle2
             size={20}
