@@ -16,7 +16,7 @@ import { ListRow } from "@/components/ui/ListRow";
 import { cn } from "@/components/ui/cn";
 import { formatDateCh } from "@/domain/date";
 import { formatChfDash } from "@/domain/money";
-import { daysLeftText, WEEKEND_HINT } from "@/domain/deadline/deadline";
+import { daysLeftText, MOVED_HINT } from "@/domain/deadline/deadline";
 import { DemoDateHint } from "@/components/DemoDateHint";
 import { prices } from "@/services/types";
 import { PageTransition } from "@/components/motion/PageTransition";
@@ -59,7 +59,7 @@ function NaechsteSchrittePage() {
         <span className="lg:hidden">
           <Badge tone="frist">{daysLeftText(deadline.daysLeft)}</Badge>
         </span>
-        {deadline.endsOnWeekend && <p className="text-sm/5 font-semibold text-ink">{WEEKEND_HINT}</p>}
+        {deadline.movedFrom && <p className="text-sm/5 text-ink">{MOVED_HINT}</p>}
         <DemoDateHint />
       </div>
     ) : expired ? (
@@ -116,7 +116,7 @@ function NaechsteSchrittePage() {
           <FristBanner
             deadline={deadline}
             href="/anfechtung"
-            text={`Anfangsmiete anfechten bis ${end} (Art. 270 OR) – das Schlichtungsverfahren ist für dich kostenlos.${deadline.endsOnWeekend ? ` ${WEEKEND_HINT}` : ""}`}
+            text={`Anfangsmiete anfechten bis ${end} (Art. 270 OR) – das Schlichtungsverfahren ist für dich kostenlos.${deadline.movedFrom ? ` ${MOVED_HINT}` : ""}`}
           />
         </div>
       )}

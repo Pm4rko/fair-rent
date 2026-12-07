@@ -21,7 +21,7 @@ import { ListRow } from "@/components/ui/ListRow";
 import { Notice } from "@/components/ui/Notice";
 import { cn } from "@/components/ui/cn";
 import { addDays, formatDateCh, type IsoDate } from "@/domain/date";
-import { WEEKEND_HINT } from "@/domain/deadline/deadline";
+import { MOVED_HINT } from "@/domain/deadline/deadline";
 import { services } from "@/services";
 import { PageTransition } from "@/components/motion/PageTransition";
 
@@ -69,7 +69,7 @@ function BereitPage() {
             (sendBy >= today
               ? `Am besten bis ${formatDateCh(sendBy)} abschicken, dann kommt es rechtzeitig vor dem ${formatDateCh(end)} an.`
               : `Schicke es so bald wie möglich ab. Die Frist endet am ${formatDateCh(end)}.`) +
-            (deadline.endsOnWeekend ? ` ${WEEKEND_HINT}` : ""),
+            (deadline.movedFrom ? ` ${MOVED_HINT}` : ""),
         },
     {
       title: "Einladung zur Schlichtungsverhandlung",

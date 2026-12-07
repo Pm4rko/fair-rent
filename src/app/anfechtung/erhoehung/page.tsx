@@ -16,7 +16,7 @@ import { Notice } from "@/components/ui/Notice";
 import { formatDateCh, isIsoDate } from "@/domain/date";
 import { checkIncrease, REFERENCE_RATE, type Finding, type IncreaseInput, type IncreaseReason, type YesNo } from "@/domain/increase/check";
 import { buildIncreaseLetter } from "@/domain/increase/letter";
-import { daysLeftText } from "@/domain/deadline/deadline";
+import { daysLeftText, MOVED_HINT } from "@/domain/deadline/deadline";
 import { parseChf } from "@/domain/money";
 import { services } from "@/services";
 
@@ -102,7 +102,7 @@ function ErhoehungPage() {
               Die Mitteilung
             </h2>
             <div className="mt-5 grid gap-5 sm:grid-cols-2">
-              <Field label="Erhalten am" type="date" {...field("received")} hint={isIsoDate(v.received) ? undefined : "Ab diesem Tag laufen die 30 Tage."} />
+              <Field label="Erhalten am" type="date" {...field("received")} hint="Der Tag, an dem du den Brief bekommen hast. Hast du ihn auf der Post abgeholt: der Tag der Abholung, spätestens der letzte Tag der Abholfrist." />
               <Field label="Neue Miete gilt ab" type="date" {...field("effective")} />
               <Field label="Bisherige Nettomiete" inputMode="decimal" placeholder="z. B. 2'000" {...field("oldRent")} />
               <Field
@@ -199,7 +199,8 @@ function ErhoehungPage() {
               </p>
               <p className="t-h3 mt-2">Anfechten bis {formatDateCh(check.deadline)}</p>
               <p className="t-body-s mt-2 text-ink-2">
-                30 Tage nach Erhalt der Mitteilung muss die Anfechtung bei der Schlichtungsbehörde sein (<LawLink article="Art. 270b OR" />).
+                Bis dann muss die Anfechtung an die Schlichtungsbehörde bei der Post aufgegeben sein (<LawLink article="Art. 270b OR" />).
+                {check.movedFrom && ` ${MOVED_HINT}`}
                 {check.verdict === "nichtig" && " Eine nichtige Erhöhung gilt auch nach Ablauf der Frist nicht."}
               </p>
             </section>

@@ -24,7 +24,7 @@ beforeAll(() => {
   };
 });
 
-const running: DeadlineInfo = { status: "running", deadline: "2026-12-01", daysLeft: 22, endsOnWeekend: false };
+const running: DeadlineInfo = { status: "running", deadline: "2026-12-01", daysLeft: 22, movedFrom: null };
 
 describe("Field", () => {
   it("links label and input and shows the error with aria-invalid", () => {

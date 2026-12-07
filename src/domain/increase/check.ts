@@ -1,4 +1,5 @@
 import { addDays, daysBetween, type IsoDate } from "../date";
+import { thirtyDayDeadline } from "../deadline/deadline";
 
 /** Hypothekarischer Referenzzinssatz des BWO. Update when the BWO publishes a new rate (quarterly). */
 export const REFERENCE_RATE = { rate: 1.25, since: "2025-09-02" }; // bwo.admin.ch/de/referenzzinssatz, unchanged on 01.12.2026
@@ -23,6 +24,8 @@ export type IncreaseCheck = {
   increaseChf: number;
   increasePct: number;
   deadline: IsoDate;
+  /** The 30th day when it fell on a weekend or holiday (see thirtyDayDeadline); else null. */
+  movedFrom: IsoDate | null;
   daysLeft: number;
   expired: boolean;
   /** nichtig: form or reason missing, the old rent stays; anfechtbar: something else speaks against it. */
@@ -42,7 +45,7 @@ export const allowedByRate = (from: number, to: number) => Math.round(((to - fro
 export function checkIncrease(i: IncreaseInput, today: IsoDate): IncreaseCheck {
   const increaseChf = Math.round((i.newRent - i.oldRent) * 100) / 100;
   const increasePct = Math.round((increaseChf / i.oldRent) * 1000) / 10;
-  const deadline = addDays(i.received, 30); // Art. 270b Abs. 1 OR
+  const { deadline, movedFrom } = thirtyDayDeadline(i.received); // Art. 270b Abs. 1 OR, next working day as for the initial rent
   const left = daysBetween(today, deadline);
   const findings: Finding[] = [];
 
@@ -86,5 +89,5 @@ export function checkIncrease(i: IncreaseInput, today: IsoDate): IncreaseCheck {
       : findings.some((f) => f.status === "unklar")
         ? "unklar"
         : "unauffaellig";
-  return { increaseChf, increasePct, deadline, daysLeft: Math.max(0, left), expired: left < 0, verdict, findings };
+  return { increaseChf, increasePct, deadline, movedFrom, daysLeft: Math.max(0, left), expired: left < 0, verdict, findings };
 }

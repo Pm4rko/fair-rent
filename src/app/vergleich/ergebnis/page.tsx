@@ -44,7 +44,7 @@ const headline: Record<Rating, string> = {
 const signed = (n: number, unit: string) => `${n > 0 ? "+" : n < 0 ? "−" : ""}${Math.abs(n)}${unit}`;
 const signedChf = (n: number) => `${n > 0 ? "+ " : n < 0 ? "− " : ""}${formatChf(Math.abs(n))}`;
 const HONEST =
-  "Vergleich mit dem Durchschnitt aller bestehenden Mietverhältnisse inkl. Genossenschaften (BFS 2024). Neue Mietverträge liegen meist darüber.";
+  "Vergleich mit dem Durchschnitt aller bestehenden Mietverhältnisse inkl. Genossenschaften (BFS 2024). Neue Mietverträge liegen meist darüber. Eine Orientierung, kein rechtlicher Beweis.";
 // With a move-in date the reference already accounts for the tenancy, so the caveat about new contracts no longer applies.
 const HONEST_TENURE = "Vergleich mit Mietverhältnissen gleicher Dauer im Kanton, inkl. Genossenschaften (BFS 2024). Eine Orientierung, kein rechtlicher Beweis.";
 

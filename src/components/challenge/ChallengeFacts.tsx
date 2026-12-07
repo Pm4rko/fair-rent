@@ -10,7 +10,7 @@ import { ListRow } from "@/components/ui/ListRow";
 import { Notice } from "@/components/ui/Notice";
 import { LetterDialog } from "@/components/contract/LetterDialog";
 import type { Assessment } from "@/domain/challenge/assess";
-import { computeChallengeDeadline, daysLeftText, WEEKEND_HINT, type DeadlineInfo } from "@/domain/deadline/deadline";
+import { computeChallengeDeadline, daysLeftText, MOVED_HINT, type DeadlineInfo } from "@/domain/deadline/deadline";
 import { services } from "@/services";
 import { DemoDateHint } from "@/components/DemoDateHint";
 import { formatDateCh, isIsoDate, type IsoDate } from "@/domain/date";
@@ -32,9 +32,9 @@ export function DeadlineCard({ deadline, handover, onAdvice }: { deadline: Deadl
         </p>
         <p className="t-h3 mt-2">Frist: bis {end}</p>
         <p className="t-body-s mt-2 text-ink-2">
-          Das Gesuch muss innert 30 Tagen nach dem Einzug bei der Schlichtungsbehörde sein.
+          Das Gesuch an die Schlichtungsbehörde muss bis dann bei der Post aufgegeben sein.
         </p>
-        {deadline.endsOnWeekend && <p className="mt-2 text-sm/5 font-semibold text-ink">{WEEKEND_HINT}</p>}
+        {deadline.movedFrom && <p className="mt-2 text-sm/5 text-ink">{MOVED_HINT}</p>}
         <DemoDateHint className="mt-3" />
       </section>
     );
@@ -82,7 +82,8 @@ export function AssessmentNotice({ assessment }: { assessment: Assessment }) {
     return (
       <Notice tone="hinweis" title="Eher wenig Gründe für eine Anfechtung">
         Deine Miete ist weniger als 10 % höher als die Vormiete, und eine Zwangslage hast du nicht angegeben. Das Gesuch
-        kannst du trotzdem vorbereiten. Lass dich im Zweifel vorher beraten.
+        kannst du trotzdem vorbereiten. Dann musst du aber zeigen, dass deine Miete über dem Üblichen liegt, in der Regel
+        mit mindestens fünf vergleichbaren Wohnungen. Lass dich im Zweifel vorher beraten.
       </Notice>
     );
   return (

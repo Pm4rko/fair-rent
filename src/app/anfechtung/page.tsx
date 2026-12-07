@@ -1,5 +1,5 @@
 "use client";
-import { CircleCheck, Info, ShieldCheck, Users } from "lucide-react";
+import { CircleCheck, Info, Scale, ShieldCheck, Users } from "lucide-react";
 import { AssessmentNotice, ChallengeFacts, DeadlineCard } from "@/components/challenge/ChallengeFacts";
 import { Page, PageTop } from "@/components/challenge/PageTop";
 import { Skeleton } from "@/components/Skeleton";
@@ -20,6 +20,13 @@ const facts = [
     text: "Eine Kündigung wegen der Anfechtung ist während des Verfahrens anfechtbar – und bis 3 Jahre danach, wenn du weitgehend recht bekommen hast oder ihr euch geeinigt habt (Art. 271a OR).",
   },
   { Icon: Info, cls: "text-green-ink", title: "Miete weiter bezahlen", text: "Bis zum Entscheid zahlst du die vereinbarte Miete." },
+  {
+    // Case law (BGE 123 III 317, 141 III 569, 147 III 431): five comparable flats or a matching official statistic.
+    Icon: Scale,
+    cls: "text-green-ink",
+    title: "Vergleichswohnungen",
+    text: "Ist die Miete deutlich höher als die Vormiete (mehr als 10 %), gilt sie als missbräuchlich, bis die Vermieterin das Gegenteil zeigt. Sonst musst du es zeigen: mit mindestens fünf vergleichbaren Wohnungen im selben Ort oder Quartier (Lage, Grösse, Ausstattung, Zustand, Baujahr) oder einer passenden amtlichen Statistik (Art. 11 VMWG, Bundesgericht). Unser Vergleich ist dafür ein Hinweis, kein Beweis.",
+  },
 ];
 
 function AnfechtungPage() {
