@@ -11,7 +11,6 @@ import { EXPERT_PRICE, useExpertDialog } from "@/components/shell/ExpertDialog";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
-import { FristBanner } from "@/components/ui/FristBanner";
 import { ListRow } from "@/components/ui/ListRow";
 import { cn } from "@/components/ui/cn";
 import { formatDateCh } from "@/domain/date";
@@ -56,9 +55,8 @@ function NaechsteSchrittePage() {
     highlight: running,
     extra: running ? (
       <div className="mt-2 flex flex-col items-start gap-1.5">
-        <span className="lg:hidden">
-          <Badge tone="frist">{daysLeftText(deadline.daysLeft)}</Badge>
-        </span>
+        {/* The step itself carries the deadline: a separate banner on top led to the same page with a second button. */}
+        <Badge tone="frist">{daysLeftText(deadline.daysLeft)}</Badge>
         {deadline.movedFrom && <p className="text-sm/5 text-ink">{MOVED_HINT}</p>}
         <DemoDateHint />
       </div>
@@ -111,16 +109,6 @@ function NaechsteSchrittePage() {
             : "Sortiert nach Dringlichkeit. Du entscheidest."
         }
       />
-      {deadline && running && (
-        <div className="mb-8 hidden lg:block">
-          <FristBanner
-            deadline={deadline}
-            href="/anfechtung"
-            text={`Anfangsmiete anfechten bis ${end} (Art. 270 OR) – das Schlichtungsverfahren ist für dich kostenlos.${deadline.movedFrom ? ` ${MOVED_HINT}` : ""}`}
-          />
-        </div>
-      )}
-
       <div className={columns}>
         <ol className="flex flex-col gap-4 lg:gap-6">
           {steps.map((s, i) => (
