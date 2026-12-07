@@ -70,6 +70,16 @@ describe("validateRentForm – petition (challenge mini-form)", () => {
     expect(r.ok ? null : r.errors.handover).toBe("Bitte gib das Datum der Übergabe an.");
   });
 
+  it("takes a handover from 30 days back to one year ahead", () => {
+    const at = (handover: string) => validateRentForm({ ...petition, handover }, { petition: true, today: "2026-11-09" });
+    expect(at("2026-10-10").ok).toBe(true); // deadline today
+    expect(at("2027-11-09").ok).toBe(true);
+    const old = at("2026-10-09");
+    expect(old.ok ? null : old.errors.handover).toMatch(/mehr als 30 Tage zurück/);
+    const far = at("2027-11-10");
+    expect(far.ok ? null : far.errors.handover).toMatch(/mehr als ein Jahr in der Zukunft/);
+  });
+
   it("fills in Zürich for a bare 80xx PLZ and asks for the place otherwise", () => {
     expect(validateRentForm({ ...petition, location: "8004" }, { petition: true })).toMatchObject({ ok: true, rent: { place: "Zürich" } });
     const r = validateRentForm({ ...petition, location: "3011", canton: "BE" }, { petition: true });

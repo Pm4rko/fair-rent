@@ -1,12 +1,14 @@
 "use client";
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
-import { Clock } from "lucide-react";
+import { Clock, Mail } from "lucide-react";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Chip } from "@/components/ui/Chip";
 import { Field, SelectField } from "@/components/ui/Field";
+import { ListRow } from "@/components/ui/ListRow";
 import { Notice } from "@/components/ui/Notice";
+import { LetterDialog } from "@/components/contract/LetterDialog";
 import type { Assessment } from "@/domain/challenge/assess";
 import { computeChallengeDeadline, daysLeftText, WEEKEND_HINT, type DeadlineInfo } from "@/domain/deadline/deadline";
 import { services } from "@/services";
@@ -15,7 +17,7 @@ import { formatDateCh, isIsoDate, type IsoDate } from "@/domain/date";
 import { formatChf, formatChfDash, parseChf } from "@/domain/money";
 import { hasAddress, isZurich, MAX_RENT, type RentInput } from "@/state/flow";
 import { CANTONS, cantonName } from "@/domain/rent/cantons";
-import { validateRentForm, type RentFormErrors, type RentFormValues } from "@/components/rent/rent-form";
+import { handoverRange, validateRentForm, type RentFormErrors, type RentFormValues } from "@/components/rent/rent-form";
 import { useChallenge } from "./useChallenge";
 
 /** Deadline card (Art. 270 Abs. 1 OR) with the three states from the spec. */
@@ -85,8 +87,9 @@ export function AssessmentNotice({ assessment }: { assessment: Assessment }) {
     );
   return (
     <Notice tone="info" title="Für die Einschätzung fehlt die Vormiete">
-      Die Vormiete ist die Miete, die die Person vor dir bezahlt hat. Sie steht auf dem amtlichen Formular, das du mit
-      dem Mietvertrag erhalten hast (Pflicht u. a. im Kanton Zürich). Hast du kein Formular erhalten, lass dich beraten.
+      Die Vormiete ist die Miete, die die Person vor dir bezahlt hat. In Kantonen mit Formularpflicht, zum Beispiel
+      Zürich, steht sie auf dem amtlichen Formular zum Mietvertrag. Sonst kannst du sie bei der Vermieterin verlangen
+      (Art. 256a Abs. 2 OR). Antwortet sie nicht, hilft dir eine Beratungsstelle weiter.
     </Notice>
   );
 }
@@ -95,9 +98,12 @@ const rowCls = "flex items-center justify-between gap-4 px-4 py-3.5";
 
 /** «Deine Angaben»: shows the facts or, without Mietbeginn/Nettomiete, the inline mini-form. */
 export function ChallengeFacts() {
-  const { state, dispatch, rent, assessment } = useChallenge();
-  // The petition needs Mietbeginn and the flat's address; open the form while either is missing.
-  const complete = !!rent?.handover && !!rent && hasAddress(rent);
+  const { state, dispatch, rent, assessment, deadline, today } = useChallenge();
+  const [letterOpen, setLetterOpen] = useState(false);
+  // A handover more than 30 days back (e.g. an older flat from the comparison) cannot be challenged: not accepted here.
+  const stale = deadline?.status === "expired" ? rent!.handover! : null;
+  // The petition needs a usable Mietbeginn and the flat's address; open the form while either is missing.
+  const complete = !!rent?.handover && !stale && hasAddress(rent);
   const [editing, setEditing] = useState(!complete);
   const [prevText, setPrevText] = useState(state.previousRent ? formatChf(state.previousRent) : "");
   // Same limit as the flow loader, so a stored value never invalidates the session on reload.
@@ -147,9 +153,11 @@ export function ChallengeFacts() {
           )}
         </div>
   
-        {editing || !rent?.handover || !hasAddress(rent) ? (
+        {editing || stale || !rent?.handover || !hasAddress(rent) ? (
           <RentMiniForm
             initial={rent}
+            stale={stale}
+            today={today}
             onSave={(r) => {
               // The mini form has no area or new-build field: keep what the comparison form gave.
               dispatch({ type: "setRent", rent: { ...r, ...(rent?.area ? { area: rent.area } : {}), ...(rent?.newBuild ? { newBuild: true } : {}) } });
@@ -178,8 +186,8 @@ export function ChallengeFacts() {
             </dl>
   
             <Field
-              label="Vormiete laut amtlichem Formular"
-              hint="Die Miete der Person vor dir. Sie steht auf dem amtlichen Formular, das du mit dem Mietvertrag erhalten hast."
+              label="Vormiete pro Monat"
+              hint="Die Miete der Person vor dir. In Kantonen mit Formularpflicht, zum Beispiel Zürich, steht sie auf dem amtlichen Formular zum Mietvertrag. Sonst kannst du sie bei der Vermieterin verlangen (Art. 256a Abs. 2 OR)."
               inputMode="decimal"
               autoComplete="off"
               placeholder="z. B. 1'890"
@@ -187,6 +195,12 @@ export function ChallengeFacts() {
               onChange={(e) => changePrev(e.target.value)}
               error={prevInvalid ? "Bitte gib einen Betrag in CHF ein, z. B. 1'890." : undefined}
             />
+            {!state.previousRent && (
+              <>
+                <ListRow icon={Mail} title="Vormiete anfragen" subtitle="Musterbrief an die Vermieterin" onClick={() => setLetterOpen(true)} />
+                <LetterDialog text={previousRentLetter(rent)} open={letterOpen} onClose={() => setLetterOpen(false)} />
+              </>
+            )}
   
             {assessment?.increaseChf != null && assessment.increasePct != null && (
               <div className={`${rowCls} rounded-[16px] border border-line`}>
@@ -203,8 +217,7 @@ export function ChallengeFacts() {
               <legend className="text-sm/5 font-semibold text-ink">Hast du die Wohnung aus einer Zwangslage gemietet?</legend>
               <p id={hardshipId} className="t-body-s -mt-1 text-muted">
                 Zum Beispiel wegen einer persönlichen Notlage oder weil es am Ort kaum freie Wohnungen gibt.
-                {isZurich(rent) &&
-                  " Im Kanton Zürich herrscht Wohnungsmangel – deshalb gilt dort die Formularpflicht."}
+                {isZurich(rent) && " Im Kanton Zürich herrscht Wohnungsmangel, deshalb gilt dort die Formularpflicht."}
               </p>
               <div className="flex gap-2">
                 <Chip selected={state.hardship === true} onClick={() => setHardship(true)}>
@@ -222,6 +235,18 @@ export function ChallengeFacts() {
   );
 }
 
+/** Art. 256a Abs. 2 OR: every tenant may ask for the previous rent, form duty or not. [ ] marks what we do not know. */
+function previousRentLetter(rent: RentInput): string {
+  const where = `an der [Strasse und Hausnummer] in ${rent.plz ?? ""} ${rent.place ?? ""}`.replace(/\s+/g, " ").trim();
+  const since = rent.handover ? ` per ${formatDateCh(rent.handover)}` : "";
+  return [
+    "Sehr geehrte Damen und Herren",
+    `Ich habe die Wohnung ${where}${since} gemietet. Gestützt auf Art. 256a Abs. 2 OR bitte ich Sie, mir die Höhe des Mietzinses des vorangegangenen Mietverhältnisses mitzuteilen.`,
+    "Für eine allfällige Anfechtung des Anfangsmietzinses habe ich nur 30 Tage Zeit. Ich bitte Sie deshalb um eine rasche Antwort.",
+    "Freundliche Grüsse\n[Name]",
+  ].join("\n\n");
+}
+
 /** Shown while typing, so a past move-in date tells at once whether the 30 days are already over. */
 function handoverHint(value: string): string | undefined {
   if (!isIsoDate(value)) return undefined;
@@ -231,11 +256,12 @@ function handoverHint(value: string): string | undefined {
   return `Frist: bis ${formatDateCh(d.deadline)}.`;
 }
 
-type FormProps = { initial: RentInput | null; onSave: (r: RentInput) => void; onCancel?: () => void };
-function RentMiniForm({ initial, onSave, onCancel }: FormProps) {
+type FormProps = { initial: RentInput | null; stale: IsoDate | null; today: IsoDate; onSave: (r: RentInput) => void; onCancel?: () => void };
+function RentMiniForm({ initial, stale, today, onSave, onCancel }: FormProps) {
   const id = useId();
+  const range = handoverRange(today);
   const [values, setValues] = useState<RentFormValues>({
-    handover: initial?.handover ?? "",
+    handover: stale ? "" : (initial?.handover ?? ""),
     netRent: initial ? String(initial.netRent) : "",
     location: initial?.plz ? `${initial.plz} ${initial.place ?? ""}`.trim() : "",
     rooms: initial ? String(initial.rooms) : "",
@@ -246,7 +272,7 @@ function RentMiniForm({ initial, onSave, onCancel }: FormProps) {
 
   function submit(e: FormEvent) {
     e.preventDefault();
-    const r = validateRentForm(values, { petition: true });
+    const r = validateRentForm(values, { petition: true, today });
     if (r.ok) return onSave(r.rent);
     setErrors(r.errors);
     // Fields in visual order; focus the first invalid one so keyboard and screen-reader users land on the error.
@@ -260,8 +286,14 @@ function RentMiniForm({ initial, onSave, onCancel }: FormProps) {
         Für Frist und Gesuch brauchen wir diese Angaben, auch die Adresse der Wohnung: Das Gesuch geht an die
         Schlichtungsbehörde dort. Die Angaben bleiben nur in diesem Browser.
       </p>
+      {stale && (
+        <Notice tone="hinweis" title={`Mietbeginn ${formatDateCh(stale)}: zu lange her`}>
+          Anfechten kannst du die Anfangsmiete nur innert 30 Tagen nach der Übergabe (Art. 270 OR). Ist das eine andere
+          Wohnung, gib ihren Mietbeginn ein. Sonst sagt dir eine Beratungsstelle, was du noch tun kannst.
+        </Notice>
+      )}
       <div className="grid gap-5 sm:grid-cols-2">
-        <Field id={`${id}-handover`} label="Mietbeginn / Übergabe" type="date" value={values.handover} onChange={set("handover")} hint={handoverHint(values.handover)} error={errors.handover} />
+        <Field id={`${id}-handover`} label="Mietbeginn / Übergabe" type="date" min={range.min} max={range.max} value={values.handover} onChange={set("handover")} hint={handoverHint(values.handover)} error={errors.handover} />
         <Field
           id={`${id}-netRent`}
           label="Nettomiete pro Monat"

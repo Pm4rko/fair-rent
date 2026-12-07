@@ -34,7 +34,7 @@ function AnfechtungPage() {
   const reason = !deadline
     ? "Erfasse zuerst deine Angaben."
     : deadline.status === "expired"
-      ? "Die Frist ist abgelaufen. Eine Beratungsstelle sagt dir, was du jetzt noch tun kannst."
+      ? "Der Mietbeginn liegt mehr als 30 Tage zurück. Gib den Mietbeginn deiner neuen Wohnung ein."
       : !canPrepare
         ? "Ergänze PLZ und Ort der Wohnung: Das Gesuch geht an die Schlichtungsbehörde dort."
         : null;
@@ -63,7 +63,8 @@ function AnfechtungPage() {
         </div>
 
         <div className="contents lg:flex lg:flex-col lg:gap-6">
-          {deadline && rent?.handover && (
+          {/* An expired handover is not accepted (ChallengeFacts says why), so no card counts down from it. */}
+          {deadline && deadline.status !== "expired" && rent?.handover && (
             <div className="order-1">
               <DeadlineCard deadline={deadline} handover={rent.handover} onAdvice={() => open("anfechtung")} />
             </div>

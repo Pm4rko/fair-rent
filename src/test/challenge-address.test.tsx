@@ -67,12 +67,21 @@ describe("preparing the petition (demo today 2026-11-09)", () => {
     expect(await next()).toBeInTheDocument();
   });
 
-  it("closes once the deadline has passed and says so under the date", async () => {
+  it("does not take an expired handover, e.g. an older flat from the comparison", async () => {
     seed({ ...initialFlowState, rent: { ...rent, handover: "2026-09-01" } });
     render(<AnfechtungPage />, { wrapper: Wrapper });
-    expect(await screen.findByText(/Die Frist ist abgelaufen/)).toBeInTheDocument();
+    expect(await screen.findByText("Mietbeginn 01.09.2026: zu lange her")).toBeInTheDocument();
+    expect(screen.getByLabelText("Mietbeginn / Übergabe")).toHaveValue("");
     expect(screen.queryByRole("link", { name: /Gesuch vorbereiten/ })).not.toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "Ändern" }));
-    expect(screen.getByText("Die Frist für die Anfechtung ist am 01.10.2026 abgelaufen.")).toBeInTheDocument();
+  });
+
+  it("refuses a handover more than 30 days back and limits the picker", async () => {
+    seed({ ...initialFlowState, rent: null });
+    render(<AnfechtungPage />, { wrapper: Wrapper });
+    const date = await screen.findByLabelText("Mietbeginn / Übergabe");
+    expect(date).toHaveAttribute("min", "2026-10-10");
+    fireEvent.change(date, { target: { value: "2026-10-09" } });
+    fireEvent.click(screen.getByRole("button", { name: "Angaben übernehmen" }));
+    expect(screen.getByText(/Dieses Datum liegt mehr als 30 Tage zurück/)).toBeInTheDocument();
   });
 });

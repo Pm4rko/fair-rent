@@ -1,4 +1,4 @@
-import { formatDateCh, isIsoDate } from "@/domain/date";
+import { addDays, formatDateCh, isIsoDate, type IsoDate } from "@/domain/date";
 import { formatChf, parseChf } from "@/domain/money";
 import { MAX_AREA, MAX_PLACE, MAX_RENT, MIN_AREA, type RentInput } from "@/state/flow";
 import { isCantonCode } from "@/domain/rent/cantons";
@@ -69,11 +69,14 @@ function parseArea(s: string): number | null {
   return t !== "" && Number.isFinite(n) ? Math.round(n) : null;
 }
 
+/** Handover dates a challenge can still use: from 30 days ago (deadline today) to one year ahead (contract signed early). */
+export const handoverRange = (today: IsoDate) => ({ min: addDays(today, -30), max: addDays(today, 365) });
+
 /** Comparison: rooms, net rent, optional living area and handover (the canton chosen on the map is kept when valid).
  *  `petition`: the challenge mini-form also needs the handover (deadline), PLZ and Ort and the canton (petition address). */
 export function validateRentForm(
   v: RentFormValues,
-  { petition = false } = {},
+  { petition = false, today }: { petition?: boolean; today?: IsoDate } = {},
 ): { ok: true; rent: RentInput } | { ok: false; errors: RentFormErrors } {
   const errors: RentFormErrors = {};
   const rooms = parseRooms(v.rooms);
@@ -84,6 +87,12 @@ export function validateRentForm(
   const handover = v.handover.trim() || null;
   if (handover !== null && !isIsoDate(handover)) errors.handover = "Bitte gib ein gültiges Datum an, z. B. 01.11.2026.";
   if (petition && handover === null) errors.handover = "Bitte gib das Datum der Übergabe an.";
+  // A challenge is only open for 30 days after the handover (Art. 270 Abs. 1 OR): an older date cannot be used.
+  else if (petition && today && handover && isIsoDate(handover)) {
+    const range = handoverRange(today);
+    if (handover < range.min) errors.handover = "Dieses Datum liegt mehr als 30 Tage zurück. Anfechten kannst du nur innert 30 Tagen nach der Übergabe.";
+    else if (handover > range.max) errors.handover = "Bitte prüfe das Datum: Es liegt mehr als ein Jahr in der Zukunft.";
+  }
   const canton = isCantonCode(v.canton) ? v.canton : null;
   let area: number | null = null;
   if (v.area?.trim()) {
