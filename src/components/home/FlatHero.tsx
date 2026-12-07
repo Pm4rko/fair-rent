@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useEffect, useRef, type ReactNode } from "react";
-import { Ruler, TriangleAlert } from "lucide-react";
+import { ChevronDown, Ruler, TriangleAlert } from "lucide-react";
 import path from "./flat-camera.json";
 import { asset } from "@/lib/preview";
 
@@ -50,6 +50,7 @@ export function FlatHero({ children }: { children: ReactNode }) {
   const stage = useRef<HTMLDivElement>(null);
   const shift = useRef<HTMLDivElement>(null);
   const host = useRef<HTMLDivElement>(null);
+  const hint = useRef<HTMLParagraphElement>(null);
 
   useEffect(() => {
     const saveData = (navigator as { connection?: { saveData?: boolean } }).connection?.saveData;
@@ -59,9 +60,11 @@ export function FlatHero({ children }: { children: ReactNode }) {
     // Placed from the first frame, not once three.js has loaded: otherwise the poster jumps up when the model arrives.
     const st = stage.current!;
     const sh = shift.current!;
+    const h = hint.current!;
     let placing = 0;
     const place = () => {
       placing = 0;
+      h.toggleAttribute("data-gone", scrollY > 40); // the hint has done its job once the visitor scrolls
       if (matchMedia("(min-width: 1024px)").matches) return; // desktop: draw() slides the model sideways
       sh.style.translate = phoneShift(st);
     };
@@ -110,6 +113,19 @@ export function FlatHero({ children }: { children: ReactNode }) {
             <div ref={host} className="absolute inset-0 opacity-0 group-data-gl:opacity-100" />
           </div>
         </div>
+
+        {/* Desktop: the flat stands whole beside the headline, the first screen looks finished, and nothing says that
+            scrolling flies the camera. Phones need no hint: the flat is cut off by the tab bar. Still, no bounce. */}
+        <p
+          ref={hint}
+          aria-hidden
+          className="pointer-events-none absolute inset-x-0 top-[calc(100svh-72px-80px)] hidden justify-center transition-opacity duration-300 data-gone:opacity-0 lg:group-data-play/track:flex"
+        >
+          <span className="flex items-center gap-2 rounded-full border border-white/70 bg-white/75 py-2 pr-4 pl-3 text-[15px]/5 font-semibold shadow-float backdrop-blur-xl backdrop-saturate-150 [@media(prefers-reduced-transparency:reduce)]:bg-paper">
+            <ChevronDown size={18} strokeWidth={2} aria-hidden />
+            Scrollen und durch die Wohnung fliegen
+          </span>
+        </p>
 
         {CAPTIONS.map((c) => (
           <div key={c.title} className={`absolute inset-x-0 hidden max-lg:group-data-play/track:block lg:block motion-reduce:lg:hidden ${c.at}`}>
