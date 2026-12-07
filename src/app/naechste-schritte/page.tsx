@@ -7,7 +7,7 @@ import { Skeleton } from "@/components/Skeleton";
 import { columns } from "@/components/layout";
 import { useChallenge } from "@/components/challenge/useChallenge";
 import { cantonName } from "@/domain/rent/cantons";
-import { EXPERT_ANSWER_TIME, useExpertDialog } from "@/components/shell/ExpertDialog";
+import { EXPERT_PRICE, useExpertDialog } from "@/components/shell/ExpertDialog";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
@@ -73,7 +73,7 @@ function NaechsteSchrittePage() {
       key: "reden",
       title: "Mit der Vermieterin reden",
       text: "Ein freundliches Gespräch oder ein Brief klärt vieles. Vorlagen zu einzelnen Klauseln bekommst du in der Vertragsprüfung.",
-      meta: "Aufwand gering · Vorabcheck gratis",
+      meta: "Aufwand gering · gratis",
       cta: "Vertrag prüfen",
       href: "/vertrag",
     },
@@ -89,7 +89,7 @@ function NaechsteSchrittePage() {
       key: "begleitung",
       title: "Begleitung durch FairRent",
       text: "Wir reichen ein, versenden per Einschreiben und behalten alle Fristen im Blick.",
-      meta: `Aufwand gering · ${formatChfDash(prices.begleitung)} einmalig`,
+      meta: `Aufwand gering · ${formatChfDash(prices.begleitung)}, reduziert ${formatChfDash(prices.begleitungReduced)}`,
       cta: "Begleitung wählen",
       onClick: () => {
         dispatch({ type: "setFiling", filing: "begleitung" });
@@ -175,7 +175,7 @@ function NaechsteSchrittePage() {
           <ListRow
             icon={Users}
             title="Lieber mit einem Menschen sprechen?"
-            subtitle={`Fachperson fragen · ${EXPERT_ANSWER_TIME}`}
+            subtitle={`Fachperson fragen · ${EXPERT_PRICE}`}
             onClick={() => open("anfechtung")}
           />
         </aside>

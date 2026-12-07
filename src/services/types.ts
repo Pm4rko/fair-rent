@@ -31,26 +31,31 @@ export interface ContractAnalyzer extends Simulatable {
   analyze(i: ContractInput): Promise<Analysis>;
 }
 
-export type Plan = "details" | "details-expert";
 export type PaymentMethod = "twint" | "card" | "postfinance" | "invoice";
 
 export type PayResult = { status: "paid" } | { status: "failed"; error: string } | { status: "redirect"; url: string };
 
 export interface PaymentProvider extends Simulatable {
-  // "begleitung": challenge accompaniment (screen 09); Plan stays the contract checkout plans only.
+  // What is paid for: the challenge accompaniment, or a donation. The contract check itself is free.
   // "redirect": TWINT/PostFinance-style checkout on the provider's page; the UI navigates there (needs a return page).
-  pay(r: { plan: Plan | "begleitung"; method: PaymentMethod; amountChf: number }): Promise<PayResult>;
+  pay(r: { product: "begleitung" | "spende"; method: PaymentMethod; amountChf: number }): Promise<PayResult>;
 }
 
 export interface ExpertReviewService extends Simulatable {
-  request(r: { topic: "vertrag" | "anfechtung" | "allgemein"; message?: string }): Promise<{ status: "requested"; answerBy: IsoDate }>;
+  // No answer date: the prototype has no experts yet, so it promises none (the Mappe lists finding them as next step).
+  request(r: { topic: "vertrag" | "anfechtung" | "allgemein"; email: string; message?: string; reduced: boolean }): Promise<{ status: "requested" }>;
 }
 
 export interface ReminderService extends Simulatable {
   schedule(r: { deadline: IsoDate; email?: string }): Promise<{ remindOn: IsoDate[] }>;
 }
 
-export const prices = { vorabcheck: 0, details: 19, expertAddon: 20, begleitung: 49 };
+/**
+ * Comparison, contract check and Mietrecht-Hilfe are free (Mappe, Finanzierung). Paid: an expert's review and our
+ * accompaniment. Reduced price, self-declared, for people in training and with a small income: the target group.
+ */
+export const prices = { expert: 29, expertReduced: 15, begleitung: 49, begleitungReduced: 25 };
+export const REDUCED_FOR = "Lernende, Studierende und Personen mit kleinem Einkommen";
 
 export type MailMessage = { to: string; subject: string; text: string; link?: string };
 export interface Mailer extends Simulatable {

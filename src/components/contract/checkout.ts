@@ -1,7 +1,4 @@
-import { prices, type PaymentMethod, type Plan } from "@/services/types";
-
-export const checkoutTotal = (plan: Plan): number =>
-  prices.details + (plan === "details-expert" ? prices.expertAddon : 0);
+import type { PaymentMethod } from "@/services/types";
 
 const methods: Record<PaymentMethod, { title: string; description: string }> = {
   twint: { title: "TWINT", description: "Du bestätigst die Zahlung in der TWINT-App." },

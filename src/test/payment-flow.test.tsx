@@ -10,7 +10,8 @@ import { FlowProvider } from "@/state/FlowProvider";
 import { initialFlowState, STORAGE_KEY, type FlowState } from "@/state/flow";
 
 const push = vi.fn();
-vi.mock("next/navigation", () => ({ useRouter: () => ({ push, back: vi.fn() }), usePathname: () => "/" }));
+const replace = vi.fn();
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push, replace, back: vi.fn() }), usePathname: () => "/" }));
 
 beforeAll(() => {
   HTMLDialogElement.prototype.showModal = function (this: HTMLDialogElement) {
@@ -33,48 +34,35 @@ afterEach(() => {
   cleanup();
   sessionStorage.clear();
   push.mockClear();
+  replace.mockClear();
   vi.restoreAllMocks();
 });
 
-describe("contract checkout", () => {
-  it("paying details + expert orders the expert review and Ergebnis shows the answer date", async () => {
-    seed({ ...initialFlowState, contract: { ...initialFlowState.contract, input: { kind: "sample" }, plan: "details-expert", method: "card" } });
+describe("contract check is free", () => {
+  it("opens the full result without any payment", async () => {
+    seed({ ...initialFlowState, contract: { input: { kind: "sample" } } });
     const pay = vi.spyOn(services.payment, "pay");
-    const request = vi.spyOn(services.expertReview, "request");
     render(<VorabcheckPage />, { wrapper: Wrapper });
-    fireEvent.click(await screen.findByRole("button", { name: /bezahlen/ }));
-    await waitFor(() => expect(push).toHaveBeenCalledWith("/vertrag/ergebnis", { transitionTypes: ["nav-forward"] }));
-    expect(pay).toHaveBeenCalledWith({ plan: "details-expert", method: "card", amountChf: 39 });
-    expect(request).toHaveBeenCalledWith({ topic: "vertrag" });
-    await waitFor(() => expect(stored().contract).toMatchObject({ paid: true, expertAnswerBy: "2026-11-11" }));
-
+    await waitFor(() => expect(replace).toHaveBeenCalledWith("/vertrag/ergebnis"));
     cleanup();
     render(<VertragErgebnisPage />, { wrapper: Wrapper });
-    expect(await screen.findByText("Antwort bis 11.11.2026")).toBeInTheDocument();
+    expect(await screen.findByText(/Klauseln geprüft/)).toBeInTheDocument();
+    expect(pay).not.toHaveBeenCalled();
   });
 
-  it("a failed expert request after payment leaves a retry row on Ergebnis", async () => {
-    seed({ ...initialFlowState, contract: { ...initialFlowState.contract, input: { kind: "sample" }, plan: "details-expert", paid: true } });
-    const request = vi.spyOn(services.expertReview, "request").mockRejectedValueOnce(new Error("offline"));
+  it("asks the expert with e-mail and the reduced price, and promises no answer date", async () => {
+    seed({ ...initialFlowState, contract: { input: { kind: "sample" } } });
+    const request = vi.spyOn(services.expertReview, "request");
     render(<VertragErgebnisPage />, { wrapper: Wrapper });
-    const retry = await screen.findByRole("button", { name: /Fachperson nochmals anfragen/ });
-    fireEvent.click(retry);
-    expect(await screen.findByRole("alert")).toHaveTextContent("nicht gesendet");
-    fireEvent.click(retry);
-    expect(await screen.findByText("Antwort bis 11.11.2026")).toBeInTheDocument();
-    expect(request).toHaveBeenCalledTimes(2);
-  });
-
-  it("a redirect result navigates to the provider instead of unlocking", async () => {
-    seed({ ...initialFlowState, contract: { ...initialFlowState.contract, input: { kind: "sample" } } });
-    vi.spyOn(services.payment, "pay").mockResolvedValueOnce({ status: "redirect", url: "https://pay.example/checkout" });
-    const assign = vi.fn();
-    vi.spyOn(window, "location", "get").mockReturnValue({ ...window.location, assign });
-    render(<VorabcheckPage />, { wrapper: Wrapper });
-    fireEvent.click(await screen.findByRole("button", { name: /bezahlen/ }));
-    await waitFor(() => expect(assign).toHaveBeenCalledWith("https://pay.example/checkout"));
-    expect(stored().contract.paid).toBe(false);
-    expect(push).not.toHaveBeenCalled();
+    fireEvent.click(await screen.findByRole("button", { name: /Von Fachperson prüfen lassen/ }));
+    fireEvent.click(screen.getByRole("button", { name: "Anfrage senden" }));
+    expect(screen.getByText(/Bitte gib deine E-Mail-Adresse an/)).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText("E-Mail für die Antwort"), { target: { value: "mia@beispiel.ch" } });
+    fireEvent.click(screen.getByRole("checkbox", { name: /Reduzierter Preis/ }));
+    fireEvent.click(screen.getByRole("button", { name: "Anfrage senden" }));
+    expect(await screen.findByText("Anfrage gesendet")).toBeInTheDocument();
+    expect(request).toHaveBeenCalledWith({ topic: "vertrag", email: "mia@beispiel.ch", message: undefined, reduced: true });
+    expect(screen.queryByText(/Werktag|Antwort bis/)).toBeNull();
   });
 });
 
@@ -91,8 +79,21 @@ describe("Begleitung", () => {
     fireEvent.click(await screen.findByRole("radio", { name: /PostFinance/ }));
     fireEvent.click(screen.getByRole("button", { name: /Mit Begleitung einreichen/ }));
     await waitFor(() => expect(push).toHaveBeenCalledWith("/anfechtung/bereit", { transitionTypes: ["nav-forward"] }));
-    expect(pay).toHaveBeenCalledWith({ plan: "begleitung", method: "postfinance", amountChf: 49 });
+    expect(pay).toHaveBeenCalledWith({ product: "begleitung", method: "postfinance", amountChf: 49 });
     // The flow is written to storage in an effect after the state update: wait for it rather than race it.
     await waitFor(() => expect(stored().challenge.begleitungPaid).toBe(true));
+  });
+
+  it("charges the reduced price when chosen", async () => {
+    seed({
+      ...initialFlowState,
+      rent: { plz: "8004", place: "Zürich", rooms: 3.5, netRent: 2150, handover: "2026-11-01", canton: "ZH" },
+      challenge: { ...initialFlowState.challenge, filing: "begleitung" },
+    });
+    const pay = vi.spyOn(services.payment, "pay");
+    render(<GesuchPage />, { wrapper: Wrapper });
+    fireEvent.click(await screen.findByRole("checkbox", { name: /Reduzierter Preis/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Mit Begleitung einreichen – CHF 25/ }));
+    await waitFor(() => expect(pay).toHaveBeenCalledWith({ product: "begleitung", method: "twint", amountChf: 25 }));
   });
 });

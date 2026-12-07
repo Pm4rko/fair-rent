@@ -35,8 +35,8 @@ describe("services (demo)", () => {
 
   it("reminders, expert review, payment", async () => {
     expect((await services.reminders.schedule({ deadline: "2026-12-01" })).remindOn).toEqual(["2026-11-22", "2026-11-28"]);
-    expect((await services.expertReview.request({ topic: "vertrag" })).answerBy).toBe("2026-11-11");
-    expect(await services.payment.pay({ plan: "details", method: "twint", amountChf: prices.details })).toEqual({ status: "paid" });
+    expect(await services.expertReview.request({ topic: "vertrag", email: "a@b.ch", reduced: false })).toEqual({ status: "requested" });
+    expect(await services.payment.pay({ product: "begleitung", method: "twint", amountChf: prices.begleitung })).toEqual({ status: "paid" });
   });
 
   it("every service except the BFS rent data is simulated, including the fixed demo clock", () => {

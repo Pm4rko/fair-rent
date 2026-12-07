@@ -15,8 +15,8 @@ describe("FlowProvider", () => {
     sessionStorage.setItem(STORAGE_KEY, "{bad");
     const { result } = renderHook(() => useFlow(), { wrapper });
     expect(result.current.ready).toBe(true);
-    act(() => result.current.dispatch({ type: "paid" }));
-    expect(JSON.parse(sessionStorage.getItem(STORAGE_KEY)!).contract.paid).toBe(true);
+    act(() => result.current.dispatch({ type: "begleitungPaid" }));
+    expect(JSON.parse(sessionStorage.getItem(STORAGE_KEY)!).challenge.begleitungPaid).toBe(true);
   });
   it("works in memory when sessionStorage throws", () => {
     vi.spyOn(window, "sessionStorage", "get").mockImplementation(() => { throw new Error("blocked"); });

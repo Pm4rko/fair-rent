@@ -1,5 +1,4 @@
 import { isIsoDate, type IsoDate } from "@/domain/date";
-import type { PaymentMethod, Plan } from "@/services/types";
 import { isCantonCode, type CantonCode } from "@/domain/rent/cantons";
 
 /** The comparison needs only rooms and net rent; the canton comes from the map; PLZ and place only for the petition. */
@@ -22,7 +21,7 @@ export type FlowState = {
   previousRent: number | null;
   hardship: boolean | null;
   // expertAnswerBy: set once the paid «details-expert» plan has actually been ordered.
-  contract: { input: ContractRef | null; plan: Plan; method: PaymentMethod; paid: boolean; expertAnswerBy: IsoDate | null };
+  contract: { input: ContractRef | null };
   challenge: { filing: "self" | "begleitung"; reminderSet: boolean; begleitungPaid: boolean };
 };
 
@@ -30,7 +29,7 @@ export const initialFlowState: FlowState = {
   rent: null,
   previousRent: null,
   hardship: null,
-  contract: { input: null, plan: "details", method: "twint", paid: false, expertAnswerBy: null },
+  contract: { input: null },
   challenge: { filing: "self", reminderSet: false, begleitungPaid: false },
 };
 
@@ -39,10 +38,6 @@ export type FlowAction =
   | { type: "setCanton"; canton: CantonCode }
   | { type: "setChallengeFacts"; previousRent: number | null; hardship: boolean | null }
   | { type: "setContractInput"; input: ContractRef }
-  | { type: "setPlan"; plan: Plan }
-  | { type: "setMethod"; method: PaymentMethod }
-  | { type: "paid" }
-  | { type: "expertRequested"; answerBy: IsoDate }
   | { type: "clearContract" }
   | { type: "setFiling"; filing: "self" | "begleitung" }
   | { type: "reminderSet" }
@@ -56,10 +51,6 @@ export function flowReducer(s: FlowState, a: FlowAction): FlowState {
     case "setCanton": return s.rent ? { ...s, rent: { ...s.rent, canton: a.canton } } : s;
     case "setChallengeFacts": return { ...s, previousRent: a.previousRent, hardship: a.hardship };
     case "setContractInput": return { ...s, contract: { ...s.contract, input: a.input } };
-    case "setPlan": return { ...s, contract: { ...s.contract, plan: a.plan } };
-    case "setMethod": return { ...s, contract: { ...s.contract, method: a.method } };
-    case "paid": return { ...s, contract: { ...s.contract, paid: true } };
-    case "expertRequested": return { ...s, contract: { ...s.contract, expertAnswerBy: a.answerBy } };
     case "clearContract": return { ...s, contract: initialFlowState.contract };
     case "setFiling": return { ...s, challenge: { ...s.challenge, filing: a.filing } };
     case "reminderSet": return { ...s, challenge: { ...s.challenge, reminderSet: true } };
@@ -90,8 +81,6 @@ const num = (v: unknown, min: number, max = Infinity, minExclusive = false): v i
   typeof v === "number" && Number.isFinite(v) && (minExclusive ? v > min : v >= min) && v <= max;
 const numOrNull = (v: unknown, max = Infinity) => v === null || num(v, 0, max, true);
 const boolOrNull = (v: unknown) => v === null || typeof v === "boolean";
-const PLANS = ["details", "details-expert"];
-const METHODS = ["twint", "card", "postfinance", "invoice"];
 
 // Older sessions (v1) stored plz/place and no canton; missing fields are read as null.
 const optional = (v: unknown, ok: (x: unknown) => boolean) => v === undefined || v === null || ok(v);
@@ -118,8 +107,7 @@ function isFlowState(v: unknown): v is FlowState {
   const c = v.contract, ch = v.challenge;
   return (
     (v.rent === null || validRent(v.rent)) && numOrNull(v.previousRent, MAX_RENT) && boolOrNull(v.hardship) &&
-    validInput(c.input) && PLANS.includes(c.plan as string) && METHODS.includes(c.method as string) && typeof c.paid === "boolean" &&
-    (c.expertAnswerBy === null || (typeof c.expertAnswerBy === "string" && isIsoDate(c.expertAnswerBy))) &&
+    validInput(c.input) &&
     (ch.filing === "self" || ch.filing === "begleitung") && typeof ch.reminderSet === "boolean" && typeof ch.begleitungPaid === "boolean"
   );
 }

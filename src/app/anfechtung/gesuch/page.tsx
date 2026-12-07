@@ -15,7 +15,7 @@ import { Option } from "@/components/ui/Option";
 import { paymentMethodLabel } from "@/components/contract/checkout";
 import { formatChfDash } from "@/domain/money";
 import { services } from "@/services";
-import { prices, type PaymentMethod } from "@/services/types";
+import { prices, REDUCED_FOR, type PaymentMethod } from "@/services/types";
 import { PageTransition } from "@/components/motion/PageTransition";
 
 const top = { back: "/anfechtung", step: 2, title: "Dein Gesuch an die Schlichtungsbehörde" };
@@ -26,6 +26,7 @@ function GesuchPage() {
   const router = useRouter();
   const [pay, setPay] = useState<"idle" | "busy" | "error">("idle");
   const [method, setMethod] = useState<PaymentMethod>("twint");
+  const [reduced, setReduced] = useState(false);
   if (!ready)
     return (
       <Skeleton />
@@ -47,6 +48,7 @@ function GesuchPage() {
 
   const begleitung = state.challenge.filing === "begleitung";
   const paid = state.challenge.begleitungPaid;
+  const price = reduced ? prices.begleitungReduced : prices.begleitung;
   const setFiling = (filing: "self" | "begleitung") => dispatch({ type: "setFiling", filing });
   function download() {
     window.print();
@@ -56,7 +58,7 @@ function GesuchPage() {
   async function payBegleitung() {
     setPay("busy");
     try {
-      const r = await services.payment.pay({ plan: "begleitung", method, amountChf: prices.begleitung });
+      const r = await services.payment.pay({ product: "begleitung", method, amountChf: price });
       if (r.status === "redirect") return window.location.assign(r.url);
       if (r.status !== "paid") return setPay("error");
       dispatch({ type: "begleitungPaid" });
@@ -101,7 +103,7 @@ function GesuchPage() {
                 checked={begleitung}
                 onChange={() => setFiling("begleitung")}
                 title="FairRent reicht ein & begleitet"
-                description="Versand per Einschreiben an die Schlichtungsbehörde, Fristen im Blick."
+                description={`Versand per Einschreiben an die Schlichtungsbehörde, Fristen im Blick. Reduziert ${formatChfDash(prices.begleitungReduced)}.`}
                 price={formatChfDash(prices.begleitung)}
               />
             </fieldset>
@@ -113,6 +115,15 @@ function GesuchPage() {
                 ))}
               </fieldset>
             )}
+            {begleitung && !paid && (
+              <label className="flex min-h-11 items-start gap-3">
+                <input type="checkbox" checked={reduced} onChange={(e) => setReduced(e.target.checked)} className="mt-0.5 size-5 shrink-0 accent-[var(--ink)]" />
+                <span className="t-body-s text-ink-2">
+                  <span className="block font-semibold text-ink">Reduzierter Preis ({formatChfDash(prices.begleitungReduced)})</span>
+                  Für {REDUCED_FOR}. Ohne Nachweis, wir vertrauen dir.
+                </span>
+              </label>
+            )}
             <dl className="divide-y divide-line rounded-[16px] border border-line">
               <div className="flex justify-between gap-4 px-4 py-3.5">
                 <dt className="t-body-s text-ink-2">Schlichtungsverfahren</dt>
@@ -121,12 +132,12 @@ function GesuchPage() {
               {begleitung && (
                 <div className="flex justify-between gap-4 px-4 py-3.5">
                   <dt className="t-body-s text-ink-2">Begleitung FairRent</dt>
-                  <dd className="t-num-m">{formatChfDash(prices.begleitung)}</dd>
+                  <dd className="t-num-m">{formatChfDash(price)}</dd>
                 </div>
               )}
               <div className="flex justify-between gap-4 px-4 py-3.5 text-base/6 font-semibold">
                 <dt>Total</dt>
-                <dd>{formatChfDash(begleitung ? prices.begleitung : 0)}</dd>
+                <dd>{formatChfDash(begleitung ? price : 0)}</dd>
               </div>
             </dl>
             {begleitung && !paid && services.payment.isSimulated && <Notice tone="demo">Testmodus – es wird nichts belastet.</Notice>}
@@ -140,7 +151,7 @@ function GesuchPage() {
             ) : begleitung ? (
               <>
                 <Button variant="primary" arrow={pay !== "busy"} disabled={pay === "busy"} onClick={payBegleitung} className="w-full">
-                  {pay === "busy" ? "Wird bezahlt …" : `Mit Begleitung einreichen – ${formatChfDash(prices.begleitung)}`}
+                  {pay === "busy" ? "Wird bezahlt …" : `Mit Begleitung einreichen – ${formatChfDash(price)}`}
                 </Button>
                 {pay === "error" && (
                   <p role="alert" className="t-body-s text-bad">

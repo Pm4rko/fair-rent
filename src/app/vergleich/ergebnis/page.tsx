@@ -215,7 +215,7 @@ function Result({ rent }: { rent: RentInput }) {
 
         {/* One column of its own: rows of a shared grid would stretch to the map's height. */}
         <div className="flex flex-col gap-5 lg:sticky lg:top-24 lg:self-start">
-          <ListRow icon={FileText} title="Mietvertrag prüfen lassen" subtitle="Auffällige Klauseln finden · Vorabcheck gratis" href="/vertrag" />
+          <ListRow icon={FileText} title="Mietvertrag prüfen lassen" subtitle="Auffällige Klauseln finden · gratis" href="/vertrag" />
           <Feedback />
         </div>
       </div>

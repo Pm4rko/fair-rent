@@ -13,7 +13,7 @@ import { useChallenge } from "@/components/challenge/useChallenge";
 import { hasAddress } from "@/state/flow";
 import { useSignedIn } from "@/lib/use-signed-in";
 import { setReminderAction } from "@/app/konto/actions";
-import { EXPERT_ANSWER_TIME, useExpertDialog } from "@/components/shell/ExpertDialog";
+import { EXPERT_PRICE, useExpertDialog } from "@/components/shell/ExpertDialog";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
@@ -183,7 +183,7 @@ function BereitPage() {
             weitgehend recht bekommen hast oder ihr euch geeinigt habt (Art. 271a OR).
           </Notice>
           <HearingChecklist netRent={rent.netRent} previousRent={state.previousRent} hardship={state.hardship} />
-          <ListRow icon={Users} title="Fragen? Fachperson fragen" subtitle={EXPERT_ANSWER_TIME} onClick={() => open("anfechtung")} />
+          <ListRow icon={Users} title="Fragen? Fachperson fragen" subtitle={EXPERT_PRICE} onClick={() => open("anfechtung")} />
         </aside>
       </div>
       {/* Only visible in print: «PDF erneut herunterladen» prints the same petition as screen 09. */}

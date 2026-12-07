@@ -33,8 +33,16 @@ export default function Datenschutz() {
       <LegalSection title="Mit Konto">
         <p className={p}>
           Wenn du ein Konto erstellst, speichern wir deine E-Mail-Adresse, einen Passwort-Hash, deinen Fortschritt (Vergleich,
-          Stand der Anfechtung, freigeschaltete Vertragsdetails, nie die Vertragsdatei) und gewünschte Fristerinnerungen. Zweck:
+          Stand der Anfechtung, nie die Vertragsdatei) und gewünschte Fristerinnerungen. Zweck:
           dein Fortschritt auf jedem Gerät und, wenn du willst, Erinnerungen an Fristen.
+        </p>
+      </LegalSection>
+      <LegalSection title="Fachperson und Zahlungen">
+        <p className={p}>
+          Fragst du eine Fachperson an, geben wir deine E-Mail-Adresse, deine Nachricht und ob du den reduzierten Preis willst an
+          sie weiter, damit sie dir antworten kann. Bei einer Zahlung (Begleitung, Spende) verarbeitet der Zahlungsanbieter
+          deine Zahlungsdaten, wir erhalten nur Betrag und Bestätigung. Im Testmodus wird nichts weitergeleitet und nichts
+          belastet.
         </p>
       </LegalSection>
       <LegalSection title="Miete teilen">

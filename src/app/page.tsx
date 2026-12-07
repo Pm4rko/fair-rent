@@ -59,7 +59,7 @@ export default function StartPage() {
             eyebrow="Der Vertrag"
             title="Manche Klauseln gelten nicht, auch wenn du unterschrieben hast."
             problem="Ein Mietvertrag kann Bestimmungen enthalten, die vor dem Mietrecht nicht standhalten. Wer sie nicht kennt, hält sich trotzdem daran."
-            fix="Lade deinen Vertrag hoch: Wir markieren auffällige Klauseln und erklären sie in einfacher Sprache. Der Vorabcheck ist gratis."
+            fix="Lade deinen Vertrag hoch: Wir markieren auffällige Klauseln und erklären sie in einfacher Sprache. Die Prüfung ist gratis."
             href="/vertrag"
             cta="Vertrag prüfen"
             tint="bg-yellow-soft"

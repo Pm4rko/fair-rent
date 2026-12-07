@@ -44,7 +44,7 @@ function Opener() {
 }
 
 describe("ExpertDialog", () => {
-  it("sends the request, shows the answer date and resets when reopened", async () => {
+  it("sends the request without promising an answer date and resets when reopened", async () => {
     render(
       <ExpertDialogProvider>
         <Opener />
@@ -52,8 +52,10 @@ describe("ExpertDialog", () => {
     );
     fireEvent.click(screen.getByText("öffnen"));
     expect(screen.getByText("Testmodus – es wird nichts gesendet.")).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText("E-Mail für die Antwort", { selector: "input" }), { target: { value: "mia@beispiel.ch" } });
     fireEvent.click(screen.getByRole("button", { name: /Anfrage senden/ }));
-    expect(await screen.findByText(/Anfrage gesendet – Antwort bis \d{2}\.\d{2}\.\d{4}/)).toBeInTheDocument();
+    expect(await screen.findByText("Anfrage gesendet")).toBeInTheDocument();
+    expect(screen.queryByText(/Antwort bis|Werktag/)).not.toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: "Schliessen", hidden: true }));
     fireEvent.click(screen.getByText("öffnen"));

@@ -3,13 +3,13 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowRight, Lock, Trash2, Users } from "lucide-react";
+import { ArrowRight, HeartHandshake, Lock, Trash2, Users } from "lucide-react";
 import { Badge } from "@/components/ui/Badge";
 import { Card } from "@/components/ui/Card";
 import { ListRow } from "@/components/ui/ListRow";
 import { Notice } from "@/components/ui/Notice";
 import { cn } from "@/components/ui/cn";
-import { EXPERT_ANSWER_TIME, useExpertDialog } from "@/components/shell/ExpertDialog";
+import { EXPERT_PRICE, useExpertDialog } from "@/components/shell/ExpertDialog";
 import { ClauseDetail } from "@/components/contract/ClauseDetail";
 import { AnimatePresence, m } from "motion/react";
 import { ClauseList } from "@/components/contract/ClauseList";
@@ -18,10 +18,8 @@ import { EmptyState } from "@/components/EmptyState";
 import { StepHeader } from "@/components/contract/StepHeader";
 import { columns, frame } from "@/components/layout";
 import { Skeleton } from "@/components/Skeleton";
-import { formatDateCh } from "@/domain/date";
-import { formatChfDash } from "@/domain/money";
 import { services } from "@/services";
-import { prices, type Analysis } from "@/services/types";
+import type { Analysis } from "@/services/types";
 import { contractInput, setContractFiles } from "@/state/contract-file";
 import { useFlow } from "@/state/FlowProvider";
 import { PageTransition } from "@/components/motion/PageTransition";
@@ -32,7 +30,6 @@ function ErgebnisPage() {
   const { state, dispatch, ready } = useFlow();
   const router = useRouter();
   const expert = useExpertDialog();
-  const { paid, plan } = state.contract;
   const ref = state.contract.input;
   const input = contractInput(ref);
   const [result, setResult] = useState<{ for: typeof input; analysis: Analysis | null } | null>(null);
@@ -40,10 +37,9 @@ function ErgebnisPage() {
   const [letterOpen, setLetterOpen] = useState(false);
   const detailRef = useRef<HTMLDivElement>(null);
   const [deleting, setDeleting] = useState(false);
-  const [expertRetry, setExpertRetry] = useState<"idle" | "busy" | "error">("idle");
 
   useEffect(() => {
-    if (!input || !paid) return;
+    if (!input) return;
     let live = true;
     services.contractAnalyzer
       .analyze(input)
@@ -52,14 +48,14 @@ function ErgebnisPage() {
     return () => {
       live = false;
     };
-  }, [input, paid]);
+  }, [input]);
 
   // `deleting`: keep the skeleton until /vertrag has loaded instead of flashing «Noch kein Ergebnis».
   if (!ready || deleting) return <Skeleton />;
-  if (!ref || !paid)
+  if (!ref)
     return (
       <div className={frame}>
-        <EmptyState title="Noch kein Ergebnis" text="Lade zuerst deinen Mietvertrag hoch. Nach dem Gratis-Vorabcheck kannst du die Details freischalten." href="/vertrag" cta="Vertrag hochladen" />
+        <EmptyState title="Noch kein Ergebnis" text="Lade zuerst deinen Mietvertrag hoch. Die Prüfung ist gratis." href="/vertrag" cta="Vertrag hochladen" />
       </div>
     );
   if (!input)
@@ -87,18 +83,6 @@ function ErgebnisPage() {
     if (!window.matchMedia("(min-width: 1024px)").matches) {
       const smooth = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       detailRef.current?.scrollIntoView({ behavior: smooth ? "smooth" : "auto", block: "start" });
-    }
-  }
-
-  async function requestExpert() {
-    if (expertRetry === "busy") return;
-    setExpertRetry("busy");
-    try {
-      const r = await services.expertReview.request({ topic: "vertrag" });
-      dispatch({ type: "expertRequested", answerBy: r.answerBy });
-      setExpertRetry("idle");
-    } catch {
-      setExpertRetry("error");
     }
   }
 
@@ -172,40 +156,23 @@ function ErgebnisPage() {
             </div>
           )}
           <div className="max-lg:order-2">
-            {plan === "details-expert" ? (
-              state.contract.expertAnswerBy ? (
-                <div className="flex flex-col gap-3">
-                  <ListRow icon={Users} title="Fachperson ist angefragt" subtitle={`Antwort bis ${formatDateCh(state.contract.expertAnswerBy)}`} />
-                  {services.expertReview.isSimulated && <Notice tone="demo">Testmodus – es wird nichts gesendet.</Notice>}
-                </div>
-              ) : (
-                <div aria-live="polite" className="flex flex-col gap-3">
-                  <ListRow
-                    icon={Users}
-                    title="Fachperson nochmals anfragen"
-                    subtitle={expertRetry === "busy" ? "Wird gesendet …" : "Die Anfrage ist noch nicht angekommen – bereits bezahlt"}
-                    onClick={requestExpert}
-                  />
-                  {expertRetry === "error" && (
-                    <p role="alert" className="t-body-s text-bad">
-                      Die Anfrage konnte nicht gesendet werden. Bitte versuche es nochmals.
-                    </p>
-                  )}
-                </div>
-              )
-            ) : (
-              <ListRow
-                icon={Users}
-                title="Von Fachperson bestätigen lassen"
-                subtitle={`+ ${formatChfDash(prices.expertAddon)} · ${EXPERT_ANSWER_TIME}`}
-                onClick={() => expert.open("vertrag")}
-              />
-            )}
+            <ListRow icon={Users} title="Von Fachperson prüfen lassen" subtitle={EXPERT_PRICE} onClick={() => expert.open("vertrag")} />
           </div>
           <Link href="/naechste-schritte" className={cn(link, "self-start max-lg:order-5")}>
             <ArrowRight size={18} aria-hidden />
             <span className="ld">Alle nächsten Schritte ansehen</span>
           </Link>
+          {/* The check is free; donations are how users can give something back (Mappe, Finanzierung). */}
+          <p className="t-body-s flex items-start gap-2 text-ink-2 max-lg:order-6">
+            <HeartHandshake size={18} className="mt-0.5 shrink-0 text-green-ink" aria-hidden />
+            <span>
+              Die Prüfung ist gratis. Hat sie dir geholfen?{" "}
+              <Link href="/spenden" className="font-semibold text-green-ink underline underline-offset-2">
+                Unterstütze FairRent mit einer Spende
+              </Link>
+              .
+            </span>
+          </p>
         </div>
       </div>
 

@@ -9,7 +9,7 @@ const mem = () => {
 
 describe("flowReducer", () => {
   it("has the documented defaults", () => {
-    expect(initialFlowState.contract).toMatchObject({ plan: "details", method: "twint", paid: false, input: null, expertAnswerBy: null });
+    expect(initialFlowState.contract).toEqual({ input: null });
     expect(initialFlowState.challenge).toEqual({ filing: "self", reminderSet: false, begleitungPaid: false });
   });
   it("handles every action", () => {
@@ -19,11 +19,6 @@ describe("flowReducer", () => {
     expect([s.previousRent, s.hardship]).toEqual([1890, false]);
     s = flowReducer(s, { type: "setContractInput", input: { kind: "sample" } });
     expect(s.contract.input).toEqual({ kind: "sample" });
-    s = flowReducer(s, { type: "setPlan", plan: "details-expert" });
-    s = flowReducer(s, { type: "setMethod", method: "card" });
-    s = flowReducer(s, { type: "paid" });
-    s = flowReducer(s, { type: "expertRequested", answerBy: "2026-11-11" });
-    expect(s.contract).toMatchObject({ plan: "details-expert", method: "card", paid: true, expertAnswerBy: "2026-11-11" });
     s = flowReducer(s, { type: "setFiling", filing: "begleitung" });
     s = flowReducer(s, { type: "reminderSet" });
     s = flowReducer(s, { type: "begleitungPaid" });
@@ -33,7 +28,6 @@ describe("flowReducer", () => {
   it("clearContract resets only the contract part", () => {
     let s = flowReducer(initialFlowState, { type: "setRent", rent });
     s = flowReducer(s, { type: "setContractInput", input: { kind: "sample" } });
-    s = flowReducer(s, { type: "paid" });
     s = flowReducer(s, { type: "clearContract" });
     expect(s.contract).toEqual(initialFlowState.contract);
     expect(s.rent).toEqual(rent);
@@ -45,7 +39,7 @@ describe("persistence", () => {
     expect(loadFlow({ getItem: () => "{bad" })).toEqual(initialFlowState);
     expect(loadFlow(null)).toEqual(initialFlowState);
     expect(loadFlow({ getItem: () => JSON.stringify({ rent: { plz: 1 } }) })).toEqual(initialFlowState);
-    expect(loadFlow({ getItem: () => JSON.stringify({ ...initialFlowState, contract: { ...initialFlowState.contract, plan: "x" } }) })).toEqual(initialFlowState);
+    expect(loadFlow({ getItem: () => JSON.stringify({ ...initialFlowState, contract: { input: { kind: "x" } } }) })).toEqual(initialFlowState);
     expect(loadFlow({ getItem: () => { throw new Error("denied"); } })).toEqual(initialFlowState);
   });
   it.each([
@@ -63,7 +57,6 @@ describe("persistence", () => {
     ["previousRent over 50'000", { previousRent: 50_001 }],
     ["rooms not in 0.5 steps", { rent: { ...rent, rooms: 3.3 } }],
     ["file name too long", { contract: { ...initialFlowState.contract, input: { kind: "file", name: `${"a".repeat(252)}.pdf`, size: 1 } } }],
-    ["expertAnswerBy no date", { contract: { ...initialFlowState.contract, expertAnswerBy: "morgen" } }],
     ["begleitungPaid missing", { challenge: { filing: "self", reminderSet: false } }],
   ])("rejects out-of-range value: %s", (_n, patch) => {
     const blob = JSON.stringify({ ...initialFlowState, ...patch });
@@ -72,7 +65,6 @@ describe("persistence", () => {
   it("round-trips and saveFlow swallows errors", () => {
     const st = mem();
     let s = flowReducer(initialFlowState, { type: "setRent", rent });
-    s = flowReducer(s, { type: "expertRequested", answerBy: "2026-11-11" });
     s = flowReducer(s, { type: "begleitungPaid" });
     saveFlow(st, s);
     expect(loadFlow(st)).toEqual(s);

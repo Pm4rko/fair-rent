@@ -25,6 +25,6 @@ export const services: {
   // The static preview has no server, so no AI: it keeps the demo. Tests opt in with NEXT_PUBLIC_AI_ANALYSIS.
   contractAnalyzer: IS_PREVIEW || process.env.NEXT_PUBLIC_AI_ANALYSIS === "off" ? new DemoContractAnalyzer(clock) : new AiContractAnalyzer(new DemoContractAnalyzer(clock)),
   payment: new DemoPayment(),
-  expertReview: new DemoExpertReview(clock),
+  expertReview: new DemoExpertReview(),
   reminders: new DemoReminders(),
 };

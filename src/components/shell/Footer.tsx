@@ -16,6 +16,7 @@ const columns: { title: string; links: { label: string; href: string }[]; share?
     title: "FairRent",
     links: [
       { label: "Über uns", href: "/ueber-uns" },
+      { label: "Spenden", href: "/spenden" },
       { label: "Quellen", href: "/quellen" },
     ],
   },
