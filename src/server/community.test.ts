@@ -80,5 +80,5 @@ describe("Miete teilen", () => {
     const rents = stored.map((r) => r.net_rent);
     expect(rents).toHaveLength(20);
     expect(rents).not.toEqual([...rents].sort((a, b) => a - b));
-  }, 20_000); // many inserts on SQLite; under a full parallel run it can pass the 5 s default
+  });
 });
