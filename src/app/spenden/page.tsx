@@ -2,7 +2,7 @@ import { Card } from "@/components/ui/Card";
 import { columns, frame } from "@/components/layout";
 import { PageTransition } from "@/components/motion/PageTransition";
 import { formatChfDash } from "@/domain/money";
-import { prices, REDUCED_FOR } from "@/services/types";
+import { prices } from "@/services/types";
 import { DonateForm } from "./DonateForm";
 
 export const metadata = { title: "Spenden – FairRent" };
@@ -10,8 +10,8 @@ export const metadata = { title: "Spenden – FairRent" };
 // Same split as the Mappe (Finanzierung): free for everyone, paid only where a person works for you.
 const free = ["Miete vergleichen", "Mietvertrag prüfen lassen, mit Erklärung und Musterbrief", "Mietrecht-Hilfe, Fristen und Gesuch"];
 const paid = [
-  { title: "Fachperson prüft nach", price: prices.expert, reduced: prices.expertReduced },
-  { title: "Begleitung bei der Anfechtung", price: prices.begleitung, reduced: prices.begleitungReduced },
+  { title: "Fachperson prüft nach", price: prices.expert },
+  { title: "Begleitung bei der Anfechtung", price: prices.begleitung },
 ];
 
 export default function SpendenPage() {
@@ -41,13 +41,10 @@ export default function SpendenPage() {
                 {paid.map((p) => (
                   <li key={p.title} className="flex items-baseline justify-between gap-4 rounded-[12px] bg-surface px-3.5 py-3">
                     <span className="t-body-s font-semibold text-ink">{p.title}</span>
-                    <span className="t-body-s shrink-0 text-right text-ink-2">
-                      <span className="font-semibold text-ink">{formatChfDash(p.price)}</span>, reduziert {formatChfDash(p.reduced)}
-                    </span>
+                    <span className="t-body-s shrink-0 font-semibold text-ink">{formatChfDash(p.price)}</span>
                   </li>
                 ))}
               </ul>
-              <p className="t-body-s mt-3 text-ink-2">Reduziert für {REDUCED_FOR}, ohne Nachweis.</p>
             </Card>
             <Card as="section">
               <h2 className="t-h3">Wofür wir Geld brauchen</h2>

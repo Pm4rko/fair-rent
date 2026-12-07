@@ -7,11 +7,11 @@ import { Dialog } from "@/components/ui/Dialog";
 import { Field } from "@/components/ui/Field";
 import { Notice } from "@/components/ui/Notice";
 import { services } from "@/services";
-import { prices, REDUCED_FOR } from "@/services/types";
+import { prices } from "@/services/types";
 import { formatChfDash } from "@/domain/money";
 
 /** Shown wherever an expert is offered. No answer time: the prototype has no experts yet and promises none. */
-export const EXPERT_PRICE = `${formatChfDash(prices.expert)}, reduziert ${formatChfDash(prices.expertReduced)}`;
+export const EXPERT_PRICE = formatChfDash(prices.expert);
 
 type Topic = "vertrag" | "anfechtung" | "allgemein";
 type Ctx = { open: (topic?: Topic) => void };
@@ -42,7 +42,7 @@ export function ExpertDialogProvider({ children }: { children: ReactNode }) {
 }
 
 const facts = [
-  `${formatChfDash(prices.expert)}, reduziert ${formatChfDash(prices.expertReduced)} für ${REDUCED_FOR}.`,
+  `Preis: ${formatChfDash(prices.expert)}.`,
   "Verrechnet wird erst, wenn eine Fachperson deine Anfrage annimmt.",
   "Gratis-Alternative: Mieterverband (für Mitglieder) oder eine Beratungsstelle in deinem Kanton.",
 ];
@@ -52,7 +52,6 @@ function ExpertForm({ topic, onCancel }: { topic: Topic; onCancel: () => void })
   const [email, setEmail] = useState("");
   const [emailError, setEmailError] = useState<string | undefined>();
   const [message, setMessage] = useState("");
-  const [reduced, setReduced] = useState(false);
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
   const [sent, setSent] = useState(false);
@@ -65,7 +64,7 @@ function ExpertForm({ topic, onCancel }: { topic: Topic; onCancel: () => void })
     setBusy(true);
     setFailed(false);
     try {
-      await services.expertReview.request({ topic, email: email.trim(), message: message.trim() || undefined, reduced });
+      await services.expertReview.request({ topic, email: email.trim(), message: message.trim() || undefined });
       setSent(true);
     } catch {
       setFailed(true);
@@ -106,13 +105,6 @@ function ExpertForm({ topic, onCancel }: { topic: Topic; onCancel: () => void })
               className="t-body w-full resize-y rounded-input border border-edge bg-paper px-4 py-3 text-ink transition-colors duration-100 hover:border-ink focus:border-green-ink"
             />
           </div>
-          <label className="flex min-h-11 items-start gap-3">
-            <input type="checkbox" checked={reduced} onChange={(e) => setReduced(e.target.checked)} className="mt-0.5 size-5 shrink-0 accent-[var(--ink)]" />
-            <span className="t-body-s text-ink-2">
-              <span className="block font-semibold text-ink">Reduzierter Preis ({formatChfDash(prices.expertReduced)})</span>
-              Für {REDUCED_FOR}. Ohne Nachweis, wir vertrauen dir.
-            </span>
-          </label>
           {services.expertReview.isSimulated && <Notice tone="demo">Testmodus – es wird nichts gesendet.</Notice>}
           {failed && (
             <p role="alert" className="t-body-s text-bad">

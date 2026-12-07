@@ -89,7 +89,7 @@ function NaechsteSchrittePage() {
       key: "begleitung",
       title: "Begleitung durch FairRent",
       text: "Wir reichen ein, versenden per Einschreiben und behalten alle Fristen im Blick.",
-      meta: `Aufwand gering · ${formatChfDash(prices.begleitung)}, reduziert ${formatChfDash(prices.begleitungReduced)}`,
+      meta: `Aufwand gering · ${formatChfDash(prices.begleitung)} einmalig`,
       cta: "Begleitung wählen",
       onClick: () => {
         dispatch({ type: "setFiling", filing: "begleitung" });

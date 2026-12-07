@@ -43,19 +43,15 @@ export interface PaymentProvider extends Simulatable {
 
 export interface ExpertReviewService extends Simulatable {
   // No answer date: the prototype has no experts yet, so it promises none (the Mappe lists finding them as next step).
-  request(r: { topic: "vertrag" | "anfechtung" | "allgemein"; email: string; message?: string; reduced: boolean }): Promise<{ status: "requested" }>;
+  request(r: { topic: "vertrag" | "anfechtung" | "allgemein"; email: string; message?: string }): Promise<{ status: "requested" }>;
 }
 
 export interface ReminderService extends Simulatable {
   schedule(r: { deadline: IsoDate; email?: string }): Promise<{ remindOn: IsoDate[] }>;
 }
 
-/**
- * Comparison, contract check and Mietrecht-Hilfe are free (Mappe, Finanzierung). Paid: an expert's review and our
- * accompaniment. Reduced price, self-declared, for people in training and with a small income: the target group.
- */
-export const prices = { expert: 29, expertReduced: 15, begleitung: 49, begleitungReduced: 25 };
-export const REDUCED_FOR = "Lernende, Studierende und Personen mit kleinem Einkommen";
+/** Comparison, contract check and Mietrecht-Hilfe are free (Mappe, Finanzierung). Paid: an expert's review and our accompaniment. */
+export const prices = { expert: 29, begleitung: 49 };
 
 export type MailMessage = { to: string; subject: string; text: string; link?: string };
 export interface Mailer extends Simulatable {

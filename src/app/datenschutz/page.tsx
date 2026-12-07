@@ -39,8 +39,7 @@ export default function Datenschutz() {
       </LegalSection>
       <LegalSection title="Fachperson und Zahlungen">
         <p className={p}>
-          Fragst du eine Fachperson an, geben wir deine E-Mail-Adresse, deine Nachricht und ob du den reduzierten Preis willst an
-          sie weiter, damit sie dir antworten kann. Bei einer Zahlung (Begleitung, Spende) verarbeitet der Zahlungsanbieter
+          Fragst du eine Fachperson an, geben wir deine E-Mail-Adresse und deine Nachricht an sie weiter, damit sie dir antworten kann. Bei einer Zahlung (Begleitung, Spende) verarbeitet der Zahlungsanbieter
           deine Zahlungsdaten, wir erhalten nur Betrag und Bestätigung. Im Testmodus wird nichts weitergeleitet und nichts
           belastet.
         </p>

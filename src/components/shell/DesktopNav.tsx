@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { MessageCircleQuestionMark } from "lucide-react";
+import { HeartHandshake, MessageCircleQuestionMark } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { cn } from "@/components/ui/cn";
 import { useExpertDialog } from "./ExpertDialog";
@@ -12,12 +12,13 @@ import { activeKey, navItems } from "./nav-items";
 
 /** Top bar: full link nav from 1024 px, below that logo + round «Fachperson» button (tabs live in TabBar). */
 export function DesktopNav() {
-  const current = activeKey(usePathname());
+  const path = usePathname();
+  const current = activeKey(path);
   const { open } = useExpertDialog();
 
   return (
     <header className="site-header glass sticky top-0 z-30 border-b border-line [view-transition-name:site-header]">
-      <div className="mx-auto flex h-14 w-full max-w-(--page) items-center justify-between gap-6 px-4 lg:h-[72px] lg:px-8">
+      <div className="mx-auto flex h-14 w-full max-w-(--page) items-center justify-between gap-4 px-4 lg:h-[72px] lg:px-8 xl:gap-6">
         <Logo />
         <nav aria-label="Hauptnavigation" className="hidden lg:block">
           <ul className="flex items-center gap-1">
@@ -47,6 +48,15 @@ export function DesktopNav() {
         </nav>
         {/* Wrapper toggles visibility: `hidden` on the Button itself would compete with its own `inline-flex`. */}
         <div className="hidden items-center gap-2 lg:flex">
+          {/* Donations keep FairRent free (Mappe, Finanzierung): on every page, not only in the footer. Text from xl, where it fits. */}
+          <Link
+            href="/spenden"
+            aria-current={path === "/spenden" ? "page" : undefined}
+            className="group inline-flex h-11 items-center gap-2 rounded-full px-3 text-[15px]/5 font-semibold text-green-ink hover:bg-green-soft/50"
+          >
+            <HeartHandshake size={20} strokeWidth={2} aria-hidden />
+            <span className="max-xl:sr-only">Spenden</span>
+          </Link>
           <AccountButton />
           <Button variant="secondary" size="m" onClick={() => open()}>
             <MessageCircleQuestionMark size={18} strokeWidth={2} aria-hidden />
@@ -54,6 +64,9 @@ export function DesktopNav() {
           </Button>
         </div>
         <div className="flex items-center gap-2 lg:hidden">
+          <Link href="/spenden" aria-label="Spenden" className="tap grid size-11 place-items-center rounded-full bg-green-soft text-green-ink hover:bg-green-soft/70">
+            <HeartHandshake size={20} strokeWidth={2} aria-hidden />
+          </Link>
           <AccountButton compact />
           <button
             type="button"

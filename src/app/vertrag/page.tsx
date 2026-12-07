@@ -12,7 +12,7 @@ import { columns, frame } from "@/components/layout";
 import { Skeleton } from "@/components/Skeleton";
 import { formatChfDash } from "@/domain/money";
 import { services } from "@/services";
-import { prices, REDUCED_FOR } from "@/services/types";
+import { prices } from "@/services/types";
 import { setContractFiles } from "@/state/contract-file";
 import { useFlow } from "@/state/FlowProvider";
 import type { ContractRef } from "@/state/flow";
@@ -20,7 +20,7 @@ import { PageTransition } from "@/components/motion/PageTransition";
 
 const costs = [
   { title: "KI-Prüfung", text: "Auffällige Klauseln, Erklärung, Gesetzesartikel und Musterbrief", price: "Gratis", free: true },
-  { title: "Fachperson prüft nach", text: `Reduziert ${formatChfDash(prices.expertReduced)} für ${REDUCED_FOR}`, price: formatChfDash(prices.expert) },
+  { title: "Fachperson prüft nach", text: "Eine Mietrechts-Fachperson prüft die Einschätzung", price: formatChfDash(prices.expert) },
 ];
 
 const steps = [

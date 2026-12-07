@@ -2,7 +2,7 @@
 import { IS_PREVIEW } from "@/lib/preview";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { Check, ChevronDown, FileText, Info } from "lucide-react";
+import { Check, ChevronDown, FileText, HeartHandshake, Info } from "lucide-react";
 import { SelectField } from "@/components/ui/Field";
 import { AnimatePresence, m } from "motion/react";
 import { TrafficScale } from "@/components/rent/TrafficScale";
@@ -216,6 +216,7 @@ function Result({ rent }: { rent: RentInput }) {
         {/* One column of its own: rows of a shared grid would stretch to the map's height. */}
         <div className="flex flex-col gap-5 lg:sticky lg:top-24 lg:self-start">
           <ListRow icon={FileText} title="Mietvertrag prüfen lassen" subtitle="Auffällige Klauseln finden · gratis" href="/vertrag" />
+          <ListRow icon={HeartHandshake} title="FairRent unterstützen" subtitle="Der Vergleich ist gratis. Hilft er dir? Spende etwas." href="/spenden" />
           <Feedback />
         </div>
       </div>

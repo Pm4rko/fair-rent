@@ -1,11 +1,12 @@
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, HeartHandshake } from "lucide-react";
 import type { ReactNode } from "react";
 import { FlatHero } from "@/components/home/FlatHero";
 import { RentExplorer } from "@/components/home/RentExplorer";
 import { QuickRentForm } from "@/components/rent/RentForm";
 import { TrafficScale } from "@/components/rent/TrafficScale";
 import { PageTransition } from "@/components/motion/PageTransition";
+import { Button } from "@/components/ui/Button";
 import { cn } from "@/components/ui/cn";
 import { articles, type Article } from "@/content/articles";
 
@@ -92,6 +93,27 @@ export default function StartPage() {
             </li>
           ))}
         </ul>
+      </section>
+
+      {/* Free for everyone, paid only where a person works (Mappe, Finanzierung): donations get their own place. */}
+      <section aria-labelledby="spenden" className={cn(wrap, "pb-16 lg:pb-24")}>
+        <div className="flex flex-col gap-6 rounded-[28px] bg-yellow-soft p-6 lg:flex-row lg:items-center lg:gap-12 lg:p-12">
+          <span className="grid size-16 shrink-0 place-items-center rounded-full bg-paper text-green-ink lg:size-20" aria-hidden>
+            <HeartHandshake size={36} strokeWidth={1.75} />
+          </span>
+          <div className="flex-1">
+            <h2 id="spenden" className="t-h2">
+              FairRent bleibt gratis
+            </h2>
+            <p className="mt-3 max-w-[60ch] text-lg/7 text-ink-2">
+              Vergleich, Vertragsprüfung und Mietrecht-Hilfe kosten dich nichts. Hat FairRent dir geholfen, hilft eine Spende,
+              dass es so bleibt.
+            </p>
+          </div>
+          <Button variant="primary" arrow href="/spenden" className="w-full lg:w-auto">
+            Jetzt spenden
+          </Button>
+        </div>
       </section>
     </PageTransition>
   );

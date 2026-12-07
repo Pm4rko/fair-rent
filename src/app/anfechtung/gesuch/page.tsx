@@ -15,7 +15,7 @@ import { Option } from "@/components/ui/Option";
 import { paymentMethodLabel } from "@/components/contract/checkout";
 import { formatChfDash } from "@/domain/money";
 import { services } from "@/services";
-import { prices, REDUCED_FOR, type PaymentMethod } from "@/services/types";
+import { prices, type PaymentMethod } from "@/services/types";
 import { PageTransition } from "@/components/motion/PageTransition";
 
 const top = { back: "/anfechtung", step: 2, title: "Dein Gesuch an die Schlichtungsbehörde" };
@@ -26,7 +26,6 @@ function GesuchPage() {
   const router = useRouter();
   const [pay, setPay] = useState<"idle" | "busy" | "error">("idle");
   const [method, setMethod] = useState<PaymentMethod>("twint");
-  const [reduced, setReduced] = useState(false);
   if (!ready)
     return (
       <Skeleton />
@@ -48,7 +47,7 @@ function GesuchPage() {
 
   const begleitung = state.challenge.filing === "begleitung";
   const paid = state.challenge.begleitungPaid;
-  const price = reduced ? prices.begleitungReduced : prices.begleitung;
+  const price = prices.begleitung;
   const setFiling = (filing: "self" | "begleitung") => dispatch({ type: "setFiling", filing });
   function download() {
     window.print();
@@ -103,7 +102,7 @@ function GesuchPage() {
                 checked={begleitung}
                 onChange={() => setFiling("begleitung")}
                 title="FairRent reicht ein & begleitet"
-                description={`Versand per Einschreiben an die Schlichtungsbehörde, Fristen im Blick. Reduziert ${formatChfDash(prices.begleitungReduced)}.`}
+                description="Versand per Einschreiben an die Schlichtungsbehörde, Fristen im Blick."
                 price={formatChfDash(prices.begleitung)}
               />
             </fieldset>
@@ -114,15 +113,6 @@ function GesuchPage() {
                   <Option key={m} name="method" value={m} checked={method === m} onChange={() => setMethod(m)} {...paymentMethodLabel(m)} />
                 ))}
               </fieldset>
-            )}
-            {begleitung && !paid && (
-              <label className="flex min-h-11 items-start gap-3">
-                <input type="checkbox" checked={reduced} onChange={(e) => setReduced(e.target.checked)} className="mt-0.5 size-5 shrink-0 accent-[var(--ink)]" />
-                <span className="t-body-s text-ink-2">
-                  <span className="block font-semibold text-ink">Reduzierter Preis ({formatChfDash(prices.begleitungReduced)})</span>
-                  Für {REDUCED_FOR}. Ohne Nachweis, wir vertrauen dir.
-                </span>
-              </label>
             )}
             <dl className="divide-y divide-line rounded-[16px] border border-line">
               <div className="flex justify-between gap-4 px-4 py-3.5">

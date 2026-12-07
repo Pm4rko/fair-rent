@@ -50,7 +50,7 @@ describe("contract check is free", () => {
     expect(pay).not.toHaveBeenCalled();
   });
 
-  it("asks the expert with e-mail and the reduced price, and promises no answer date", async () => {
+  it("asks the expert with an e-mail and promises no answer date", async () => {
     seed({ ...initialFlowState, contract: { input: { kind: "sample" } } });
     const request = vi.spyOn(services.expertReview, "request");
     render(<VertragErgebnisPage />, { wrapper: Wrapper });
@@ -58,10 +58,9 @@ describe("contract check is free", () => {
     fireEvent.click(screen.getByRole("button", { name: "Anfrage senden" }));
     expect(screen.getByText(/Bitte gib deine E-Mail-Adresse an/)).toBeInTheDocument();
     fireEvent.change(screen.getByLabelText("E-Mail für die Antwort"), { target: { value: "mia@beispiel.ch" } });
-    fireEvent.click(screen.getByRole("checkbox", { name: /Reduzierter Preis/ }));
     fireEvent.click(screen.getByRole("button", { name: "Anfrage senden" }));
     expect(await screen.findByText("Anfrage gesendet")).toBeInTheDocument();
-    expect(request).toHaveBeenCalledWith({ topic: "vertrag", email: "mia@beispiel.ch", message: undefined, reduced: true });
+    expect(request).toHaveBeenCalledWith({ topic: "vertrag", email: "mia@beispiel.ch", message: undefined });
     expect(screen.queryByText(/Werktag|Antwort bis/)).toBeNull();
   });
 });
@@ -82,18 +81,5 @@ describe("Begleitung", () => {
     expect(pay).toHaveBeenCalledWith({ product: "begleitung", method: "postfinance", amountChf: 49 });
     // The flow is written to storage in an effect after the state update: wait for it rather than race it.
     await waitFor(() => expect(stored().challenge.begleitungPaid).toBe(true));
-  });
-
-  it("charges the reduced price when chosen", async () => {
-    seed({
-      ...initialFlowState,
-      rent: { plz: "8004", place: "Zürich", rooms: 3.5, netRent: 2150, handover: "2026-11-01", canton: "ZH" },
-      challenge: { ...initialFlowState.challenge, filing: "begleitung" },
-    });
-    const pay = vi.spyOn(services.payment, "pay");
-    render(<GesuchPage />, { wrapper: Wrapper });
-    fireEvent.click(await screen.findByRole("checkbox", { name: /Reduzierter Preis/ }));
-    fireEvent.click(screen.getByRole("button", { name: /Mit Begleitung einreichen – CHF 25/ }));
-    await waitFor(() => expect(pay).toHaveBeenCalledWith({ product: "begleitung", method: "twint", amountChf: 25 }));
   });
 });

@@ -35,7 +35,7 @@ describe("services (demo)", () => {
 
   it("reminders, expert review, payment", async () => {
     expect((await services.reminders.schedule({ deadline: "2026-12-01" })).remindOn).toEqual(["2026-11-22", "2026-11-28"]);
-    expect(await services.expertReview.request({ topic: "vertrag", email: "a@b.ch", reduced: false })).toEqual({ status: "requested" });
+    expect(await services.expertReview.request({ topic: "vertrag", email: "a@b.ch" })).toEqual({ status: "requested" });
     expect(await services.payment.pay({ product: "begleitung", method: "twint", amountChf: prices.begleitung })).toEqual({ status: "paid" });
   });
 
