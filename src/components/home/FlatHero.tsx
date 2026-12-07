@@ -105,7 +105,8 @@ export function FlatHero({ children }: { children: ReactNode }) {
         <div ref={stage} aria-hidden className={`relative aspect-[4/3] overflow-hidden sm:aspect-[16/10] ${play} lg:sticky lg:top-[72px] lg:aspect-auto lg:h-[calc(100svh-72px)]`}>
           <div ref={shift} className="group absolute inset-0 lg:translate-x-[20%]">
             {/* Phones: object-contain, scaled to the 6:5 frame the live model uses (the poster is transparent round the model). */}
-            <Image src={asset("/3d/flat-poster.webp")} alt="" fill preload sizes="100vw" className="object-contain group-data-gl:opacity-0 max-lg:scale-[1.3333] lg:object-cover" />
+            {/* unoptimized: the file is already a tuned WebP; the optimizer re-encoded it at q75 and it looked blocky. */}
+            <Image src={asset("/3d/flat-poster.webp")} alt="" fill preload unoptimized className="object-contain group-data-gl:opacity-0 max-lg:scale-[1.3333] lg:object-cover" />
             <div ref={host} className="absolute inset-0 opacity-0 group-data-gl:opacity-100" />
           </div>
         </div>
