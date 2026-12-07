@@ -119,11 +119,10 @@ export function FlatHero({ children }: { children: ReactNode }) {
         <p
           ref={hint}
           aria-hidden
-          className="pointer-events-none absolute inset-x-0 top-[calc(100svh-72px-80px)] hidden justify-center transition-opacity duration-300 data-gone:opacity-0 lg:group-data-play/track:flex"
+          className="pointer-events-none absolute inset-x-0 top-[calc(100svh-72px-84px)] hidden justify-center transition-opacity duration-300 data-gone:opacity-0 lg:group-data-play/track:flex"
         >
-          <span className="flex items-center gap-2 rounded-full border border-white/70 bg-white/75 py-2 pr-4 pl-3 text-[15px]/5 font-semibold shadow-float backdrop-blur-xl backdrop-saturate-150 [@media(prefers-reduced-transparency:reduce)]:bg-paper">
-            <ChevronDown size={18} strokeWidth={2} aria-hidden />
-            Scrollen und durch die Wohnung fliegen
+          <span className="grid size-11 place-items-center rounded-full border border-white/70 bg-white/75 shadow-float backdrop-blur-xl backdrop-saturate-150 [@media(prefers-reduced-transparency:reduce)]:bg-paper">
+            <ChevronDown size={22} strokeWidth={2} aria-hidden />
           </span>
         </p>
 
