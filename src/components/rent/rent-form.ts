@@ -55,7 +55,7 @@ export function summarise(key: StepKey, v: RentFormValues, newBuild = false): st
   return newBuild ? `${date} · Neubau` : date;
 }
 
-function parseRooms(s: string): number | null {
+export function parseRooms(s: string): number | null {
   const t = s.trim().replace(",", ".");
   if (t === "5+") return 5.5;
   const n = Number(t);
@@ -63,7 +63,7 @@ function parseRooms(s: string): number | null {
 }
 
 /** «78», «78.5», «78 m²»: whole or decimal square metres; null when it is not a number. */
-function parseArea(s: string): number | null {
+export function parseArea(s: string): number | null {
   const t = s.trim().replace(/\s*m(²|2)$/i, "").replace(",", ".");
   const n = Number(t);
   return t !== "" && Number.isFinite(n) ? Math.round(n) : null;

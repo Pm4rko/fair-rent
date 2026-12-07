@@ -192,6 +192,8 @@ function BereitPage() {
         previousRent={state.previousRent}
         hardship={state.hardship}
         today={today}
+        comparables={state.challenge.comparables}
+        builtYear={state.challenge.builtYear}
         className="hidden print:block"
       />
     </Page>

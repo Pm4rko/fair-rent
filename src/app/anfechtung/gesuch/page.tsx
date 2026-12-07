@@ -75,7 +75,7 @@ function GesuchPage() {
       />
       <div className={columns}>
         <div className="flex flex-col gap-6">
-          <PetitionPreview rent={{ ...rent, handover: rent.handover }} previousRent={state.previousRent} hardship={state.hardship} today={today} />
+          <PetitionPreview rent={{ ...rent, handover: rent.handover }} previousRent={state.previousRent} hardship={state.hardship} today={today} comparables={state.challenge.comparables} builtYear={state.challenge.builtYear} />
           <Notice tone="info">
             Viele Schlichtungsbehörden haben ein eigenes Formular. Du kannst die Angaben aus diesem Gesuch dort übernehmen –
             der Inhalt bleibt gleich.

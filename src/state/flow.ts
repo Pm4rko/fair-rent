@@ -1,5 +1,6 @@
 import { isIsoDate, type IsoDate } from "@/domain/date";
 import { isCantonCode, type CantonCode } from "@/domain/rent/cantons";
+import { MAX_COMPARABLES, type Comparable } from "@/domain/challenge/comparables";
 
 /** The comparison needs only rooms and net rent; the canton comes from the map; PLZ and place only for the petition. */
 export type RentInput = {
@@ -22,7 +23,8 @@ export type FlowState = {
   hardship: boolean | null;
   // expertAnswerBy: set once the paid «details-expert» plan has actually been ordered.
   contract: { input: ContractRef | null };
-  challenge: { filing: "self" | "begleitung"; reminderSet: boolean; begleitungPaid: boolean };
+  // comparables, builtYear: optional proof for the challenge (Art. 11 VMWG); older sessions have neither.
+  challenge: { filing: "self" | "begleitung"; reminderSet: boolean; begleitungPaid: boolean; comparables: Comparable[]; builtYear: number | null };
 };
 
 export const initialFlowState: FlowState = {
@@ -30,7 +32,7 @@ export const initialFlowState: FlowState = {
   previousRent: null,
   hardship: null,
   contract: { input: null },
-  challenge: { filing: "self", reminderSet: false, begleitungPaid: false },
+  challenge: { filing: "self", reminderSet: false, begleitungPaid: false, comparables: [], builtYear: null },
 };
 
 export type FlowAction =
@@ -42,6 +44,8 @@ export type FlowAction =
   | { type: "setFiling"; filing: "self" | "begleitung" }
   | { type: "reminderSet" }
   | { type: "begleitungPaid" }
+  | { type: "setComparables"; comparables: Comparable[] }
+  | { type: "setBuiltYear"; builtYear: number | null }
   | { type: "reset" }
   | { type: "replace"; state: FlowState };
 
@@ -55,6 +59,8 @@ export function flowReducer(s: FlowState, a: FlowAction): FlowState {
     case "setFiling": return { ...s, challenge: { ...s.challenge, filing: a.filing } };
     case "reminderSet": return { ...s, challenge: { ...s.challenge, reminderSet: true } };
     case "begleitungPaid": return { ...s, challenge: { ...s.challenge, begleitungPaid: true } };
+    case "setComparables": return { ...s, challenge: { ...s.challenge, comparables: a.comparables } };
+    case "setBuiltYear": return { ...s, challenge: { ...s.challenge, builtYear: a.builtYear } };
     case "reset": return initialFlowState;
     case "replace": return a.state;
   }
@@ -68,6 +74,9 @@ export const MAX_PLACE = 100;
 export const MIN_AREA = 10;
 export const MAX_AREA = 400;
 const MAX_FILE_NAME = 255;
+export const MAX_ADDRESS = 120;
+/** Building years the forms accept: old town houses to flats still being built. */
+export const yearRange = (today: IsoDate) => ({ min: 1500, max: Number(today.slice(0, 4)) + 3 });
 
 export const hasRentInput = (s: FlowState): s is FlowState & { rent: RentInput } => s.rent !== null;
 /** The petition needs the flat's PLZ and place. */
@@ -97,6 +106,19 @@ function validRent(r: unknown): boolean {
     (r.handover === null || (typeof r.handover === "string" && isIsoDate(r.handover)))
   );
 }
+const validYear = (y: unknown) => num(y, 1500, 2200) && Number.isInteger(y);
+function validComparable(c: unknown): boolean {
+  return (
+    isObj(c) &&
+    typeof c.address === "string" && c.address.length > 0 && c.address.length <= MAX_ADDRESS &&
+    typeof c.plz === "string" && /^[1-9]\d{3}$/.test(c.plz) &&
+    num(c.rooms, 1, 5.5) && Number.isInteger(c.rooms * 2) &&
+    (c.area === null || num(c.area, MIN_AREA, MAX_AREA)) &&
+    (c.builtYear === null || validYear(c.builtYear)) &&
+    num(c.netRent, 0, MAX_RENT, true) &&
+    typeof c.similar === "boolean"
+  );
+}
 function validInput(i: unknown): boolean {
   return i === null || (isObj(i) && (i.kind === "sample" || (i.kind === "file" && typeof i.name === "string" && i.name.length <= MAX_FILE_NAME && num(i.size, 0))));
 }
@@ -108,11 +130,14 @@ function isFlowState(v: unknown): v is FlowState {
   return (
     (v.rent === null || validRent(v.rent)) && numOrNull(v.previousRent, MAX_RENT) && boolOrNull(v.hardship) &&
     validInput(c.input) &&
-    (ch.filing === "self" || ch.filing === "begleitung") && typeof ch.reminderSet === "boolean" && typeof ch.begleitungPaid === "boolean"
+    (ch.filing === "self" || ch.filing === "begleitung") && typeof ch.reminderSet === "boolean" && typeof ch.begleitungPaid === "boolean" &&
+    optional(ch.comparables, (x) => Array.isArray(x) && x.length <= MAX_COMPARABLES && x.every(validComparable)) &&
+    optional(ch.builtYear, validYear)
   );
 }
 
 function normalise(s: FlowState): FlowState {
+  s = { ...s, challenge: { ...s.challenge, comparables: s.challenge.comparables ?? [], builtYear: s.challenge.builtYear ?? null } };
   if (!s.rent) return s;
   const r = s.rent as Partial<RentInput> & Pick<RentInput, "rooms" | "netRent" | "handover">;
   return {

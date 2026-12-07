@@ -10,7 +10,7 @@ const mem = () => {
 describe("flowReducer", () => {
   it("has the documented defaults", () => {
     expect(initialFlowState.contract).toEqual({ input: null });
-    expect(initialFlowState.challenge).toEqual({ filing: "self", reminderSet: false, begleitungPaid: false });
+    expect(initialFlowState.challenge).toEqual({ filing: "self", reminderSet: false, begleitungPaid: false, comparables: [], builtYear: null });
   });
   it("handles every action", () => {
     let s = flowReducer(initialFlowState, { type: "setRent", rent });
@@ -22,7 +22,10 @@ describe("flowReducer", () => {
     s = flowReducer(s, { type: "setFiling", filing: "begleitung" });
     s = flowReducer(s, { type: "reminderSet" });
     s = flowReducer(s, { type: "begleitungPaid" });
-    expect(s.challenge).toEqual({ filing: "begleitung", reminderSet: true, begleitungPaid: true });
+    s = flowReducer(s, { type: "setBuiltYear", builtYear: 1985 });
+    const flat = { address: "Musterweg 1", plz: "8004", rooms: 3.5, area: null, builtYear: null, netRent: 1800, similar: true };
+    s = flowReducer(s, { type: "setComparables", comparables: [flat] });
+    expect(s.challenge).toEqual({ filing: "begleitung", reminderSet: true, begleitungPaid: true, comparables: [flat], builtYear: 1985 });
     expect(flowReducer(s, { type: "reset" })).toEqual(initialFlowState);
   });
   it("clearContract resets only the contract part", () => {
@@ -58,9 +61,16 @@ describe("persistence", () => {
     ["rooms not in 0.5 steps", { rent: { ...rent, rooms: 3.3 } }],
     ["file name too long", { contract: { ...initialFlowState.contract, input: { kind: "file", name: `${"a".repeat(252)}.pdf`, size: 1 } } }],
     ["begleitungPaid missing", { challenge: { filing: "self", reminderSet: false } }],
+    ["comparable without address", { challenge: { ...initialFlowState.challenge, comparables: [{ address: "", plz: "8004", rooms: 3.5, area: null, builtYear: null, netRent: 1800, similar: true }] } }],
+    ["more than 10 comparables", { challenge: { ...initialFlowState.challenge, comparables: Array(11).fill({ address: "A 1", plz: "8004", rooms: 3.5, area: null, builtYear: null, netRent: 1800, similar: true }) } }],
+    ["building year with text", { challenge: { ...initialFlowState.challenge, builtYear: "1985" } }],
   ])("rejects out-of-range value: %s", (_n, patch) => {
     const blob = JSON.stringify({ ...initialFlowState, ...patch });
     expect(loadFlow({ getItem: () => blob })).toEqual(initialFlowState);
+  });
+  it("reads older sessions without comparables as an empty list", () => {
+    const old = { ...initialFlowState, challenge: { filing: "self", reminderSet: false, begleitungPaid: false } };
+    expect(loadFlow({ getItem: () => JSON.stringify(old) }).challenge).toEqual(initialFlowState.challenge);
   });
   it("round-trips and saveFlow swallows errors", () => {
     const st = mem();

@@ -1,6 +1,7 @@
 "use client";
 import { CircleCheck, Info, Scale, ShieldCheck, Users } from "lucide-react";
 import { AssessmentNotice, ChallengeFacts, DeadlineCard } from "@/components/challenge/ChallengeFacts";
+import { ComparablesCard } from "@/components/challenge/Comparables";
 import { Page, PageTop } from "@/components/challenge/PageTop";
 import { Skeleton } from "@/components/Skeleton";
 import { columns } from "@/components/layout";
@@ -65,6 +66,11 @@ function AnfechtungPage() {
           {assessment && rent?.handover && deadline?.status !== "expired" && (
             <div className="order-4" aria-live="polite">
               <AssessmentNotice assessment={assessment} />
+            </div>
+          )}
+          {deadline && deadline.status !== "expired" && (
+            <div className="order-4">
+              <ComparablesCard />
             </div>
           )}
         </div>
