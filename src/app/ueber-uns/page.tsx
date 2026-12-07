@@ -28,7 +28,7 @@ export default function UeberUnsPage() {
           <p className="mt-3 text-ink-2">
             Viele Mietende kennen ihre Rechte nur teilweise. In unserer Umfrage mit 9 Personen sagten alle, sie kennen
             ihre Rechte nur teilweise oder kaum. Laut Miet-Barometer 2026 haben nur 5 % ihre Anfangsmiete je
-            angefochten, obwohl das in 45 % der Fälle erfolgreich war.
+            angefochten, obwohl das in 75 % der Fälle ganz oder teilweise erfolgreich war.
           </p>
 
           <h2 className="t-h3 mt-10">Wie wir vorgegangen sind</h2>
