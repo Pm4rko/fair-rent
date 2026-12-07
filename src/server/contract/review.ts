@@ -4,12 +4,23 @@ import type { Clause, ClauseStatus } from "@/domain/contract/types";
 import { formatChf } from "@/domain/money";
 import { findArticle } from "./law";
 
+const DOCUMENTS = ["mietvertrag", "mietzinserhoehung", "anderes"] as const;
+export type DocumentKind = (typeof DOCUMENTS)[number];
+
+/** What the model says it read. Missing or unknown counts as a lease: a schema slip must not block a real contract. */
+export const documentKind = (raw: unknown): DocumentKind => {
+  const d = (raw as { document?: unknown } | null)?.document;
+  return DOCUMENTS.includes(d as DocumentKind) ? (d as DocumentKind) : "mietvertrag";
+};
+
 /** What the model must return (JSON schema, strict). */
 export const REVIEW_SCHEMA = {
   type: "object",
   additionalProperties: false,
-  required: ["facts", "clauses"],
+  required: ["document", "facts", "clauses"],
   properties: {
+    // First, so the model decides what it is reading before it judges clauses.
+    document: { type: "string", enum: DOCUMENTS },
     facts: {
       type: "object",
       additionalProperties: false,

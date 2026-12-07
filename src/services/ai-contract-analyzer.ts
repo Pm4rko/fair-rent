@@ -16,7 +16,8 @@ export class AiContractAnalyzer implements ContractAnalyzer {
       i.files.forEach((f) => body.append("files", f));
       p = fetch("/api/vertrag/analyse", { method: "POST", body }).then(async (r) => {
         const json = await r.json().catch(() => ({ error: "Die Prüfung hat nicht geklappt." }));
-        if (!r.ok) throw new Error(json.error ?? "Die Prüfung hat nicht geklappt.");
+        // `doc`: not a lease («mietzinserhoehung», «anderes»), the page then points to the right place.
+        if (!r.ok) throw Object.assign(new Error(json.error ?? "Die Prüfung hat nicht geklappt."), { doc: json.doc as string | undefined });
         return json as Analysis;
       });
       p.catch(() => this.runs.delete(i)); // a failed run may be retried

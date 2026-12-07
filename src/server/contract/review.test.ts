@@ -1,5 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { toClauses } from "./review";
+import { documentKind, toClauses } from "./review";
+
+describe("documentKind", () => {
+  it("passes known kinds and treats a missing or unknown one as a lease", () => {
+    expect(documentKind({ document: "mietzinserhoehung" })).toBe("mietzinserhoehung");
+    expect(documentKind({ document: "anderes" })).toBe("anderes");
+    expect(documentKind({ document: "kündigung" })).toBe("mietvertrag");
+    expect(documentKind(null)).toBe("mietvertrag");
+  });
+});
 
 const clause = (o: object) => ({ paragraph: "§ 6", title: "Sicherheitsleistung", quote: "Depot CHF 9'000", status: "ok", headline: "", explanation: "Das Depot ist hinterlegt.", article: null, articleSummary: null, action: null, ...o });
 

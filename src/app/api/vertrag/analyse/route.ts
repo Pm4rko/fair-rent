@@ -35,7 +35,7 @@ export async function POST(req: Request) {
       deletesOn: services.clock.today(), // nothing kept: «deleted» the day it was checked
     });
   } catch (e) {
-    if (e instanceof UserError) return Response.json({ error: e.message }, { status: 422 });
+    if (e instanceof UserError) return Response.json({ error: e.message, doc: e.doc }, { status: 422 });
     console.error("contract check failed", e instanceof Error ? e.message : e);
     return Response.json({ error: "Die Prüfung hat gerade nicht geklappt. Versuch es in einer Minute nochmals." }, { status: 502 });
   }

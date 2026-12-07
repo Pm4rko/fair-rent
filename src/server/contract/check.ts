@@ -5,16 +5,27 @@ import { runModel, type ModelKey } from "./ai";
 import type { Upload } from "./guard";
 import { lawText } from "./law";
 import { redact } from "./redact";
-import { REVIEW_SCHEMA, toClauses } from "./review";
+import { documentKind, REVIEW_SCHEMA, toClauses, type DocumentKind } from "./review";
 
-export class UserError extends Error {}
+/** `doc` set: the upload is not a lease, the page offers the matching check instead. */
+export class UserError extends Error {
+  constructor(message: string, readonly doc?: Exclude<DocumentKind, "mietvertrag">) {
+    super(message);
+  }
+}
 
 const READ_PROMPT =
   "Das sind Fotos der Seiten eines Schweizer Mietvertrags, in Reihenfolge. Schreibe den Text Seite für Seite wörtlich ab. " +
   "Ersetze Namen von Personen und Firmen, Strassen mit Hausnummer, Telefonnummern, E-Mail-Adressen und Kontonummern durch [geschwärzt]. " +
   "Postleitzahl, Ort, Beträge und Daten bleiben stehen. Gib nur den Text aus, ohne Kommentar.";
 
-const REVIEW_PROMPT = `Du prüfst einen Schweizer Mietvertrag für eine Wohnung, für Mietende ohne Rechtskenntnisse.
+const REVIEW_PROMPT = `Jemand hat ein Dokument hochgeladen, um seinen Mietvertrag prüfen zu lassen. Ob es wirklich ein Mietvertrag ist, weisst du noch nicht.
+Bestimme zuerst document:
+- "mietvertrag": ein Vertrag, der ein Mietverhältnis begründet, mit Klauseln zu Mietbeginn, Dauer, Kündigung, Mietzins, Nebenkosten, Depot (auch mit Anhängen wie Hausordnung).
+- "mietzinserhoehung": eine Mitteilung oder Berechnung, die einen bestehenden Mietzins ändert. Erkennbar an "Mietzins bisher" und "Mietzins neu", an Gründen wie Hypothekar- oder Referenzzinssatz, Landesindex, Teuerung, Kostensteigerung oder Mehrleistung, oder an einer Mietzinsreserve.
+- "anderes": alles andere, z. B. Nebenkostenabrechnung, Kündigung, Mahnung, Brief.
+Ist es kein Mietvertrag, gib für clauses eine leere Liste und für alle facts null zurück und hör auf.
+Sonst prüfst du den Mietvertrag für Mietende ohne Rechtskenntnisse.
 Grundlage ist ausschliesslich der Gesetzestext unten (OR Art. 253 bis 273c und VMWG Art. 1 bis 21). Erfinde keine Regeln und keine Artikel.
 Gehe den Vertrag Klausel für Klausel durch (nach Ziffern oder Paragrafen). Für jede Klausel:
 - status "auffaellig": verstösst gegen zwingendes Mietrecht oder benachteiligt Mietende klar.
@@ -49,9 +60,14 @@ export async function checkContract(u: Upload, model: ModelKey) {
   const text = (await readText(u, model)).slice(0, 60_000);
   const t1 = Date.now();
   const raw = await runModel(model, [{ role: "system", content: REVIEW_PROMPT }, { role: "user", content: `MIETVERTRAG\n${text}` }], { schema: REVIEW_SCHEMA, maxTokens: 8000 });
+  const doc = documentKind(raw);
   const clauses = toClauses(raw);
   // Sizes and times only, never contract text: for tuning speed and cost.
-  console.info("contract check", { model, kind: u.kind, chars: text.length, readMs: t1 - t0, reviewMs: Date.now() - t1, clauses: clauses.length });
+  console.info("contract check", { model, kind: u.kind, doc, chars: text.length, readMs: t1 - t0, reviewMs: Date.now() - t1, clauses: clauses.length });
+  // Checked against lease law, anything else got invented clause problems (a rent increase came back «auffällig»).
+  // The page puts «Das ist eine Mietzinserhöhung» / «Das ist kein Mietvertrag» above these.
+  if (doc === "mietzinserhoehung") throw new UserError("Hier prüfen wir Mietverträge. Für Erhöhungen gibt es einen eigenen Check: Formular, Frist und Begründung.", doc);
+  if (doc === "anderes") throw new UserError("Hier prüfen wir nur Mietverträge. Lade die Seiten deines Mietvertrags hoch.", doc);
   if (!clauses.length) throw new UserError("Im Dokument haben wir keine Vertragsklauseln gefunden. Ist es ein Mietvertrag?");
   const counts: Record<ClauseStatus, number> = { ok: 0, pruefen: 0, auffaellig: 0 };
   for (const c of clauses) counts[c.status]++;

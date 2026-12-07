@@ -39,7 +39,7 @@ function VorabcheckPage() {
   const router = useRouter();
   const ref = state.contract.input;
   const input = contractInput(ref);
-  const [result, setResult] = useState<{ for: typeof input; precheck: Precheck | null; error?: string } | null>(null);
+  const [result, setResult] = useState<{ for: typeof input; precheck: Precheck | null; error?: string; doc?: string } | null>(null);
   const [paying, setPaying] = useState(false);
   const [payError, setPayError] = useState<string | null>(null);
 
@@ -49,7 +49,7 @@ function VorabcheckPage() {
     services.contractAnalyzer
       .precheck(input)
       .then((precheck) => live && setResult({ for: input, precheck }))
-      .catch((e: Error) => live && setResult({ for: input, precheck: null, error: e.message }));
+      .catch((e: Error & { doc?: string }) => live && setResult({ for: input, precheck: null, error: e.message, doc: e.doc }));
     return () => {
       live = false;
     };
@@ -81,9 +81,15 @@ function VorabcheckPage() {
       <Skeleton />
     );
   if (!result.precheck)
-    return <div className={frame}>
-        <EmptyState title="Der Vorabcheck hat nicht geklappt" text={result.error ?? "Bitte lade deinen Vertrag nochmals hoch."} href="/vertrag" cta="Vertrag hochladen" />
-      </div>;
+    return (
+      <div className={frame}>
+        {result.doc === "mietzinserhoehung" ? (
+          <EmptyState title="Das ist eine Mietzinserhöhung" text={result.error!} href="/anfechtung/erhoehung" cta="Erhöhung prüfen" />
+        ) : (
+          <EmptyState title={result.doc ? "Das ist kein Mietvertrag" : "Der Vorabcheck hat nicht geklappt"} text={result.error ?? "Bitte lade deinen Vertrag nochmals hoch."} href="/vertrag" cta="Vertrag hochladen" />
+        )}
+      </div>
+    );
 
   const pre = result.precheck;
   const { plan, method, paid } = state.contract;
