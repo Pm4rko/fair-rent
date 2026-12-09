@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { asset } from "@/lib/preview";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
@@ -57,7 +58,17 @@ function VertragPage() {
 
           <div className="flex flex-col gap-4 rounded-card bg-green-soft p-5 lg:flex-row lg:items-center lg:gap-6 lg:py-4 lg:pr-5">
             <p className="t-body flex-1 text-ink">
-              Kein Vertrag zur Hand? Teste<span className="max-lg:hidden"> FairRent</span> mit einem erfundenen Beispielvertrag.
+              Kein Vertrag zur Hand? Teste<span className="max-lg:hidden"> FairRent</span> mit einem erfundenen{" "}
+              <a
+                href={asset("/beispielvertrag.pdf")}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-semibold underline decoration-1 underline-offset-4 hover:decoration-2"
+              >
+                Beispielvertrag
+                <span className="sr-only"> (PDF, neues Fenster)</span>
+              </a>
+              .
             </p>
             <Button variant="primary" size="m" arrow onClick={() => start({ kind: "sample" })} className="w-full lg:w-auto">
               Mit Beispielvertrag testen

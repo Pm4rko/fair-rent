@@ -19,7 +19,7 @@ describe("services (demo)", () => {
 
   it("precheck counts sample contract", async () => {
     const p = await services.contractAnalyzer.precheck({ kind: "sample" });
-    expect(p).toMatchObject({ source: "sample", totalClauses: 14, counts: { auffaellig: 2, pruefen: 1, ok: 11 } });
+    expect(p).toMatchObject({ source: "sample", totalClauses: 13, counts: { auffaellig: 2, pruefen: 1, ok: 10 } });
     expect(p.fileName).toBe("Mietvertrag_Beispiel.pdf");
   });
 
@@ -27,9 +27,9 @@ describe("services (demo)", () => {
     const a = await services.contractAnalyzer.analyze({ kind: "file", files: [new File([], "mein.pdf")] });
     expect(a.fileName).toBe("mein.pdf");
     expect(a.source).toBe("sample");
-    expect(a.clauses).toHaveLength(14);
+    expect(a.clauses).toHaveLength(13);
     expect(a.deletesOn).toBe("2026-12-09");
-    const c = a.clauses.find((x) => x.paragraph === "§ 6");
+    const c = a.clauses.find((x) => x.paragraph === "Ziff. 5");
     expect(c?.law?.article).toBe("Art. 257e Abs. 2 OR");
   });
 
