@@ -11,6 +11,7 @@ export type Clause = {
   action?: string;
   /** Plain-language heading for the detail view; falls back to `title`. */
   headline?: string;
-  /** Ready-to-send letter for this clause; the «Musterbrief» button only appears when set. */
-  letter?: string;
+  /** This clause's point in the letter to the landlord where code knows more than the AI (deposit amounts);
+   *  otherwise the point is built from quote and article (see `letter.ts`). */
+  letterPoint?: string;
 };

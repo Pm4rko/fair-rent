@@ -7,9 +7,10 @@ import type { Clause } from "@/domain/contract/types";
 import type { Analysis } from "@/services/types";
 import { statusBadge } from "./ClauseList";
 
-type Props = { clause: Clause; source: Analysis["source"]; onLetter: () => void };
+/** `letterPoints`: how many clauses the letter to the landlord covers; the button shows only on a clause that is one of them. */
+type Props = { clause: Clause; source: Analysis["source"]; letterPoints?: number; onLetter?: () => void };
 
-export function ClauseDetail({ clause, source, onLetter }: Props) {
+export function ClauseDetail({ clause, source, letterPoints, onLetter }: Props) {
   const badge = statusBadge[clause.status];
   return (
     <article aria-labelledby={`clause-${clause.id}`} className="flex flex-col">
@@ -46,9 +47,9 @@ export function ClauseDetail({ clause, source, onLetter }: Props) {
           <p className="t-body mt-1 text-ink-2">{clause.action}</p>
         </>
       )}
-      {clause.letter && (
+      {onLetter && (
         <Button variant="primary" arrow onClick={onLetter} className="mt-4 w-full">
-          Musterbrief ansehen
+          {letterPoints && letterPoints > 1 ? `Musterbrief ansehen (alle ${letterPoints} Punkte)` : "Musterbrief ansehen"}
         </Button>
       )}
 

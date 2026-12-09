@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/Button";
 import { Dialog } from "@/components/ui/Dialog";
 import styles from "./LetterDialog.module.css";
 
-export function LetterDialog({ text, open, onClose }: { text: string; open: boolean; onClose: () => void }) {
+export function LetterDialog({ text, open, onClose, title = "Musterbrief an die Verwaltung" }: { text: string; open: boolean; onClose: () => void; title?: string }) {
   const letterRef = useRef<HTMLDivElement>(null);
   const [copy, setCopy] = useState<"idle" | "done" | "manual">("idle");
 
@@ -28,7 +28,7 @@ export function LetterDialog({ text, open, onClose }: { text: string; open: bool
         setCopy("idle");
         onClose();
       }}
-      title="Musterbrief an die Verwaltung"
+      title={title}
     >
       <div
         ref={letterRef}

@@ -36,6 +36,13 @@ describe("toClauses", () => {
     expect(added[0]).toMatchObject({ title: "Depot", status: "auffaellig" });
   });
 
+  it("gives a too high deposit its letter point with the amounts from the control", () => {
+    const [c] = toClauses({ facts: { netRent: 1600, extraCosts: 200, deposit: 7200 }, clauses: [clause({ status: "auffaellig", article: "Art. 257e Abs. 2 OR" })] });
+    expect(c.letterPoint).toContain("also CHF 5'400.–");
+    expect(c.letterPoint).toContain("Betrag von CHF 1'800.– zurück");
+    expect(toClauses({ facts: { netRent: 1600, extraCosts: 200, deposit: 5400 }, clauses: [clause({})] })[0].letterPoint).toBeUndefined();
+  });
+
   it("survives garbage", () => {
     expect(toClauses(null)).toEqual([]);
     expect(toClauses({ clauses: [{ status: "kaputt" }] })[0].status).toBe("pruefen");

@@ -1,20 +1,14 @@
-import { checkDeposit } from "@/domain/contract/rules";
+import { checkDeposit, depositPoint } from "@/domain/contract/rules";
 import type { Clause } from "@/domain/contract/types";
 import { formatChfDash as chf } from "@/domain/money";
 
 // The prepared result for public/beispielvertrag.pdf (St. Gallen form layout), shown when the AI is off or fails;
 // paragraphs follow the form's numbering ("Ziff.").
-// Rent (Ziff. 4) and deposit (Ziff. 5); explanation and letter derive their amounts from the deposit rule.
+// Rent (Ziff. 4) and deposit (Ziff. 5); explanation and letter point derive their amounts from the deposit rule.
 const NET_RENT = 1600;
 const NEBENKOSTEN = 200;
 const DEPOSIT = 7200;
 const maxDeposit = checkDeposit(DEPOSIT, NET_RENT + NEBENKOSTEN).max;
-const depositLetter = [
-  "Sehr geehrte Damen und Herren",
-  `Gemäss Ziffer 5 unseres Mietvertrags habe ich ein Depot von ${chf(DEPOSIT)} geleistet. Nach Art. 257e Abs. 2 OR sind höchstens drei Monatszinse erlaubt, also höchstens ${chf(maxDeposit)} (drei Monatsmieten inklusive Nebenkosten).`,
-  `Bitte passen Sie das Depot an und überweisen Sie mir ${chf(DEPOSIT - maxDeposit)}.`,
-  "Freundliche Grüsse\n[Dein Name]",
-].join("\n\n");
 
 const ok = (id: string, ziff: string, title: string, text: string): Clause => ({ id, paragraph: `Ziff. ${ziff}`, title, text, status: "ok" });
 
@@ -33,9 +27,9 @@ export const sampleContract: Clause[] = [
     status: "auffaellig",
     explanation: `Bei Wohnungen darf das Depot höchstens drei Monatsmieten betragen – in der Praxis meist inklusive Nebenkosten. Du musst also höchstens ${chf(maxDeposit)} hinterlegen, nicht ${chf(DEPOSIT)}.`,
     law: { article: "Art. 257e Abs. 2 OR", text: "Bei Wohnräumen darf die Sicherheit höchstens drei Monatszinse betragen." },
-    action: "Bitte die Verwaltung schriftlich, das Depot auf drei Monatsmieten zu reduzieren. Den Brief haben wir vorbereitet.",
+    action: "Bitte die Vermieterin schriftlich, das Depot auf drei Monatsmieten zu reduzieren. Den Brief haben wir vorbereitet.",
     headline: "Dein Depot ist zu hoch",
-    letter: depositLetter,
+    letterPoint: depositPoint(DEPOSIT, maxDeposit),
   },
   ok("p8", "6.1", "Nebenkostenabrechnung", "Die Nebenkosten werden jährlich per 30. Juni nach Aufwand abgerechnet."),
   {

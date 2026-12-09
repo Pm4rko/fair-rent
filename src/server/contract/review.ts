@@ -1,5 +1,5 @@
 import "server-only";
-import { checkDeposit } from "@/domain/contract/rules";
+import { checkDeposit, depositPoint } from "@/domain/contract/rules";
 import type { Clause, ClauseStatus } from "@/domain/contract/types";
 import { formatChf } from "@/domain/money";
 import { findArticle } from "./law";
@@ -94,9 +94,11 @@ export function toClauses(raw: unknown): Clause[] {
     const clause = clauses.find((c) => c.law?.article.startsWith("Art. 257e")) ?? clauses.find((c) => /depot|kaution|sicherheit/i.test(c.title + c.text));
     const note = `Unsere Kontrolle: Das Depot von ${formatChf(f.deposit)} ist ${ok ? "nicht höher" : "höher"} als drei Monatsmieten (${formatChf(max)}).`;
     const law = { article: "Art. 257e Abs. 2 OR", text: "Bei Wohnungen darf das Depot höchstens drei Monatsmieten betragen." };
+    const letterPoint = ok ? undefined : depositPoint(f.deposit, max);
     if (!clause && !ok)
-      clauses.push({ id: `k${clauses.length + 1}`, paragraph: "–", title: "Depot", text: "", status: "auffaellig", headline: "Das Depot ist zu hoch", explanation: note, law, action: "Bitte die Vermieterin schriftlich, das Depot auf höchstens drei Monatsmieten zu senken." });
-    else if (clause && !ok && clause.status !== "auffaellig") Object.assign(clause, { status: "auffaellig", explanation: `${clause.explanation ?? ""} ${note}`.trim(), law });
+      clauses.push({ id: `k${clauses.length + 1}`, paragraph: "–", title: "Depot", text: "", status: "auffaellig", headline: "Das Depot ist zu hoch", explanation: note, law, action: "Bitte die Vermieterin schriftlich, das Depot auf höchstens drei Monatsmieten zu senken.", letterPoint });
+    else if (clause && !ok && clause.status !== "auffaellig") Object.assign(clause, { status: "auffaellig", explanation: `${clause.explanation ?? ""} ${note}`.trim(), law, letterPoint });
+    else if (clause && !ok) clause.letterPoint = letterPoint;
     else if (clause && ok && clause.status === "auffaellig" && clause.law?.article.startsWith("Art. 257e"))
       Object.assign(clause, { status: "pruefen", explanation: `${clause.explanation ?? ""} ${note}${DISAGREE}`.trim() });
   }

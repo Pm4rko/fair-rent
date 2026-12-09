@@ -14,6 +14,7 @@ import { ClauseDetail } from "@/components/contract/ClauseDetail";
 import { AnimatePresence, m } from "motion/react";
 import { ClauseList } from "@/components/contract/ClauseList";
 import { LetterDialog } from "@/components/contract/LetterDialog";
+import { contractLetter, inLetter } from "@/domain/contract/letter";
 import { EmptyState } from "@/components/EmptyState";
 import { StepHeader } from "@/components/contract/StepHeader";
 import { columns, frame } from "@/components/layout";
@@ -74,6 +75,9 @@ function ErgebnisPage() {
   // The demo analyzer returns the sample for any upload: label it and make no claims about the user's file.
   const sampleForFile = a.source === "sample" && input.kind === "file";
   const flagged = a.clauses.filter((c) => c.status !== "ok");
+  // One letter to the landlord for all clearly flagged clauses; each of them offers it.
+  const letter = contractLetter(a.clauses);
+  const letterPoints = a.clauses.filter(inLetter).length;
   const selected =
     flagged.find((c) => c.id === selectedId) ?? flagged.find((c) => c.status === "auffaellig") ?? flagged[0];
 
@@ -149,7 +153,12 @@ function ErgebnisPage() {
                 {/* Switching clauses crossfades the detail with a small rise instead of a hard swap. */}
                 <AnimatePresence mode="wait" initial={false}>
                   <m.div key={selected.id} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -4 }} transition={{ duration: 0.18 }}>
-                    <ClauseDetail clause={selected} source={a.source} onLetter={() => setLetterOpen(true)} />
+                    <ClauseDetail
+                      clause={selected}
+                      source={a.source}
+                      letterPoints={letterPoints}
+                      onLetter={letter && inLetter(selected) ? () => setLetterOpen(true) : undefined}
+                    />
                   </m.div>
                 </AnimatePresence>
               </Card>
@@ -176,9 +185,7 @@ function ErgebnisPage() {
         </div>
       </div>
 
-      {selected?.letter && (
-        <LetterDialog text={selected.letter} open={letterOpen} onClose={() => setLetterOpen(false)} />
-      )}
+      {letter && <LetterDialog title="Musterbrief an die Vermieterin" text={letter} open={letterOpen} onClose={() => setLetterOpen(false)} />}
     </div>
   );
 }
