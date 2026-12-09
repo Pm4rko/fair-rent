@@ -3,7 +3,7 @@
 FairRent hilft Mieterinnen und Mietern in der Schweiz, ihre Miete einzuordnen und ihre Rechte wahrzunehmen. Die App hat drei Abläufe:
 
 1. **Miete vergleichen** (`/vergleich`) – Zimmerzahl und Nettomiete eingeben; eine Schweizer Karte zeigt für jeden Kanton, wie die Miete zum BFS-Durchschnitt steht (Ampel «Üblich / Eher hoch / Deutlich höher»).
-2. **Mietvertrag prüfen** (`/vertrag`) – Vertrag hochladen, Gratis-Vorabcheck, Details mit Erklärung, Gesetzesartikel und Musterbrief.
+2. **Mietvertrag prüfen** (`/vertrag`) – Vertrag hochladen, die KI prüft ihn gratis: auffällige Klauseln mit Erklärung, Gesetzesartikel und Musterbrief.
 3. **Anfangsmiete anfechten** (`/anfechtung`) – Frist nach Art. 270 OR berechnen, Voraussetzungen prüfen, Gesuch an die Schlichtungsbehörde vorbereiten und drucken.
 
 Dazu kommen «Nächste Schritte» (`/naechste-schritte`), die «Mietrecht-Hilfe» (`/hilfe`), Konten (`/anmelden`, `/registrieren`, `/konto`), «Miete teilen» (`/miete-teilen`) und die rechtlichen Seiten (`/datenschutz`, `/nutzungsbedingungen`, `/cookies`).

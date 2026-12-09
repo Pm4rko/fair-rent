@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import GesuchPage from "@/app/anfechtung/gesuch/page";
 import VertragErgebnisPage from "@/app/vertrag/ergebnis/page";
-import VorabcheckPage from "@/app/vertrag/vorabcheck/page";
+import PruefungPage from "@/app/vertrag/pruefung/page";
 import { ExpertDialogProvider } from "@/components/shell/ExpertDialog";
 import { services } from "@/services";
 import { FlowProvider } from "@/state/FlowProvider";
@@ -42,7 +42,7 @@ describe("contract check is free", () => {
   it("opens the full result without any payment", async () => {
     seed({ ...initialFlowState, contract: { input: { kind: "sample" } } });
     const pay = vi.spyOn(services.payment, "pay");
-    render(<VorabcheckPage />, { wrapper: Wrapper });
+    render(<PruefungPage />, { wrapper: Wrapper });
     await waitFor(() => expect(replace).toHaveBeenCalledWith("/vertrag/ergebnis"));
     cleanup();
     render(<VertragErgebnisPage />, { wrapper: Wrapper });

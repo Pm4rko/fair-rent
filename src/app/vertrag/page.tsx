@@ -39,7 +39,7 @@ function VertragPage() {
     if (input.kind === "sample") setContractFiles([]);
     dispatch({ type: "clearContract" });
     dispatch({ type: "setContractInput", input });
-    router.push("/vertrag/vorabcheck", { transitionTypes: ["nav-forward"] });
+    router.push("/vertrag/pruefung", { transitionTypes: ["nav-forward"] });
   }
 
   return (
