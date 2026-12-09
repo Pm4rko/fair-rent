@@ -3,16 +3,16 @@
 FairRent hilft Mieterinnen und Mietern in der Schweiz, ihre Miete einzuordnen und ihre Rechte wahrzunehmen. Die App hat drei Abläufe:
 
 1. **Miete vergleichen** (`/vergleich`) – Zimmerzahl und Nettomiete eingeben; eine Schweizer Karte zeigt für jeden Kanton, wie die Miete zum BFS-Durchschnitt steht (Ampel «Üblich / Eher hoch / Deutlich höher»).
-2. **Mietvertrag prüfen** (`/vertrag`) – Vertrag hochladen, Gratis-Vorabcheck, Details mit Erklärung, Gesetzesartikel und Musterbrief.
-3. **Anfangsmiete anfechten** (`/anfechtung`) – Frist nach Art. 270 OR berechnen, Voraussetzungen prüfen, Gesuch an die Schlichtungsbehörde vorbereiten und drucken.
+2. **Mietvertrag prüfen** (`/vertrag`) – Vertrag hochladen (PDF oder Fotos); die KI prüft ihn gratis und zeigt auffällige Klauseln mit Erklärung, Gesetzesartikel und Musterbrief. Auf Wunsch prüft eine Fachperson nach (CHF 29.–).
+3. **Miete anfechten** (`/anfechtung`) – Anfangsmiete (Art. 270 OR) oder Mietzinserhöhung (Art. 270b OR): Frist berechnen, Voraussetzungen prüfen, Vergleichswohnungen sammeln, Gesuch an die Schlichtungsbehörde vorbereiten und drucken. Auf Wunsch übernimmt FairRent die Begleitung (CHF 49.–).
 
-Dazu kommen «Nächste Schritte» (`/naechste-schritte`), die «Mietrecht-Hilfe» (`/hilfe`), Konten (`/anmelden`, `/registrieren`, `/konto`), «Miete teilen» (`/miete-teilen`) und die rechtlichen Seiten (`/datenschutz`, `/nutzungsbedingungen`, `/cookies`).
+Dazu kommen «Nächste Schritte» (`/naechste-schritte`), die «Mietrecht-Hilfe» (`/hilfe`), Beratungsstellen aller Kantone (`/beratung`), Spenden (`/spenden`), «Über uns» (`/ueber-uns`), Quellen (`/quellen`), Konten (`/anmelden`, `/registrieren`, `/konto`), «Miete teilen» (`/miete-teilen`) und die rechtlichen Seiten (`/datenschutz`, `/nutzungsbedingungen`, `/cookies`).
 
 > **FairRent ersetzt keine Rechtsberatung.**
 
 ## Voraussetzungen
 
-- Node.js 20.9 oder neuer, npm
+- Node.js 24 oder neuer, npm
 
 ## Erster Start
 
@@ -120,15 +120,15 @@ Ist ein festes Datum gesetzt, ist die Uhr ein simulierter Dienst (`clock.isSimul
 
 ## Was simuliert ist
 
-Echt sind die Vergleichsmieten (BFS), die Konten und «Miete teilen». Die übrigen externen Dienste sind Demo-Implementierungen: Es wird nichts gesendet, nichts bezahlt und keine Datei ausgewertet oder gespeichert.
+Echt sind die Vergleichsmieten (BFS), die KI-Vertragsprüfung eigener Verträge, die Konten und «Miete teilen». Die übrigen externen Dienste sind Demo-Implementierungen: Es wird nichts gesendet und nichts bezahlt.
 
-| Dienst | Demo-Verhalten |
+| Dienst | Verhalten |
 | --- | --- |
 | `rentData` (Vergleichsmieten) | **echt**: BFS-Durchschnitt je Kanton und Zimmerzahl (`BfsRentData`) |
-| `clock` (heutiges Datum) | festes Demo-Datum 09.11.2026 (siehe oben); mit `system` echt |
-| `contractAnalyzer` (KI-Analyse) | bekommt die gewählte Datei (`{ kind: 'file', file: File }`), liefert aber immer das Ergebnis des Beispielvertrags; bei eigener Datei klar beschriftet als «Beispielergebnis – deine Datei wurde im Testmodus nicht ausgewertet». Der Dateiinhalt wird nie gelesen, hochgeladen oder gespeichert. Die Datei liegt nur im Arbeitsspeicher des Tabs: nach einem Neuladen bittet die App, den Vertrag nochmals hochzuladen. |
-| `payment` (TWINT, Karte, PostFinance, Rechnung) | meldet sofort «bezahlt» (die Schnittstelle kennt auch `{ status: 'redirect', url }` für Zahlungen auf der Seite des Anbieters) |
-| `expertReview` (Fachperson) | wird nach der Zahlung von «Details + Fachperson» automatisch angefragt; meldet «angefragt» mit Antwortdatum (2 Werktage) |
+| `clock` (heutiges Datum) | **echt**: aktuelles Datum in der Schweiz; mit `NEXT_PUBLIC_DEMO_TODAY` ein festes Demo-Datum (siehe oben) |
+| `contractAnalyzer` (KI-Analyse) | **echt** für eigene Verträge: Gemma 4 auf Cloudflare Workers AI (`AiContractAnalyzer`, siehe «KI-Vertragsprüfung»); nichts wird gespeichert. Der Beispielvertrag zeigt immer das vorbereitete Beispielergebnis (`DemoContractAnalyzer`), ebenso die statische Vorschau und Tests mit `NEXT_PUBLIC_AI_ANALYSIS=off`. Die Datei liegt nur im Arbeitsspeicher des Tabs: nach einem Neuladen bittet die App, den Vertrag nochmals hochzuladen. |
+| `payment` (TWINT, Karte, PostFinance, Rechnung; für Begleitung und Spenden) | meldet sofort «bezahlt» (die Schnittstelle kennt auch `{ status: 'redirect', url }` für Zahlungen auf der Seite des Anbieters) |
+| `expertReview` (Fachperson, CHF 29.–) | «Fachperson fragen» (u. a. Kopfzeile, Vertragsergebnis, Mietrecht-Hilfe) meldet «Anfrage gesendet»; es wird nichts gesendet. Verrechnet würde erst, wenn die Fachperson die Anfrage annimmt. |
 | `reminders` (Fristerinnerung) | berechnet nur die Erinnerungsdaten; mit Konto wird die Frist gespeichert, eine E-Mail geht aber nicht raus |
 | `mailer` (E-Mails zu Konten) | verschickt nichts; im Entwicklungsmodus steht der Link im Terminal |
 
@@ -136,7 +136,7 @@ Neben jeder Aktion, deren Dienst simuliert ist, erscheint ein Testmodus-Hinweis.
 
 ## Annahmen im Prototyp (vom Team zu prüfen)
 
-- **Fachperson auf der Ergebnisseite:** Wer nur «Details» bezahlt hat, kann auf `/vertrag/ergebnis` über «+ CHF 20.–» eine Fachperson anfragen. Das öffnet die Anfrage ohne Zahlung; der Dialog sagt: «Preis: CHF 20.– – verrechnet wird erst, wenn die Fachperson den Auftrag bestätigt.» Wie die spätere Verrechnung genau läuft, ist offen.
+- **Preise** (`prices` in `src/services/types.ts`): Vergleich, KI-Vertragsprüfung und Mietrecht-Hilfe sind gratis. Kostenpflichtig ist nur, wo ein Mensch arbeitet: Fachperson prüft nach CHF 29.–, Begleitung bei der Anfechtung CHF 49.–. Die Fachperson wird erst verrechnet, wenn sie die Anfrage annimmt; wie die Verrechnung genau läuft, ist offen. Finanzierung im Übrigen über Fördergelder, Partnerschaften und Spenden (Konzept, noch nicht geprüft).
 - **Depot:** Höchstens drei Monatszinse (Art. 257e Abs. 2 OR); die App rechnet vorsichtig mit der Miete inklusive Nebenkosten (Beispielvertrag: 3 × CHF 2'370 = CHF 7'110), damit der Anspruch nie zu hoch angegeben wird.
 - **Rechtliche Texte** (Artikel, Klausel-Erklärungen, Musterbrief, Gesuch) sind sorgfältig formuliert, aber nicht juristisch geprüft. **Rechtliche Texte vor Tests von einer Fachperson prüfen lassen.**
 
