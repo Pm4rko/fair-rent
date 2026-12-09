@@ -57,7 +57,7 @@ function PruefungPage() {
         )}
       </div>
     );
-  return input.kind === "file" && !services.contractAnalyzer.isSimulated ? (
+  return !services.contractAnalyzer.isSimulated ? (
     <div className={frame}>
       <div role="status" className="mx-auto mt-16 flex max-w-[44ch] flex-col items-center gap-4 text-center">
         <span className="size-10 animate-spin rounded-full border-4 border-green-soft border-t-green-ink motion-reduce:animate-none" aria-hidden />

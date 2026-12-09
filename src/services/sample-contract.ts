@@ -2,7 +2,8 @@ import { checkDeposit } from "@/domain/contract/rules";
 import type { Clause } from "@/domain/contract/types";
 import { formatChfDash as chf } from "@/domain/money";
 
-// The sample is public/beispielvertrag.pdf (St. Gallen form layout); paragraphs follow its numbering ("Ziff.").
+// The prepared result for public/beispielvertrag.pdf (St. Gallen form layout), shown when the AI is off or fails;
+// paragraphs follow the form's numbering ("Ziff.").
 // Rent (Ziff. 4) and deposit (Ziff. 5); explanation and letter derive their amounts from the deposit rule.
 const NET_RENT = 1600;
 const NEBENKOSTEN = 200;

@@ -68,7 +68,7 @@ Eigene Verträge (ein PDF oder bis zu 10 Fotos) prüft `/api/vertrag/analyse` mi
 3. Prüfung gegen den Wortlaut von OR Art. 253–273c und VMWG Art. 1–21 (`src/data/mietrecht.json`, von fedlex), Antwort als JSON-Schema.
 4. `review.ts`: Jeder zitierte Artikel muss im Gesetzestext existieren, sonst wird er verworfen; das Depot rechnet der Code nach (Art. 257e Abs. 2 OR).
 
-Nichts wird gespeichert. Der Beispielvertrag und die statische Vorschau nutzen weiter die Demo. Modellvergleich: `docs/ki-modellvergleich.md`.
+Nichts wird gespeichert. «Mit Beispielvertrag testen» schickt das verlinkte PDF `public/beispielvertrag.pdf` (fiktiver Formularvertrag aus St. Gallen) genauso an die KI; fällt sie aus, erscheint das vorbereitete Beispielergebnis. Die statische Vorschau nutzt weiter die Demo. Modellvergleich: `docs/ki-modellvergleich.md`.
 
 ## Miete teilen
 
@@ -126,7 +126,7 @@ Echt sind die Vergleichsmieten (BFS), die KI-Vertragsprüfung eigener Verträge,
 | --- | --- |
 | `rentData` (Vergleichsmieten) | **echt**: BFS-Durchschnitt je Kanton und Zimmerzahl (`BfsRentData`) |
 | `clock` (heutiges Datum) | **echt**: aktuelles Datum in der Schweiz; mit `NEXT_PUBLIC_DEMO_TODAY` ein festes Demo-Datum (siehe oben) |
-| `contractAnalyzer` (KI-Analyse) | **echt** für eigene Verträge: Gemma 4 auf Cloudflare Workers AI (`AiContractAnalyzer`, siehe «KI-Vertragsprüfung»); nichts wird gespeichert. Der Beispielvertrag zeigt immer das vorbereitete Beispielergebnis (`DemoContractAnalyzer`), ebenso die statische Vorschau und Tests mit `NEXT_PUBLIC_AI_ANALYSIS=off`. Die Datei liegt nur im Arbeitsspeicher des Tabs: nach einem Neuladen bittet die App, den Vertrag nochmals hochzuladen. |
+| `contractAnalyzer` (KI-Analyse) | **echt** für eigene Verträge: Gemma 4 auf Cloudflare Workers AI (`AiContractAnalyzer`, siehe «KI-Vertragsprüfung»); nichts wird gespeichert. Auch der Beispielvertrag (`public/beispielvertrag.pdf`) geht an die KI; nur wenn sie ausfällt, zeigt die App das vorbereitete Beispielergebnis (`DemoContractAnalyzer`), immer in der statischen Vorschau und in Tests mit `NEXT_PUBLIC_AI_ANALYSIS=off`. Fotos werden Seite für Seite gesammelt (höchstens 10), ein PDF geht sofort in die Prüfung. Die Datei liegt nur im Arbeitsspeicher des Tabs: nach einem Neuladen bittet die App, den Vertrag nochmals hochzuladen. |
 | `payment` (TWINT, Karte, PostFinance, Rechnung; für Begleitung und Spenden) | meldet sofort «bezahlt» (die Schnittstelle kennt auch `{ status: 'redirect', url }` für Zahlungen auf der Seite des Anbieters) |
 | `expertReview` (Fachperson, CHF 29.–) | «Fachperson fragen» (u. a. Kopfzeile, Vertragsergebnis, Mietrecht-Hilfe) meldet «Anfrage gesendet»; es wird nichts gesendet. Verrechnet würde erst, wenn die Fachperson die Anfrage annimmt. |
 | `reminders` (Fristerinnerung) | berechnet nur die Erinnerungsdaten; mit Konto wird die Frist gespeichert, eine E-Mail geht aber nicht raus |
@@ -137,7 +137,7 @@ Neben jeder Aktion, deren Dienst simuliert ist, erscheint ein Testmodus-Hinweis.
 ## Annahmen im Prototyp (vom Team zu prüfen)
 
 - **Preise** (`prices` in `src/services/types.ts`): Vergleich, KI-Vertragsprüfung und Mietrecht-Hilfe sind gratis. Kostenpflichtig ist nur, wo ein Mensch arbeitet: Fachperson prüft nach CHF 29.–, Begleitung bei der Anfechtung CHF 49.–. Die Fachperson wird erst verrechnet, wenn sie die Anfrage annimmt; wie die Verrechnung genau läuft, ist offen. Finanzierung im Übrigen über Fördergelder, Partnerschaften und Spenden (Konzept, noch nicht geprüft).
-- **Depot:** Höchstens drei Monatszinse (Art. 257e Abs. 2 OR); die App rechnet vorsichtig mit der Miete inklusive Nebenkosten (Beispielvertrag: 3 × CHF 2'370 = CHF 7'110), damit der Anspruch nie zu hoch angegeben wird.
+- **Depot:** Höchstens drei Monatszinse (Art. 257e Abs. 2 OR); die App rechnet vorsichtig mit der Miete inklusive Nebenkosten (Beispielvertrag: 3 × CHF 1'800 = CHF 5'400), damit der Anspruch nie zu hoch angegeben wird.
 - **Rechtliche Texte** (Artikel, Klausel-Erklärungen, Musterbrief, Gesuch) sind sorgfältig formuliert, aber nicht juristisch geprüft. **Rechtliche Texte vor Tests von einer Fachperson prüfen lassen.**
 
 ## Echte Dienste anschliessen (Austauschstelle)

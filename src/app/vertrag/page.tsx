@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { asset } from "@/lib/preview";
+import { SAMPLE_PDF } from "@/services/ai-contract-analyzer";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
@@ -60,7 +61,7 @@ function VertragPage() {
             <p className="t-body flex-1 text-ink">
               Kein Vertrag zur Hand? Teste<span className="max-lg:hidden"> FairRent</span> mit einem erfundenen{" "}
               <a
-                href={asset("/beispielvertrag.pdf")}
+                href={asset(SAMPLE_PDF)}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="font-semibold underline decoration-1 underline-offset-4 hover:decoration-2"
