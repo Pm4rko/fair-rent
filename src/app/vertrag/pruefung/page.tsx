@@ -1,8 +1,11 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
+import { FileQuestion, FileWarning } from "lucide-react";
 import { EmptyState } from "@/components/EmptyState";
+import { StepHeader } from "@/components/contract/StepHeader";
+import { Button } from "@/components/ui/Button";
 import { frame } from "@/components/layout";
 import { Skeleton } from "@/components/Skeleton";
 import { services } from "@/services";
@@ -20,6 +23,7 @@ function PruefungPage() {
   const ref = state.contract.input;
   const input = contractInput(ref);
   const [failure, setFailure] = useState<{ for: typeof input; error: string; doc?: string } | null>(null);
+  const [attempt, setAttempt] = useState(0); // «Nochmals versuchen» runs the check again with the same file
 
   useEffect(() => {
     if (!input) return;
@@ -32,7 +36,7 @@ function PruefungPage() {
     return () => {
       live = false;
     };
-  }, [input, router]);
+  }, [input, router, attempt]);
 
   if (!ready) return <Skeleton />;
   if (!ref)
@@ -47,16 +51,32 @@ function PruefungPage() {
         <EmptyState title="Bitte lade deinen Vertrag nochmals hoch" text="Nach dem Neuladen der Seite ist deine Datei nicht mehr verfügbar." href="/vertrag" cta="Vertrag hochladen" />
       </div>
     );
-  if (failure?.for === input)
-    return (
-      <div className={frame}>
-        {failure.doc === "mietzinserhoehung" ? (
-          <EmptyState title="Das ist eine Mietzinserhöhung" text={failure.error} href="/anfechtung/erhoehung" cta="Erhöhung prüfen" />
-        ) : (
-          <EmptyState title={failure.doc ? "Das ist kein Mietvertrag" : "Die Prüfung hat nicht geklappt"} text={failure.error} href="/vertrag" cta="Vertrag hochladen" />
-        )}
-      </div>
+  if (failure?.for === input) {
+    const upload = (
+      <Button variant={failure.doc === "anderes" ? "primary" : "secondary"} arrow={failure.doc === "anderes"} href="/vertrag" className="w-full sm:w-auto">
+        Anderes Dokument hochladen
+      </Button>
     );
+    return failure.doc === "mietzinserhoehung" ? (
+      <Problem icon={<FileQuestion size={32} aria-hidden />} title="Das ist eine Mietzinserhöhung" text={failure.error}>
+        <Button variant="primary" arrow href="/anfechtung/erhoehung" className="w-full sm:w-auto">
+          Erhöhung prüfen
+        </Button>
+        {upload}
+      </Problem>
+    ) : failure.doc ? (
+      <Problem icon={<FileQuestion size={32} aria-hidden />} title="Das ist kein Mietvertrag" text={failure.error}>
+        {upload}
+      </Problem>
+    ) : (
+      <Problem icon={<FileWarning size={32} aria-hidden />} title="Die Prüfung hat nicht geklappt" text={failure.error}>
+        <Button variant="primary" onClick={() => { setFailure(null); setAttempt((n) => n + 1); }} className="w-full sm:w-auto">
+          Nochmals versuchen
+        </Button>
+        {upload}
+      </Problem>
+    );
+  }
   return !services.contractAnalyzer.isSimulated ? (
     <div className={frame}>
       <div role="status" className="mx-auto mt-16 flex max-w-[44ch] flex-col items-center gap-4 text-center">
@@ -67,6 +87,21 @@ function PruefungPage() {
     </div>
   ) : (
     <Skeleton />
+  );
+}
+
+/** A check that ends without a result: centred where the wait was, with the way on instead of a dead end. */
+function Problem({ icon, title, text, children }: { icon: ReactNode; title: string; text: string; children: ReactNode }) {
+  return (
+    <div className={frame}>
+      <StepHeader back="/vertrag" step={2} />
+      <div role="alert" className="mx-auto mt-12 flex max-w-[52ch] flex-col items-center gap-4 text-center lg:mt-20">
+        <span className="grid size-16 place-items-center rounded-full bg-yellow-soft text-ink">{icon}</span>
+        <h1 className="t-h2">{title}</h1>
+        <p className="t-body text-ink-2">{text}</p>
+        <div className="mt-2 flex w-full flex-col justify-center gap-3 sm:w-auto sm:flex-row">{children}</div>
+      </div>
+    </div>
   );
 }
 

@@ -30,7 +30,7 @@ describe("contract upload", () => {
     render(<VertragPage />, { wrapper: FlowProvider });
     upload(new File(["neuer"], "neu.pdf", { type: "application/pdf" }));
     expect(stored().contract).toEqual({ input: { kind: "file", name: "neu.pdf", size: 5 } });
-    expect(push).toHaveBeenCalledWith("/vertrag/vorabcheck", { transitionTypes: ["nav-forward"] });
+    expect(push).toHaveBeenCalledWith("/vertrag/pruefung", { transitionTypes: ["nav-forward"] });
   });
 
   it("an invalid file shows an error and stays on the page", () => {

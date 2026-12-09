@@ -2,8 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { ArrowRight, HeartHandshake, Lock, Trash2, Users } from "lucide-react";
+import { ArrowRight, HeartHandshake, Lock, Users } from "lucide-react";
 import { Badge } from "@/components/ui/Badge";
 import { Card } from "@/components/ui/Card";
 import { ListRow } from "@/components/ui/ListRow";
@@ -21,15 +20,14 @@ import { columns, frame } from "@/components/layout";
 import { Skeleton } from "@/components/Skeleton";
 import { services } from "@/services";
 import type { Analysis } from "@/services/types";
-import { contractInput, setContractFiles } from "@/state/contract-file";
+import { contractInput } from "@/state/contract-file";
 import { useFlow } from "@/state/FlowProvider";
 import { PageTransition } from "@/components/motion/PageTransition";
 
 const link = "inline-flex min-h-11 items-center gap-2 font-semibold text-green-ink link-draw";
 
 function ErgebnisPage() {
-  const { state, dispatch, ready } = useFlow();
-  const router = useRouter();
+  const { state, ready } = useFlow();
   const expert = useExpertDialog();
   const ref = state.contract.input;
   const input = contractInput(ref);
@@ -37,7 +35,6 @@ function ErgebnisPage() {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [letterOpen, setLetterOpen] = useState(false);
   const detailRef = useRef<HTMLDivElement>(null);
-  const [deleting, setDeleting] = useState(false);
 
   useEffect(() => {
     if (!input) return;
@@ -51,8 +48,7 @@ function ErgebnisPage() {
     };
   }, [input]);
 
-  // `deleting`: keep the skeleton until /vertrag has loaded instead of flashing «Noch kein Ergebnis».
-  if (!ready || deleting) return <Skeleton />;
+  if (!ready) return <Skeleton />;
   if (!ref)
     return (
       <div className={frame}>
@@ -90,12 +86,6 @@ function ErgebnisPage() {
     }
   }
 
-  function deleteNow() {
-    setDeleting(true);
-    setContractFiles([]);
-    dispatch({ type: "clearContract" });
-    router.push("/vertrag", { transitionTypes: ["nav-back"] });
-  }
 
   return (
     <div className={frame}>
@@ -139,10 +129,6 @@ function ErgebnisPage() {
                 <p className="t-body-s mt-0.5 text-ink-2">Namen, Adressen und Kontonummern wurden vor der Prüfung geschwärzt.</p>
               )}
             </div>
-            <button type="button" onClick={deleteNow} className={cn(link, "t-body-s self-start lg:self-center")}>
-              <Trash2 size={18} aria-hidden />
-              <span className="ld">Jetzt löschen</span>
-            </button>
           </Card>
         </div>
 

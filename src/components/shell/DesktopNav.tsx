@@ -49,14 +49,10 @@ export function DesktopNav() {
         {/* Wrapper toggles visibility: `hidden` on the Button itself would compete with its own `inline-flex`. */}
         <div className="hidden items-center gap-2 lg:flex">
           {/* Donations keep FairRent free (Mappe, Finanzierung): on every page, not only in the footer. Text from xl, where it fits. */}
-          <Link
-            href="/spenden"
-            aria-current={path === "/spenden" ? "page" : undefined}
-            className="group inline-flex h-11 items-center gap-2 rounded-full px-3 text-[15px]/5 font-semibold text-green-ink hover:bg-green-soft/50"
-          >
-            <HeartHandshake size={20} strokeWidth={2} aria-hidden />
+          <Button variant="ghost" size="m" href="/spenden" aria-current={path === "/spenden" ? "page" : undefined} className="max-xl:px-3">
+            <HeartHandshake size={18} strokeWidth={2} className="text-green-ink" aria-hidden />
             <span className="max-xl:sr-only">Spenden</span>
-          </Link>
+          </Button>
           <AccountButton />
           <Button variant="secondary" size="m" onClick={() => open()}>
             <MessageCircleQuestionMark size={18} strokeWidth={2} aria-hidden />
@@ -64,7 +60,7 @@ export function DesktopNav() {
           </Button>
         </div>
         <div className="flex items-center gap-2 lg:hidden">
-          <Link href="/spenden" aria-label="Spenden" className="tap grid size-11 place-items-center rounded-full bg-green-soft text-green-ink hover:bg-green-soft/70">
+          <Link href="/spenden" aria-label="Spenden" className="tap grid size-11 place-items-center rounded-full bg-surface text-green-ink hover:bg-line">
             <HeartHandshake size={20} strokeWidth={2} aria-hidden />
           </Link>
           <AccountButton compact />
