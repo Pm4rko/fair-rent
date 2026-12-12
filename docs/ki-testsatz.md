@@ -21,4 +21,8 @@ Regel: Eine Änderung an der KI-Prüfung kommt nur auf `main`, wenn «Fehler gef
 
 Mit Nachdenken scheitern fast alle Pakete (keine gültige Antwort innerhalb der Grenzen), die Klauseln erscheinen dann als «prüfen» ohne Urteil. Ein Lauf dauerte über 10 Minuten. Nachdenken bleibt darum aus (`AI_THINK` nicht setzen).
 
-Offen: Ziff. 6.6 des Beispielvertrags (Endreinigung mit Abnahmegarantie) kommt stabil als «auffällig» (Art. 267 Abs. 2 OR), das vorbereitete Beispielergebnis sagt «prüfen». Das richtige Urteil muss das Team mit einer Quelle festlegen.
+Entschieden (12.12.2026): Ziff. 6.6 des Beispielvertrags (Endreinigung mit Abnahmegarantie) ist «auffällig», wie die KI stabil urteilt. Quellen:
+- Mieterverband (MV Schwyz, «Tipps» zur Wohnungsabgabe): Nach Ansicht des MV und mehrerer kantonaler Gerichte und Schlichtungsbehörden kann die Mieterschaft auch vertraglich nicht zu einem solchen Service verpflichtet werden (Art. 267 OR). http://www.mieterverband.ch/mv-sz/mietrecht/ende-der-miete/wohnungsabgabe-protokoll/tipps
+- Mieterverband, Merkblatt «Auszug: Was müssen Mieter*innen reinigen?»: Klauseln, die eine Fachperson vorschreiben, sind unverbindlich. https://www.mieterverband.ch/upd_fm_media/ratgeber-mietrecht/topthemen/wohnungsabgabe-protokoll/merkblatt_auszug_reinigung.pdf
+- Einschränkung: Mieterverband-Miettipp (2016) und mietrecht24 nennen die Frage «nicht ganz geklärt»; ein Bundesgerichtsurteil gibt es nicht. Darum erklärt die App die Klausel mit «nach Ansicht des Mieterverbands», und der Brief schreibt «meiner Ansicht nach».
+Testsatz und vorbereitetes Beispielergebnis erwarten seither «auffällig»; die Messung vom 12.12. 19:07 entspricht damit 11 von 11.

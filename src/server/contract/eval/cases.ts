@@ -4,7 +4,8 @@ import type { ClauseStatus } from "@/domain/contract/types";
  * The eval set: contracts with the right status per clause, by paragraph. Clauses not listed are not scored,
  * except that any «auffällig» outside `expect` counts as a false alarm.
  * Paths are relative to the project root. `images`: photos of the pages, in order (read by the vision model).
- * Sources of the verdicts: beispielvertrag = the team's prepared sample result (src/services/sample-contract.ts);
+ * Sources of the verdicts: beispielvertrag = the team's prepared sample result (src/services/sample-contract.ts), Ziff. 6.6
+ *   «auffällig» after the Mieterverband (Reinigungsfirma vertraglich nicht verpflichtend, Art. 267 OR; see docs/ki-testsatz.md);
  * fallen = the 6 traps of the model comparison (docs/ki-modellvergleich.md); sauber = clauses that only repeat the law.
  * shortcut: 3 of the planned 8–10 contracts; add a long one with AGB, photos and a real lease with verified answers.
  */
@@ -23,7 +24,7 @@ export const CASES: { name: string; file?: string; images?: string[]; expect: Re
       "Ziff. 6.3": "ok",
       "Ziff. 6.4": "ok",
       "Ziff. 6.5": "ok",
-      "Ziff. 6.6": "pruefen",
+      "Ziff. 6.6": "auffaellig",
     },
   },
   {

@@ -19,7 +19,7 @@ describe("services (demo)", () => {
 
   it("precheck counts sample contract", async () => {
     const p = await services.contractAnalyzer.precheck({ kind: "sample" });
-    expect(p).toMatchObject({ source: "sample", totalClauses: 13, counts: { auffaellig: 2, pruefen: 1, ok: 10 } });
+    expect(p).toMatchObject({ source: "sample", totalClauses: 13, counts: { auffaellig: 3, pruefen: 0, ok: 10 } });
     expect(p.fileName).toBe("Mietvertrag_Beispiel.pdf");
   });
 

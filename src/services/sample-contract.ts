@@ -50,8 +50,11 @@ export const sampleContract: Clause[] = [
     paragraph: "Ziff. 6.6",
     title: "Rückgabe",
     text: "Bei Auszug ist eine professionelle Endreinigung mit Abnahmegarantie zu beauftragen.",
-    status: "pruefen",
-    explanation: "Du musst die Wohnung sauber zurückgeben. Ob eine Firma mit Abnahmegarantie Pflicht ist, ist umstritten - kläre das vor dem Auszug.",
-    law: { article: "Art. 267 OR", text: "Rückgabe im Zustand nach vertragsgemässem Gebrauch." },
+    status: "auffaellig",
+    headline: "Du musst keine Reinigungsfirma bezahlen",
+    explanation:
+      "Du schuldest eine sauber gereinigte Wohnung, nicht die Rechnung einer Firma. Nach Ansicht des Mieterverbands und mehrerer Schlichtungsbehörden darf der Vertrag dich nicht zu einer Reinigungsfirma verpflichten. Ganz einheitlich ist die Praxis aber nicht.",
+    law: { article: "Art. 267 Abs. 2 OR", text: "Vorab vereinbarte Zahlungen bei Mietende, die über die Deckung eines Schadens hinausgehen, sind nichtig." },
+    action: "Reinige die Wohnung selbst gründlich oder beauftrage eine Firma freiwillig. Bitte die Vermieterin schriftlich zu bestätigen, dass die Klausel nicht angewendet wird.",
   },
 ];

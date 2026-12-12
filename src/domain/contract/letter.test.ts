@@ -11,14 +11,14 @@ it("reads paragraph labels as they appear in a letter", () => {
   expect(clauseRef("–")).toBe("");
 });
 
-it("puts every clearly flagged clause in one letter, deposit with its amounts, and leaves «prüfen» out", () => {
+it("puts every clearly flagged clause in one letter, deposit with its amounts", () => {
   const letter = contractLetter(sampleContract)!;
   expect(letter).toContain("Die folgenden Bestimmungen stehen meiner Ansicht nach im Widerspruch zum Mietrecht:");
   expect(letter).toContain("1. Ziffer 5 Sicherheitsleistung");
   expect(letter).toContain("Betrag von CHF 1'800.– zurück");
   expect(letter).toContain("2. Ziffer 6.2 Kleiner Unterhalt\n«Reparaturen bis Fr. 500.– pro Fall gehen zulasten des Mieters.»");
   expect(letter).toContain("widerspricht meiner Ansicht nach Art. 259 OR");
-  expect(letter).not.toContain("Endreinigung"); // Ziff. 6.6 is «prüfen»
+  expect(letter).toContain("3. Ziffer 6.6 Rückgabe");
   expect(letter).toContain("wie Sie diese Punkte anpassen");
 });
 
