@@ -11,7 +11,7 @@ export async function runModel(model: ModelKey, messages: Message[], opts: { sch
   const account = process.env.CLOUDFLARE_ACCOUNT_ID;
   const token = process.env.CLOUDFLARE_AI_TOKEN;
   if (!account || !token) throw new Error("AI not configured");
-  const body: Record<string, unknown> = { messages, temperature: 0.1 };
+  const body: Record<string, unknown> = { messages, temperature: 0 };
   if (model === "gemma") {
     body.max_completion_tokens = opts.maxTokens;
     // Gemma 4 reasons before answering by default: thousands of extra tokens, minutes of waiting.

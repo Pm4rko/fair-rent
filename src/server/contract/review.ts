@@ -56,14 +56,17 @@ type Raw = {
 
 const STATUSES: ClauseStatus[] = ["ok", "pruefen", "auffaellig"];
 const str = (v: unknown, max: number) => (typeof v === "string" ? v.trim().slice(0, max) : "");
+/** Letters and digits only, lower case: a quote still matches across line breaks, hyphens and punctuation. */
+const letters = (s: string) => s.toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
 const DISAGREE = " Unsere Kontrolle kommt hier zu einem anderen Ergebnis als die KI. Lass die Klausel von einer Beratungsstelle anschauen.";
 
 /**
  * The model's answer is untrusted: shape and lengths are checked, every cited article must exist in the law text
  * (otherwise it is dropped and the clause is downgraded to «prüfen»), and the deposit is recomputed in code.
  */
-export function toClauses(raw: unknown): Clause[] {
+export function toClauses(raw: unknown, source?: string): Clause[] {
   const r = (raw ?? {}) as Raw;
+  const contract = source === undefined ? undefined : letters(source);
   const clauses: Clause[] = (Array.isArray(r.clauses) ? r.clauses : []).slice(0, 60).map((c, i) => {
     let status = STATUSES.includes(c.status as ClauseStatus) ? (c.status as ClauseStatus) : "pruefen";
     let explanation = str(c.explanation, 900);
@@ -72,6 +75,12 @@ export function toClauses(raw: unknown): Clause[] {
     if (cited && !art) {
       status = status === "ok" ? "ok" : "pruefen";
       explanation += " Den genannten Gesetzesartikel konnten wir nicht bestätigen.";
+    } else if (status === "auffaellig" && !art) status = "pruefen"; // «auffällig» goes into the letter: only with a law it breaks
+    // A quote that is not in the contract means the model judged something it made up: never «auffällig» then.
+    const quote = letters(str(c.quote, 400));
+    if (status === "auffaellig" && contract !== undefined && quote && !contract.includes(quote)) {
+      status = "pruefen";
+      explanation += " Den zitierten Text haben wir im Vertrag nicht wörtlich gefunden.";
     }
     return {
       id: `k${i + 1}`,

@@ -43,6 +43,18 @@ describe("toClauses", () => {
     expect(toClauses({ facts: { netRent: 1600, extraCosts: 200, deposit: 5400 }, clauses: [clause({})] })[0].letterPoint).toBeUndefined();
   });
 
+  it("keeps «auffällig» only with a confirmed article and a quote found in the contract", () => {
+    const source = "§ 6 Sicherheitsleistung\nDepot CHF\n9'000, zahlbar bei Einzug.";
+    const [ok, noArt, madeUp] = toClauses(
+      { facts: {}, clauses: [clause({ status: "auffaellig", article: "Art. 257e Abs. 2 OR" }), clause({ status: "auffaellig" }), clause({ status: "auffaellig", article: "Art. 257e Abs. 2 OR", quote: "Depot CHF 12'000" })] },
+      source,
+    );
+    expect(ok.status).toBe("auffaellig");
+    expect(noArt.status).toBe("pruefen");
+    expect(madeUp.status).toBe("pruefen");
+    expect(madeUp.explanation).toContain("nicht wörtlich gefunden");
+  });
+
   it("survives garbage", () => {
     expect(toClauses(null)).toEqual([]);
     expect(toClauses({ clauses: [{ status: "kaputt" }] })[0].status).toBe("pruefen");
