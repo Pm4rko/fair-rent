@@ -99,6 +99,12 @@ function ErgebnisPage() {
         </div>
       </div>
 
+      {a.notice && (
+        <div className="mt-5 max-w-[776px] lg:mt-6">
+          <Notice tone="hinweis">{a.notice}</Notice>
+        </div>
+      )}
+
       {sampleForFile && (
         <div className="mt-5 max-w-[776px] lg:mt-6">
           <Notice tone="demo">Beispielergebnis – deine Datei wurde im Testmodus nicht ausgewertet.</Notice>

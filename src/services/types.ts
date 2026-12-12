@@ -24,7 +24,8 @@ export type Precheck = {
   totalClauses: number;
   counts: Record<ClauseStatus, number>;
 };
-export type Analysis = Precheck & { clauses: Clause[]; deletesOn: IsoDate };
+/** `notice`: the check covered only part of the contract (very long), shown above the result. */
+export type Analysis = Precheck & { clauses: Clause[]; deletesOn: IsoDate; notice?: string };
 
 export interface ContractAnalyzer extends Simulatable {
   precheck(i: ContractInput): Promise<Precheck>;

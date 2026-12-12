@@ -25,13 +25,14 @@ export async function POST(req: Request) {
   const pick = process.env.NODE_ENV !== "production" ? (new URL(req.url).searchParams.get("model") ?? process.env.AI_MODEL) : process.env.AI_MODEL;
   const model: ModelKey = pick === "mistral" ? "mistral" : "gemma";
   try {
-    const { clauses, counts } = await checkContract(upload, model);
+    const { clauses, counts, notice } = await checkContract(upload, model);
     return Response.json({
       source: "analyzed",
       fileName: files.length > 1 ? `${files.length} Fotos` : files[0].name,
       totalClauses: clauses.length,
       counts,
       clauses,
+      notice,
       deletesOn: services.clock.today(), // nothing kept: «deleted» the day it was checked
     });
   } catch (e) {

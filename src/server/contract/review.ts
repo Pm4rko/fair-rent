@@ -1,8 +1,9 @@
 import "server-only";
 import { checkDeposit, depositPoint } from "@/domain/contract/rules";
-import type { Clause, ClauseStatus } from "@/domain/contract/types";
+import type { Clause } from "@/domain/contract/types";
 import { formatChf } from "@/domain/money";
-import { findArticle } from "./law";
+import { findArticle, isMandatory } from "./law";
+import type { Piece } from "./split";
 
 const DOCUMENTS = ["mietvertrag", "mietzinserhoehung", "anderes"] as const;
 export type DocumentKind = (typeof DOCUMENTS)[number];
@@ -13,90 +14,114 @@ export const documentKind = (raw: unknown): DocumentKind => {
   return DOCUMENTS.includes(d as DocumentKind) ? (d as DocumentKind) : "mietvertrag";
 };
 
-/** What the model must return (JSON schema, strict). */
-export const REVIEW_SCHEMA = {
+const nullable = (type: string) => ({ type: [type, "null"] });
+
+/** First call, on the whole text: what it is, the amounts, and the clauses only when the code could not split them. */
+export const metaSchema = (split: boolean) => ({
   type: "object",
   additionalProperties: false,
-  required: ["document", "facts", "clauses"],
+  required: ["document", "facts", ...(split ? ["clauses"] : [])],
   properties: {
-    // First, so the model decides what it is reading before it judges clauses.
     document: { type: "string", enum: DOCUMENTS },
     facts: {
       type: "object",
       additionalProperties: false,
       required: ["netRent", "extraCosts", "deposit"],
-      properties: { netRent: { type: ["number", "null"] }, extraCosts: { type: ["number", "null"] }, deposit: { type: ["number", "null"] } },
+      properties: { netRent: nullable("number"), extraCosts: nullable("number"), deposit: nullable("number") },
     },
+    ...(split && {
+      clauses: {
+        type: "array",
+        items: { type: "object", additionalProperties: false, required: ["paragraph", "title", "text"], properties: { paragraph: { type: "string" }, title: { type: "string" }, text: { type: "string" } } },
+      },
+    }),
+  },
+});
+
+const COMPARISONS = ["schlechter", "gleich", "besser", "nicht_geregelt"] as const;
+
+/** Per clause the model answers questions of fact; the status is computed from them in `decide`. */
+export const JUDGE_SCHEMA = {
+  type: "object",
+  additionalProperties: false,
+  required: ["clauses"],
+  properties: {
     clauses: {
       type: "array",
       items: {
         type: "object",
         additionalProperties: false,
-        required: ["paragraph", "title", "quote", "status", "headline", "explanation", "article", "articleSummary", "action"],
+        required: ["id", "article", "vergleich", "fehlendeTatsache", "headline", "explanation", "articleSummary", "action"],
         properties: {
-          paragraph: { type: "string" },
-          title: { type: "string" },
-          quote: { type: "string" },
-          status: { type: "string", enum: ["ok", "pruefen", "auffaellig"] },
+          id: { type: "string" },
+          article: nullable("string"),
+          vergleich: { type: "string", enum: COMPARISONS },
+          fehlendeTatsache: nullable("string"),
           headline: { type: "string" },
-          explanation: { type: "string" },
-          article: { type: ["string", "null"] },
-          articleSummary: { type: ["string", "null"] },
-          action: { type: ["string", "null"] },
+          explanation: nullable("string"),
+          articleSummary: nullable("string"),
+          action: nullable("string"),
         },
       },
     },
   },
 } as const;
 
-type Raw = {
-  facts?: { netRent?: number | null; extraCosts?: number | null; deposit?: number | null };
-  clauses?: { paragraph?: string; title?: string; quote?: string; status?: string; headline?: string; explanation?: string; article?: string | null; articleSummary?: string | null; action?: string | null }[];
-};
+export type Judgment = { id?: unknown; article?: unknown; vergleich?: unknown; fehlendeTatsache?: unknown; headline?: unknown; explanation?: unknown; articleSummary?: unknown; action?: unknown };
+type Facts = { netRent?: unknown; extraCosts?: unknown; deposit?: unknown };
+/** `verified`: the text is the contract's own (split by code, or found in it). */
+export type CheckedPiece = Piece & { id: string; verified: boolean };
 
-const STATUSES: ClauseStatus[] = ["ok", "pruefen", "auffaellig"];
 const str = (v: unknown, max: number) => (typeof v === "string" ? v.trim().slice(0, max) : "");
 /** Letters and digits only, lower case: a quote still matches across line breaks, hyphens and punctuation. */
 const letters = (s: string) => s.toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
 const DISAGREE = " Unsere Kontrolle kommt hier zu einem anderen Ergebnis als die KI. Lass die Klausel von einer Beratungsstelle anschauen.";
 
+/** The quote stands in the contract; a quote shortened with «…» or «...» is looked up piece by piece, in order. */
+export function inSource(source: string, quote: string): boolean {
+  const src = letters(source);
+  let from = 0;
+  for (const part of quote.split(/…|\.{3}/).map(letters).filter(Boolean)) {
+    const at = src.indexOf(part, from);
+    if (at < 0) return false;
+    from = at + part.length;
+  }
+  return from > 0;
+}
+
 /**
- * The model's answer is untrusted: shape and lengths are checked, every cited article must exist in the law text
- * (otherwise it is dropped and the clause is downgraded to «prüfen»), and the deposit is recomputed in code.
+ * The status, computed from the model's answers (the model never sets it):
+ * auffällig = worse than the law, article confirmed and mandatory, no fact missing;
+ * prüfen = worse, but a named fact decides it (or the cited article does not exist);
+ * ok = otherwise. A worse but permitted deviation (non-mandatory article) is ok.
  */
-export function toClauses(raw: unknown, source?: string): Clause[] {
-  const r = (raw ?? {}) as Raw;
-  const contract = source === undefined ? undefined : letters(source);
-  const clauses: Clause[] = (Array.isArray(r.clauses) ? r.clauses : []).slice(0, 60).map((c, i) => {
-    let status = STATUSES.includes(c.status as ClauseStatus) ? (c.status as ClauseStatus) : "pruefen";
-    let explanation = str(c.explanation, 900);
-    const cited = str(c.article, 40);
-    const art = cited ? findArticle(cited) : undefined;
-    if (cited && !art) {
-      status = status === "ok" ? "ok" : "pruefen";
-      explanation += " Den genannten Gesetzesartikel konnten wir nicht bestätigen.";
-    } else if (status === "auffaellig" && !art) status = "pruefen"; // «auffällig» goes into the letter: only with a law it breaks
-    // A quote that is not in the contract means the model judged something it made up: never «auffällig» then.
-    const quote = letters(str(c.quote, 400));
-    if (status === "auffaellig" && contract !== undefined && quote && !contract.includes(quote)) {
-      status = "pruefen";
-      explanation += " Den zitierten Text haben wir im Vertrag nicht wörtlich gefunden.";
-    }
-    return {
-      id: `k${i + 1}`,
-      paragraph: str(c.paragraph, 20) || `${i + 1}.`,
-      title: str(c.title, 80) || "Klausel",
-      text: str(c.quote, 400),
-      status,
-      headline: str(c.headline, 120) || undefined,
-      explanation: explanation || undefined,
-      law: art ? { article: cited.replace(/\s+/g, " "), text: str(c.articleSummary, 300) || art.text.slice(0, 280) } : undefined,
-      action: str(c.action, 400) || undefined,
-    };
-  });
+export function decide(p: CheckedPiece, j: Judgment | undefined): Clause {
+  const base = { id: p.id, paragraph: p.paragraph.slice(0, 20), title: p.title.slice(0, 80), text: p.text.slice(0, 1200) };
+  if (!j) return { ...base, status: "pruefen", explanation: "Diese Klausel konnte die KI nicht beurteilen. Lies sie selbst durch oder frag eine Beratungsstelle." };
+  // Small models write "null" as text, or two articles at once («Art. 257b OR und Art. 6 VMWG»): the first that exists counts.
+  const parts = str(j.article, 80).split(/\s*(?:,|;|\bund\b|\bsowie\b|\bi\.\s?V\.\s?m\.)\s*/).filter((s) => /^Art\./.test(s));
+  const cited = parts.find((s) => findArticle(s)) ?? parts[0] ?? "";
+  const art = cited ? findArticle(cited) : undefined;
+  const law = art ? { article: cited.replace(/\s+/g, " "), text: str(j.articleSummary, 300) || art.text.slice(0, 280) } : undefined;
+  const headline = str(j.headline, 120) || undefined;
+  if (j.vergleich !== "schlechter") return { ...base, status: "ok", headline, law };
+
+  const told = { headline, explanation: str(j.explanation, 900), law, action: str(j.action, 400) || undefined };
+  const missing = str(j.fehlendeTatsache, 200);
+  if (missing) return { ...base, ...told, status: "pruefen", explanation: `${told.explanation} Entscheidend ist, ${missing.replace(/^./, (c) => c.toLowerCase()).replace(/\.?$/, ".")}`.trim() };
+  if (cited && !art) return { ...base, ...told, status: "pruefen", explanation: `${told.explanation} Den genannten Gesetzesartikel konnten wir nicht bestätigen.`.trim() };
+  if (!art || !isMandatory(art)) return { ...base, status: "ok", headline: "Weicht vom Gesetz ab, das ist hier aber erlaubt.", law };
+  if (!p.verified) return { ...base, ...told, status: "pruefen", explanation: `${told.explanation} Den Text dieser Klausel haben wir im Vertrag nicht wörtlich gefunden.`.trim() };
+  return { ...base, ...told, status: "auffaellig", explanation: told.explanation || undefined };
+}
+
+/** Clauses in contract order, one per piece (none lost), then the deposit recomputed in code. */
+export function toClauses(pieces: CheckedPiece[], judgments: Judgment[], rawFacts: unknown): Clause[] {
+  const byId = new Map(judgments.map((j) => [str(j.id, 10), j]));
+  const clauses = pieces.map((p) => decide(p, byId.get(p.id)));
 
   // Control in code: deposit at most three monthly rents (Art. 257e Abs. 2 OR), counted with the gross rent.
-  const f = r.facts ?? {};
+  const f = (rawFacts ?? {}) as Facts;
   if (typeof f.deposit === "number" && typeof f.netRent === "number" && f.deposit > 0 && f.netRent > 0) {
     const gross = f.netRent + (typeof f.extraCosts === "number" ? f.extraCosts : 0);
     const { ok, max } = checkDeposit(f.deposit, gross);
@@ -106,7 +131,7 @@ export function toClauses(raw: unknown, source?: string): Clause[] {
     const letterPoint = ok ? undefined : depositPoint(f.deposit, max);
     if (!clause && !ok)
       clauses.push({ id: `k${clauses.length + 1}`, paragraph: "–", title: "Depot", text: "", status: "auffaellig", headline: "Das Depot ist zu hoch", explanation: note, law, action: "Bitte die Vermieterin schriftlich, das Depot auf höchstens drei Monatsmieten zu senken.", letterPoint });
-    else if (clause && !ok && clause.status !== "auffaellig") Object.assign(clause, { status: "auffaellig", explanation: `${clause.explanation ?? ""} ${note}`.trim(), law, letterPoint });
+    else if (clause && !ok && clause.status !== "auffaellig") Object.assign(clause, { status: "auffaellig", headline: "Das Depot ist zu hoch", explanation: `${clause.explanation ?? ""} ${note}`.trim(), law, letterPoint });
     else if (clause && !ok) clause.letterPoint = letterPoint;
     else if (clause && ok && clause.status === "auffaellig" && clause.law?.article.startsWith("Art. 257e"))
       Object.assign(clause, { status: "pruefen", explanation: `${clause.explanation ?? ""} ${note}${DISAGREE}`.trim() });
